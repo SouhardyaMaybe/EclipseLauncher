@@ -10,6 +10,9 @@
 package me.shadow.eclipselauncher.ui.character
 
 import android.app.Application
+import me.shadow.eclipselauncher.skinwalker.Minecraft3DModelLoader
+import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
+import me.shadow.eclipselauncher.skinwalker.projectModel
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
