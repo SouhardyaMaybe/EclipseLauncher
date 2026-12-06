@@ -91,14 +91,27 @@ import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
 import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
+import me.shadow.eclipselauncher.skinwalker.SKIN_TYPE_PILL_TAG
 import me.shadow.eclipselauncher.skinwalker.EmotePoseIcon
 import me.shadow.eclipselauncher.skinwalker.SkinWalkerPlayer
 import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
 import me.shadow.eclipselauncher.skinwalker.PlayerLookTarget
 import me.shadow.eclipselauncher.ui.character.SkinManager
-import me.shadow.eclipselauncher.ui.character.defaultSkin
+import me.shadow.eclipselauncher.ui.character.defaultSkinForVariant
 import androidx.compose.material3.BasicAlertDialog
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
+
+internal const val NORMAL_MODEL_HEIGHT_FRACTION = 0.72f
+internal const val FULLSCREEN_MODEL_HEIGHT_FRACTION = 0.70f
+
+internal data class SkinPreview(
+    val bitmap: android.graphics.Bitmap,
+    val isSlim: Boolean,
+)
+
+/** Reference preference rule: an explicit or detected slim model wins. */
+internal fun shouldUseSlimModel(skinVariant: String?, detectedSlim: Boolean): Boolean =
+    skinVariant == "SLIM" || detectedSlim
 
 @Composable
 fun SkinCustomizationDialog(
@@ -316,20 +329,40 @@ fun SkinModelStage(
                 },
             ),
     ) {
-        val isSlim = (skinVariant == "SLIM")
-
-        val skinBitmap = loadSkinBitmap(media, skinFileName)
+        val preview = loadSkinPreview(media, skinFileName, skinVariant)
 
         var showEmotePicker by remember { mutableStateOf(false) }
         SkinWalkerPlayer(
-            bitmap = skinBitmap,
+            bitmap = preview.bitmap,
             modifier = Modifier
                 .fillMaxSize()
                 .testTag(SKIN_MODEL_CANVAS_TAG),
-            slim = isSlim,
+            slim = preview.isSlim,
             animation = selectedEmote,
             lookTarget = lookTarget,
+            modelHeightFraction = if (isFullscreen) {
+                FULLSCREEN_MODEL_HEIGHT_FRACTION
+            } else {
+                NORMAL_MODEL_HEIGHT_FRACTION
+            },
         )
+
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 12.dp)
+                .testTag(SKIN_TYPE_PILL_TAG),
+            shape = RoundedCornerShape(percent = 50),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Text(
+                text = if (preview.isSlim) "SLIM" else "WIDE",
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+            )
+        }
 
         // Emote picker: one leading toggle, then the reference pixel-pose buttons.
         val emoteListState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -484,19 +517,29 @@ fun SkinModelStage(
 }
 
 @Composable
-fun loadSkinBitmap(media: MediaStorage, skinFileName: String?): android.graphics.Bitmap {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    if (skinFileName == null) {
-        return SkinManager.ensureModernSkin(defaultSkin(context))
+internal fun loadSkinPreview(
+    media: MediaStorage,
+    skinFileName: String?,
+    skinVariant: String?,
+): SkinPreview {
+    val context = LocalContext.current
+    val decoded = media.resolve(skinFileName)?.let { file ->
+        FileInputStream(file).use { inputStream ->
+            android.graphics.BitmapFactory.decodeStream(inputStream)
+        }
     }
-    val file = media.resolve(skinFileName)
-    if (file != null && file.exists()) {
-        val inputStream = FileInputStream(file)
-        val bitmap = android.graphics.BitmapFactory.decodeStream(inputStream)
-        inputStream.close()
-        return SkinManager.ensureModernSkin(bitmap)
+
+    if (decoded != null) {
+        // Detect before legacy conversion: the reference treats 64x32 as classic.
+        val slim = shouldUseSlimModel(skinVariant, SkinManager.isSlimSkin(decoded))
+        return SkinPreview(SkinManager.ensureModernSkin(decoded), slim)
     }
-    return SkinManager.ensureModernSkin(defaultSkin(context))
+
+    val slim = shouldUseSlimModel(skinVariant, detectedSlim = false)
+    return SkinPreview(
+        SkinManager.ensureModernSkin(defaultSkinForVariant(context, slim)),
+        slim,
+    )
 }
 
 @Composable
