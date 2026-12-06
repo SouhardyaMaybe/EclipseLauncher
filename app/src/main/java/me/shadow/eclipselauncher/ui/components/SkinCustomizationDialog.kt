@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,6 +65,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -92,6 +95,7 @@ import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.newId
 import me.shadow.eclipselauncher.ui.character.FULLSCREEN_BUTTON_TAG
 import me.shadow.eclipselauncher.ui.character.EMOTE_BUTTON_TAG
+import me.shadow.eclipselauncher.ui.character.EMOTE_PICKER_LIST_TAG
 import me.shadow.eclipselauncher.ui.character.SKIN_MODEL_CANVAS_TAG
 import me.shadow.eclipselauncher.ui.character.EmotePoseIcon
 import me.shadow.eclipselauncher.ui.character.Minecraft3DPlayer
@@ -382,13 +386,20 @@ fun SkinModelStage(
             }
         }
 
-        // Emote picker: pill-shaped toggle button at bottom-center
+        // Emote picker: one leading toggle, then the reference pixel-pose buttons.
+        val emoteListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(showEmotePicker, selectedEmote) {
+            if (showEmotePicker) {
+                val selectedIndex = Player3DAnimation.values().indexOf(selectedEmote)
+                emoteListState.scrollToItem(selectedIndex.coerceAtLeast(0))
+            }
+        }
         Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp),
+                .align(Alignment.BottomStart)
+                .padding(start = 12.dp, bottom = 16.dp),
         ) {
-            val emotePickerWidth = if (showEmotePicker) 320.dp else 56.dp
+            val emotePickerWidth = if (showEmotePicker) 300.dp else 56.dp
             val emotePickerHeight = 56.dp
             val cornerRadius = 28.dp
 
@@ -398,89 +409,94 @@ fun SkinModelStage(
                     .height(emotePickerHeight)
                     .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
                     .clip(RoundedCornerShape(cornerRadius))
-                    .testTag(EMOTE_BUTTON_TAG)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .shadow(elevation = 4.dp),
             ) {
-                if (showEmotePicker) {
-                    // Expanded picker: scrollable horizontal list of emote icons
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = { showEmotePicker = !showEmotePicker },
+                        modifier = Modifier.size(48.dp).testTag(EMOTE_BUTTON_TAG),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = if (showEmotePicker) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        ),
                     ) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            painter = painterResource(
+                                if (showEmotePicker) R.drawable.ic_close_24 else R.drawable.ic_mc_emote,
+                            ),
+                            contentDescription = stringResource(
+                                if (showEmotePicker) R.string.action_close else R.string.emotes_section,
+                            ),
+                            tint = if (showEmotePicker) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier.size(if (showEmotePicker) 24.dp else 20.dp),
+                        )
+                    }
 
+                    if (showEmotePicker) {
                         LazyRow(
-                            modifier = Modifier.weight(1f),
+                            state = emoteListState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag(EMOTE_PICKER_LIST_TAG),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
                             userScrollEnabled = true,
                         ) {
                             items(Player3DAnimation.values().size) { index ->
                                 val emote = Player3DAnimation.values()[index]
                                 val isSelected = (selectedEmote == emote)
-                                val emoteDrawable = when (emote) {
-                                    Player3DAnimation.IDLE -> R.drawable.ic_emote_idle_24
-                                    Player3DAnimation.WAVE -> R.drawable.ic_emote_wave_24
-                                    Player3DAnimation.CLAP -> R.drawable.ic_emote_clap_24
-                                    Player3DAnimation.CHEER -> R.drawable.ic_emote_cheer_24
-                                    Player3DAnimation.DANCE -> R.drawable.ic_emote_dance_24
-                                    Player3DAnimation.ZOMBIE -> R.drawable.ic_emote_zombie_24
-                                    Player3DAnimation.SNEAK -> R.drawable.ic_emote_sneak_24
-                                    Player3DAnimation.WALK -> R.drawable.ic_emote_walk_24
-                                }
+                                val buttonShape = RoundedCornerShape(8.dp)
                                 Box(
                                     modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                        .fillMaxSize()
-                                        .clickable { onEmoteSelect(emote); showEmotePicker = false },
+                                        .size(38.dp)
+                                        .clip(buttonShape)
+                                        .background(
+                                            if (isSelected) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                Color.White.copy(alpha = 0.06f)
+                                            },
+                                        )
+                                        .border(
+                                            width = if (isSelected) 1.5.dp else 1.dp,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                Color.White.copy(alpha = 0.12f)
+                                            },
+                                            shape = buttonShape,
+                                        )
+                                        .semantics { contentDescription = emoteName(emote) }
+                                        .clickable {
+                                            onEmoteSelect(emote)
+                                            showEmotePicker = false
+                                        },
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(
-                                        painter = painterResource(emoteDrawable),
-                                        contentDescription = emoteName(emote),
-                                        tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(28.dp).align(Alignment.Center),
+                                    EmotePoseIcon(
+                                        animation = emote,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color.White.copy(alpha = 0.9f)
+                                        },
+                                        modifier = Modifier.size(22.dp),
                                     )
                                 }
                             }
                         }
-
-                        // Close button (× icon) at the end
-                        IconButton(
-                            onClick = { showEmotePicker = false },
-                            modifier = Modifier.size(48.dp),
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = Color.Transparent,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close_24),
-                                contentDescription = stringResource(R.string.action_close),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
-                } else {
-                    // Collapsed: single pill with emoji icon that toggles picker
-                    IconButton(
-                        onClick = { showEmotePicker = true },
-                        modifier = Modifier.fillMaxSize(),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_emoji_24),
-                            contentDescription = stringResource(R.string.emotes_section),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(24.dp),
-                        )
                     }
                 }
             }
@@ -553,13 +569,31 @@ fun EmotePickerGrid(
     ) {
         items(emotes.size) { index ->
             val emote = emotes[index]
-            EmotePoseIcon(
-                animation = emote,
-                timeSeconds = animationTime,
-                modifier = Modifier.size(56.dp),
-                selected = (selectedEmote == emote),
-                onClick = { onEmoteSelect(emote) },
-            )
+            val selected = selectedEmote == emote
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(EclipseRadius.tile))
+                    .background(
+                        if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
+                    )
+                    .clickable { onEmoteSelect(emote) },
+                contentAlignment = Alignment.Center,
+            ) {
+                EmotePoseIcon(
+                    animation = emote,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
     }
 }
