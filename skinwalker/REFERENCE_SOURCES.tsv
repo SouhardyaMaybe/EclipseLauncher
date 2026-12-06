@@ -19,6 +19,9 @@ java/dev/obsidianreborn/android/ui/PlayPageKt$$ExternalSyntheticLambda8.java	ref
 java/dev/obsidianreborn/android/ui/PlayPageKt$$ExternalSyntheticLambda9.java	reference/java/dev/obsidianreborn/android/ui/PlayPageKt$$ExternalSyntheticLambda9.java	d7e6ed99877603af21f2b4b9e2d29277d9561407f09ff67bc2f537753aa42b17
 java/dev/obsidianreborn/android/ui/PlayPageKt$PlayPage$triggerAnimation$1.java	reference/java/dev/obsidianreborn/android/ui/PlayPageKt$PlayPage$triggerAnimation$1.java	056b0a9110fb17c381005834b9e21ec58c23293a49b37d6ad3363f80a45d3845
 java/dev/obsidianreborn/android/ui/PlayPageKt.java	reference/java/dev/obsidianreborn/android/ui/PlayPageKt.java	7d3e3d63b28a80b0eea6e22d9eb847d7f4196dadaca21690d7b9a90a4cfe2428
+java/dev/obsidianreborn/android/ui/background/DynamicLandscapeTimeKt.java	reference/java/dev/obsidianreborn/android/ui/background/DynamicLandscapeTimeKt.java	40f20db4d1ba7294a7ae393d4bb4fd7112c06a9692369bfd79cb1cc434d776c0
+java/dev/obsidianreborn/android/ui/background/FramePacer.java	reference/java/dev/obsidianreborn/android/ui/background/FramePacer.java	fab8a1682eca88ca76c6302ab25ce5fadb15b3e394ecc82da4f5c07f6f59acdd
+java/dev/obsidianreborn/android/ui/background/SharedVsync.java	reference/java/dev/obsidianreborn/android/ui/background/SharedVsync.java	abfe044276fa23622ca2c218af52194c1facaa79d7a34e0405dd906b372d3a3b
 java/dev/obsidianreborn/android/ui/launcher/Mat4.java	reference/java/dev/obsidianreborn/android/ui/launcher/Mat4.java	d011be533a2e781b49a2f10af3ecd07b3435a935cfcbae257346f76655986bb3
 java/dev/obsidianreborn/android/ui/launcher/Minecraft3DModelLoader.java	reference/java/dev/obsidianreborn/android/ui/launcher/Minecraft3DModelLoader.java	f865e58a315c2ed78a6c60798871ff46982fe33b9c0ed92be60497d200fdf875
 java/dev/obsidianreborn/android/ui/launcher/ModelPart3D.java	reference/java/dev/obsidianreborn/android/ui/launcher/ModelPart3D.java	2a303f7f2e7c7c24f4cb95d5bb5621ca3dfd1ff22c10270ac5666c2e5713cabc
@@ -36,3 +39,4 @@ java/dev/obsidianreborn/android/ui/launcher/Quad3D.java	reference/java/dev/obsid
 java/dev/obsidianreborn/android/ui/launcher/ShadowBuffers.java	reference/java/dev/obsidianreborn/android/ui/launcher/ShadowBuffers.java	ec0d65ba4a8aacb5c7e449aebe756d7ec605afb19b47d44ee65a606657d6405b
 java/dev/obsidianreborn/android/ui/launcher/Vertex3D.java	reference/java/dev/obsidianreborn/android/ui/launcher/Vertex3D.java	1b97fd9021f8cc59a595e598a52702df98a41eab00008da528327586b46803ab
 resources/package_1/res/drawable/ic_mc_emote.xml	reference/resources/package_1/res/drawable/ic_mc_emote.xml	bfe63c575f765b43ff6b5cda32b8c93d831f4f5867d64a19e8568d3fdaebc1de
+apk:assets/models/player_models.json	reference/assets/models/player_models.json	8167989cd89a78651b94b3f152bd9017a26f8fac776ae0c039cac8c39e838aec
