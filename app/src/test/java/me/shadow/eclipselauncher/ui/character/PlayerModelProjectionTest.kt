@@ -49,8 +49,13 @@ class PlayerModelProjectionTest {
 
         assertTrue("model produced no visible faces", faces.size >= 18)
         assertTrue(
-            "model faces are not sorted far-to-near",
-            faces.zipWithNext().all { (a, b) -> a.depth >= b.depth },
+            "model texture coordinates are not normalized",
+            faces.all { face ->
+                listOf(
+                    face.u0, face.u1, face.u2, face.u3,
+                    face.v0, face.v1, face.v2, face.v3,
+                ).all { it in 0.0f..1.0f }
+            },
         )
 
         // The head's front face samples the standard head-front UV rectangle

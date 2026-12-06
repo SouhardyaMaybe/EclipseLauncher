@@ -50,15 +50,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -74,20 +76,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.FileInputStream
-import kotlin.math.atan2
-import kotlin.math.sqrt
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.skinwalker.R as SkinWalkerR
@@ -102,7 +95,6 @@ import me.shadow.eclipselauncher.skinwalker.EmotePoseIcon
 import me.shadow.eclipselauncher.skinwalker.SkinWalkerPlayer
 import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
 import me.shadow.eclipselauncher.skinwalker.PlayerLookTarget
-import me.shadow.eclipselauncher.skinwalker.PlayerMotion
 import me.shadow.eclipselauncher.ui.character.SkinManager
 import me.shadow.eclipselauncher.ui.character.defaultSkin
 import androidx.compose.material3.BasicAlertDialog
@@ -151,22 +143,8 @@ fun SkinCustomizationDialog(
         }
     }
 
-    val animationTime by animateFloatAsState(
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 10_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "skinDialogAnimTime",
-    )
-
     var showEmotes by remember { mutableStateOf(false) }
     var selectedEmote by remember { mutableStateOf(Player3DAnimation.IDLE) }
-
-    val lookTarget = remember { PlayerLookTarget() }
-    val playerMotion = remember { PlayerMotion() }
-    val isDraggingState = remember { mutableStateOf(false) }
-    val isDragging by isDraggingState
 
     if (isFullscreen) {
         Dialog(
@@ -213,9 +191,6 @@ fun SkinCustomizationDialog(
                     showEmotes = showEmotes,
                     selectedEmote = selectedEmote,
                     onEmoteSelect = { selectedEmote = it },
-                    lookTarget = lookTarget,
-                    playerMotion = playerMotion,
-                    isDragging = isDraggingState,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -264,9 +239,6 @@ fun SkinCustomizationDialog(
                         showEmotes = showEmotes,
                         selectedEmote = selectedEmote,
                         onEmoteSelect = { selectedEmote = it },
-                        lookTarget = lookTarget,
-                        playerMotion = playerMotion,
-                        isDragging = isDraggingState,
                         modifier = Modifier.fillMaxWidth().height(240.dp),
                     )
 
@@ -310,82 +282,54 @@ fun SkinModelStage(
     showEmotes: Boolean,
     selectedEmote: Player3DAnimation,
     onEmoteSelect: (Player3DAnimation) -> Unit,
-    lookTarget: PlayerLookTarget,
-    playerMotion: PlayerMotion,
-    isDragging: MutableState<Boolean>,
     modifier: Modifier = Modifier,
 ) {
+    val lookTarget = remember { PlayerLookTarget() }
+    val pageOrigin = remember { floatArrayOf(0f, 0f) }
+
     Box(
-        modifier = modifier.then(
-            if (isFullscreen) {
-                Modifier
-            } else {
-                Modifier
-                    .clip(RoundedCornerShape(EclipseRadius.panel))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-            },
-        ),
+        modifier = modifier
+            .clipToBounds()
+            .onGloballyPositioned { coordinates ->
+                val origin = coordinates.localToRoot(Offset.Zero)
+                pageOrigin[0] = origin.x
+                pageOrigin[1] = origin.y
+            }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.pressed }
+                        lookTarget.rootPosition = change?.let {
+                            Offset(it.position.x + pageOrigin[0], it.position.y + pageOrigin[1])
+                        }
+                    }
+                }
+            }
+            .then(
+                if (isFullscreen) {
+                    Modifier
+                } else {
+                    Modifier
+                        .clip(RoundedCornerShape(EclipseRadius.panel))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                },
+            ),
     ) {
         val isSlim = (skinVariant == "SLIM")
 
         val skinBitmap = loadSkinBitmap(media, skinFileName)
-
-        val dragZoom = if (isFullscreen) 0.85f else 1f
 
         var showEmotePicker by remember { mutableStateOf(false) }
         SkinWalkerPlayer(
             bitmap = skinBitmap,
             modifier = Modifier
                 .fillMaxSize()
-                .testTag(SKIN_MODEL_CANVAS_TAG)
-                .pointerInput(Unit) {
-                    var prevPanX = 0f
-                    var prevPanY = 0f
-                    var gestureStarted = false
-                    detectDragGestures(
-                        onDragStart = {
-                            prevPanX = 0f
-                            prevPanY = 0f
-                            gestureStarted = true
-                            isDragging.value = true
-                        },
-                        onDragEnd = {
-                            gestureStarted = false
-                            isDragging.value = false
-                        },
-                    ) { _, dragAmount ->
-                        if (!gestureStarted) {
-                            gestureStarted = true
-                        }
-                        playerMotion.drag(dragAmount.x, dragAmount.y)
-                    }
-                },
+                .testTag(SKIN_MODEL_CANVAS_TAG),
             slim = isSlim,
             animation = selectedEmote,
             lookTarget = lookTarget,
-            capeBitmap = null,
-            onDraw = {},
-            playerMotion = playerMotion,
-            dragZoom = dragZoom,
         )
-
-        LaunchedEffect(Unit) {
-            launch {
-                while (true) {
-                    if (!isDragging.value) {
-                        val dx = lookTarget.rootPosition?.x ?: 0f
-                        val dz = lookTarget.rootPosition?.y ?: 0f
-                        val dy = -12f
-                        val dist = sqrt(dx * dx + dz * dz)
-                        val targetYaw = atan2(dx, dz)
-                        val targetPitch = if (dist > 0.001f) -atan2(dy, dist) else 0f
-                        playerMotion.headYaw = playerMotion.headYaw * 0.9f + targetYaw * 0.1f
-                        playerMotion.headPitch = (playerMotion.headPitch * 0.9f + targetPitch * 0.1f).coerceIn(-1.2f, 1.2f)
-                    }
-                    delay(16)
-                }
-            }
-        }
 
         // Emote picker: one leading toggle, then the reference pixel-pose buttons.
         val emoteListState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -648,15 +592,4 @@ private fun DialogActionButton(
     }
 }
 
-private fun emoteName(animation: Player3DAnimation): String {
-    return when (animation) {
-        Player3DAnimation.IDLE -> "Idle"
-        Player3DAnimation.WAVE -> "Wave"
-        Player3DAnimation.CLAP -> "Clap"
-        Player3DAnimation.CHEER -> "Cheer"
-        Player3DAnimation.DANCE -> "Dance"
-        Player3DAnimation.ZOMBIE -> "Zombie"
-        Player3DAnimation.SNEAK -> "Sneak"
-        Player3DAnimation.WALK -> "Walk"
-    }
-}
+private fun emoteName(animation: Player3DAnimation): String = animation.displayName

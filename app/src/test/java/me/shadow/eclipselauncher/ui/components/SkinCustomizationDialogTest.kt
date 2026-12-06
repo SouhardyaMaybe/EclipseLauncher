@@ -193,7 +193,7 @@ class SkinCustomizationDialogTest {
         composeRule.waitForIdle()
 
         val expanded = toggle.getUnclippedBoundsInRoot()
-        val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
+        val firstEmote = composeRule.onNodeWithContentDescription("Reposo", useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
         assertEquals(
             "the leading toggle moved when the pill expanded",
@@ -214,14 +214,14 @@ class SkinCustomizationDialogTest {
         composeRule.waitForIdle()
 
         val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
-        list.performScrollToNode(hasContentDescription("Walk"))
-        composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
+        list.performScrollToNode(hasContentDescription("Caminar"))
+        composeRule.onNodeWithContentDescription("Caminar", useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
         composeRule.waitForIdle()
 
-        val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
+        val selected = composeRule.onNodeWithContentDescription("Caminar", useUnmergedTree = true)
         selected.assertIsDisplayed()
         val selectedBounds = selected.getUnclippedBoundsInRoot()
         val listBounds = list.getUnclippedBoundsInRoot()
