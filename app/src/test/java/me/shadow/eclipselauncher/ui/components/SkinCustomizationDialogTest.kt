@@ -21,13 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -36,6 +39,8 @@ import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.ThemeMode
+import me.shadow.eclipselauncher.ui.character.EMOTE_BUTTON_TAG
+import me.shadow.eclipselauncher.ui.character.EMOTE_PICKER_LIST_TAG
 import me.shadow.eclipselauncher.ui.character.FULLSCREEN_BUTTON_TAG
 import me.shadow.eclipselauncher.ui.character.SKIN_MODEL_CANVAS_TAG
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
@@ -166,6 +171,65 @@ class SkinCustomizationDialogTest {
         }
         composeRule.waitForIdle()
         assertTrue("icon tint contrast was $contrast, expected >= 3.0", contrast >= 3.0)
+    }
+
+    @Test
+    fun emotePicker_isBottomLeftAndToggleStaysLeading() {
+        showDialog(AccountKind.LOCAL)
+        val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
+        val toggle = composeRule.onNodeWithTag(EMOTE_BUTTON_TAG)
+        val collapsed = toggle.getUnclippedBoundsInRoot()
+
+        assertTrue(
+            "collapsed emote toggle is not in the left half of the model stage",
+            collapsed.left < canvas.left + canvas.width / 2,
+        )
+        assertTrue(
+            "collapsed emote toggle is not in the bottom half of the model stage",
+            collapsed.top > canvas.top + canvas.height / 2,
+        )
+
+        toggle.performClick()
+        composeRule.waitForIdle()
+
+        val expanded = toggle.getUnclippedBoundsInRoot()
+        val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        assertEquals(
+            "the leading toggle moved when the pill expanded",
+            collapsed.left.value.toDouble(),
+            expanded.left.value.toDouble(),
+            0.5,
+        )
+        assertTrue(
+            "the first emote is not after the leading toggle",
+            expanded.right <= firstEmote.left,
+        )
+    }
+
+    @Test
+    fun emotePicker_reopenSnapsBackToSelectedEmote() {
+        showDialog(AccountKind.LOCAL)
+        composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+
+        val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
+        list.performScrollToNode(hasContentDescription("Walk"))
+        composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+
+        val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
+        selected.assertIsDisplayed()
+        val selectedBounds = selected.getUnclippedBoundsInRoot()
+        val listBounds = list.getUnclippedBoundsInRoot()
+        assertTrue(
+            "selected emote did not snap inside the visible list: $selectedBounds vs $listBounds",
+            selectedBounds.left >= listBounds.left &&
+                selectedBounds.right <= listBounds.right,
+        )
     }
 
     private fun assertIconBounds(kind: AccountKind) {

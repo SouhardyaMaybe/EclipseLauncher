@@ -15,3 +15,6 @@ const val FULLSCREEN_BUTTON_TAG = "fullscreenButton"
 
 /** Test hook: the real dialog tests use this to find the emote toggle button. */
 const val EMOTE_BUTTON_TAG = "emoteButton"
+
+/** Test hook: the horizontal emote list used to verify selected-item scrolling. */
+const val EMOTE_PICKER_LIST_TAG = "emotePickerList"
