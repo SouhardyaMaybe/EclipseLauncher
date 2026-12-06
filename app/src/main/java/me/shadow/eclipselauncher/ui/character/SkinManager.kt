@@ -13,6 +13,14 @@ import android.graphics.Paint
 
 /** Skin utilities. */
 object SkinManager {
+    /**
+     * Reference Alex heuristic, evaluated before [ensureModernSkin] so legacy
+     * 64x32 textures remain classic. Modern slim skins leave (55,20) clear.
+     */
+    fun isSlimSkin(bitmap: Bitmap): Boolean =
+        bitmap.width == 64 && bitmap.height == 64 &&
+            (bitmap.getPixel(55, 20) ushr 24) == 0
+
     /** Expands a legacy 64x32 skin to 64x64 by mirroring the arm/leg textures. */
     fun ensureModernSkin(bitmap: Bitmap): Bitmap {
         var result: Bitmap

@@ -29,6 +29,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
 import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
+import me.shadow.eclipselauncher.skinwalker.SKIN_TYPE_PILL_TAG
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -232,6 +234,56 @@ class SkinCustomizationDialogTest {
         )
     }
 
+    @Test
+    fun skinTypePill_isTopCenterInNormalAndFullscreen() {
+        showDialog(AccountKind.LOCAL)
+        composeRule.onNodeWithText("WIDE").assertIsDisplayed()
+        assertSkinTypePillIsTopCenter()
+
+        composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("WIDE").assertIsDisplayed()
+        assertSkinTypePillIsTopCenter()
+    }
+
+    @Test
+    fun localSlimTexture_isDetectedAndShownAsSlim() {
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            64,
+            64,
+            android.graphics.Bitmap.Config.ARGB_8888,
+        )
+        bitmap.eraseColor(android.graphics.Color.WHITE)
+        bitmap.setPixel(55, 20, android.graphics.Color.TRANSPARENT)
+        val skinFile = media.file("local-slim-test.png")
+        skinFile.outputStream().use { output ->
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
+        }
+        bitmap.recycle()
+
+        showAccount(localAccount("local-slim").copy(skinFileName = skinFile.name))
+
+        composeRule.onNodeWithText("SLIM").assertIsDisplayed()
+        assertSkinTypePillIsTopCenter()
+    }
+
+    private fun assertSkinTypePillIsTopCenter() {
+        val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
+        val pill = composeRule.onNodeWithTag(SKIN_TYPE_PILL_TAG).getUnclippedBoundsInRoot()
+        val canvasCenterX = canvas.left + canvas.width / 2
+        val pillCenterX = pill.left + pill.width / 2
+
+        assertEquals(
+            "pill is not horizontally centered on the model canvas",
+            canvasCenterX.value.toDouble(),
+            pillCenterX.value.toDouble(),
+            0.5,
+        )
+        assertTrue("pill is above the model canvas", pill.top >= canvas.top)
+        assertTrue("pill is not at the top of the model canvas", pill.top < canvas.top + 48.dp)
+    }
+
     private fun assertIconBounds(kind: AccountKind) {
         showDialog(kind)
         val icon = composeRule.onNodeWithContentDescription(
@@ -304,6 +356,10 @@ class SkinCustomizationDialogTest {
                     username = "MicrosoftTest",
                 )
             }
+        showAccount(account)
+    }
+
+    private fun showAccount(account: Account) {
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 SkinCustomizationDialog(
@@ -311,7 +367,7 @@ class SkinCustomizationDialogTest {
                     media = media,
                     onUpdate = {},
                     onDismiss = {},
-                    canCustomize = kind == AccountKind.LOCAL,
+                    canCustomize = account.kind == AccountKind.LOCAL,
                 )
             }
         }

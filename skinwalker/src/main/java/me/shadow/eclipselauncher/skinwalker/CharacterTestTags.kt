@@ -18,3 +18,6 @@ const val EMOTE_BUTTON_TAG = "emoteButton"
 
 /** Test hook: the horizontal emote list used to verify selected-item scrolling. */
 const val EMOTE_PICKER_LIST_TAG = "emotePickerList"
+
+/** Test hook: the read-only indicator for the selected slim/wide player model. */
+const val SKIN_TYPE_PILL_TAG = "skinTypePill"

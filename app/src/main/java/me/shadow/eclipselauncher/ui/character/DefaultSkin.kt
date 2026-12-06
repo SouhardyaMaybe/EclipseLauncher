@@ -21,6 +21,9 @@ import me.shadow.eclipselauncher.R
 @Volatile
 private var bundledSteve: Bitmap? = null
 
+@Volatile
+private var bundledAlex: Bitmap? = null
+
 /**
  * The default skin for accounts without a custom one: the bundled
  * res/drawable-nodpi/steve.png, decoded once (never density-scaled) and
@@ -39,6 +42,25 @@ fun defaultSkin(context: Context): Bitmap {
     }.getOrNull()
     val skin = decoded ?: proceduralSkin()
     bundledSteve = skin
+    return skin
+}
+
+/** Returns the built-in texture matching the selected player model. */
+fun defaultSkinForVariant(context: Context, slim: Boolean): Bitmap {
+    if (!slim) return defaultSkin(context)
+
+    bundledAlex?.let { return it }
+    val decoded = runCatching {
+        context.applicationContext.assets.open("skins/alex.png").use { input ->
+            BitmapFactory.decodeStream(
+                input,
+                null,
+                BitmapFactory.Options().apply { inScaled = false },
+            )
+        }
+    }.getOrNull()
+    val skin = decoded ?: proceduralSkin()
+    bundledAlex = skin
     return skin
 }
 

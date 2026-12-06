@@ -2,7 +2,8 @@
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
  *
- * Ported exactly from dev.obsidianreborn.android.ui.launcher.PlayerModel3DKt
+ * Based on dev.obsidianreborn.android.ui.launcher.PlayerModel3DKt.
+ * User-requested playback and model-framing adjustments are marked below.
  */
 package me.shadow.eclipselauncher.skinwalker
 
@@ -55,6 +56,15 @@ private const val SHADOW_COLOR = -15069396
 private const val GROUND_Y = 16.0f
 private const val GROUND_TILT = 0.32f
 
+/** User-requested emote playback rate; motion springs remain reference-timed. */
+const val SKINWALKER_ANIMATION_SPEED = 1.5f
+
+fun advanceSkinAnimationTime(timeSeconds: Float, deltaSeconds: Float): Float =
+    timeSeconds + deltaSeconds * SKINWALKER_ANIMATION_SPEED
+
+fun skinModelScale(canvasHeight: Float, modelHeightFraction: Float): Float =
+    canvasHeight * modelHeightFraction / MODEL_HEIGHT_UNITS
+
 private val ARM_PARTS = listOf("right_arm", "left_arm", "right_sleeve", "left_sleeve")
 
 @Composable
@@ -65,6 +75,7 @@ fun SkinWalkerPlayer(
     animation: Player3DAnimation = Player3DAnimation.IDLE,
     lookTarget: PlayerLookTarget? = null,
     isActive: Boolean = true,
+    modelHeightFraction: Float = MODEL_FRAME_FRACTION,
     onCharacterTapped: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -96,7 +107,7 @@ fun SkinWalkerPlayer(
                 val dt = framePacer.advance(frameTimeNanos, fps)
                 if (dt >= 0.0f) {
                     motion.step(dt, lookPos, bounds[0])
-                    timeSeconds.floatValue += dt
+                    timeSeconds.floatValue = advanceSkinAnimationTime(timeSeconds.floatValue, dt)
                 }
             }
         }
@@ -168,7 +179,7 @@ fun SkinWalkerPlayer(
 
                 val cx = width / 2.0f
                 val cy = height / 2.0f
-                val scale = height * MODEL_FRAME_FRACTION / MODEL_HEIGHT_UNITS
+                val scale = skinModelScale(height, modelHeightFraction)
 
                 val faces = projectModel(
                     root = model,
