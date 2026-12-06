@@ -39,10 +39,10 @@ import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.ThemeMode
-import me.shadow.eclipselauncher.ui.character.EMOTE_BUTTON_TAG
-import me.shadow.eclipselauncher.ui.character.EMOTE_PICKER_LIST_TAG
-import me.shadow.eclipselauncher.ui.character.FULLSCREEN_BUTTON_TAG
-import me.shadow.eclipselauncher.ui.character.SKIN_MODEL_CANVAS_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
+import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

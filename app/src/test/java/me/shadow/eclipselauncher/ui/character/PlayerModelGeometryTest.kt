@@ -7,6 +7,8 @@
 package me.shadow.eclipselauncher.ui.character
 
 import android.app.Application
+import me.shadow.eclipselauncher.skinwalker.Minecraft3DModelLoader
+import me.shadow.eclipselauncher.skinwalker.ModelPart3D
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

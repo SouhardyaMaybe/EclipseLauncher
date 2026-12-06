@@ -4,6 +4,11 @@
  */
 package me.shadow.eclipselauncher.ui.character
 
+import me.shadow.eclipselauncher.skinwalker.DANCE_CIRCLE
+import me.shadow.eclipselauncher.skinwalker.EMOTE_POSE_RECTS
+import me.shadow.eclipselauncher.skinwalker.EmotePixelCircle
+import me.shadow.eclipselauncher.skinwalker.EmotePixelRect
+import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

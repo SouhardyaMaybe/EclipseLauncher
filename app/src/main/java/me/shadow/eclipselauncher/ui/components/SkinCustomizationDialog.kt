@@ -90,18 +90,19 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
+import me.shadow.eclipselauncher.skinwalker.R as SkinWalkerR
 import me.shadow.eclipselauncher.data.ImportKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.newId
-import me.shadow.eclipselauncher.ui.character.FULLSCREEN_BUTTON_TAG
-import me.shadow.eclipselauncher.ui.character.EMOTE_BUTTON_TAG
-import me.shadow.eclipselauncher.ui.character.EMOTE_PICKER_LIST_TAG
-import me.shadow.eclipselauncher.ui.character.SKIN_MODEL_CANVAS_TAG
-import me.shadow.eclipselauncher.ui.character.EmotePoseIcon
-import me.shadow.eclipselauncher.ui.character.Minecraft3DPlayer
-import me.shadow.eclipselauncher.ui.character.Player3DAnimation
-import me.shadow.eclipselauncher.ui.character.PlayerLookTarget
-import me.shadow.eclipselauncher.ui.character.PlayerMotion
+import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
+import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
+import me.shadow.eclipselauncher.skinwalker.EmotePoseIcon
+import me.shadow.eclipselauncher.skinwalker.SkinWalkerPlayer
+import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
+import me.shadow.eclipselauncher.skinwalker.PlayerLookTarget
+import me.shadow.eclipselauncher.skinwalker.PlayerMotion
 import me.shadow.eclipselauncher.ui.character.SkinManager
 import me.shadow.eclipselauncher.ui.character.defaultSkin
 import androidx.compose.material3.BasicAlertDialog
@@ -332,7 +333,7 @@ fun SkinModelStage(
         val dragZoom = if (isFullscreen) 0.85f else 1f
 
         var showEmotePicker by remember { mutableStateOf(false) }
-        Minecraft3DPlayer(
+        SkinWalkerPlayer(
             bitmap = skinBitmap,
             modifier = Modifier
                 .fillMaxSize()
@@ -430,7 +431,7 @@ fun SkinModelStage(
                     ) {
                         Icon(
                             painter = painterResource(
-                                if (showEmotePicker) R.drawable.ic_close_24 else R.drawable.ic_mc_emote,
+                                if (showEmotePicker) R.drawable.ic_close_24 else SkinWalkerR.drawable.ic_mc_emote,
                             ),
                             contentDescription = stringResource(
                                 if (showEmotePicker) R.string.action_close else R.string.emotes_section,
