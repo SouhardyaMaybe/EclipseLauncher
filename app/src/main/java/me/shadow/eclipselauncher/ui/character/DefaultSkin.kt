@@ -1,15 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * The default skin. The primary source is the bundled steve.png
- * (res/drawable-nodpi — owner-supplied asset, no density scaling), decoded
- * once and cached; [proceduralSkin] remains as the in-code fallback if that
- * asset ever fails to decode, so the UI always has a valid 64x64 skin.
- * The layout follows the standard 64x64 format the rig expects (see
- * SkinRig's UV tables), and the hat region at (40,0)/(32,8) is what
- * SkinHeadFace draws as the overlay layer.
- */
+/* Built-in player textures shared by preview components. */
 package me.shadow.eclipselauncher.ui.character
 
 import android.content.Context
@@ -20,6 +9,9 @@ import me.shadow.eclipselauncher.R
 /** The bundled default skin, decoded on first use. */
 @Volatile
 private var bundledSteve: Bitmap? = null
+
+@Volatile
+private var bundledAlex: Bitmap? = null
 
 /**
  * The default skin for accounts without a custom one: the bundled
@@ -39,6 +31,25 @@ fun defaultSkin(context: Context): Bitmap {
     }.getOrNull()
     val skin = decoded ?: proceduralSkin()
     bundledSteve = skin
+    return skin
+}
+
+/** Returns the built-in texture matching the selected player model. */
+fun defaultSkinForVariant(context: Context, slim: Boolean): Bitmap {
+    if (!slim) return defaultSkin(context)
+
+    bundledAlex?.let { return it }
+    val decoded = runCatching {
+        context.applicationContext.assets.open("skins/alex.png").use { input ->
+            BitmapFactory.decodeStream(
+                input,
+                null,
+                BitmapFactory.Options().apply { inScaled = false },
+            )
+        }
+    }.getOrNull()
+    val skin = decoded ?: proceduralSkin()
+    bundledAlex = skin
     return skin
 }
 

@@ -1,24 +1,14 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * The dress button's dialog: a live 3D model of the account's skin the user
- * can turn with a drag and inspect closer with a pinch, over four icon+text
- * actions — pick a skin, pick a cape, clear the skin, clear the cape. Picks
- * import through MediaStorage (validated on the IO dispatcher) and land on
- * the account via onUpdate; clears just null the field so the default Steve
- * shows again. Presented in the standard Material 3 basic dialog, with a real
- * full-screen Dialog (not a resized card) when the model's toggle is used.
- * Microsoft accounts keep the model and full-screen control but hide the
- * pick/clear actions.
- */
+/* Skin customization dialog with an interactive 3D player preview. */
 package me.shadow.eclipselauncher.ui.components
 
 import android.net.Uri
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +20,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checkroom
@@ -39,39 +31,78 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import kotlinx.coroutines.launch
+import java.io.FileInputStream
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
+import me.shadow.eclipselauncher.skinwalker.R as SkinWalkerR
 import me.shadow.eclipselauncher.data.ImportKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.newId
+import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
+import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
+import me.shadow.eclipselauncher.skinwalker.EmotePoseIcon
+import me.shadow.eclipselauncher.skinwalker.SkinWalkerPlayer
+import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
+import me.shadow.eclipselauncher.skinwalker.PlayerLookTarget
+import me.shadow.eclipselauncher.ui.character.SkinManager
+import me.shadow.eclipselauncher.ui.character.defaultSkinForVariant
 import androidx.compose.material3.BasicAlertDialog
-import me.shadow.eclipselauncher.ui.character.SkinModelView
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
-/**
- * Skin and cape management for one account: the draggable/zoomable 3D model
- * plus pick/clear actions for both media slots.
- * For Microsoft accounts, the model is shown but pick/clear actions are hidden.
- */
+internal const val NORMAL_MODEL_HEIGHT_FRACTION = 0.72f
+internal const val FULLSCREEN_MODEL_HEIGHT_FRACTION = 0.70f
+
+internal data class SkinPreview(
+    val bitmap: android.graphics.Bitmap,
+    val isSlim: Boolean,
+)
+
+/** An explicit or detected slim model wins over wide metadata. */
+internal fun shouldUseSlimModel(skinVariant: String?, detectedSlim: Boolean): Boolean =
+    skinVariant == "SLIM" || detectedSlim
+
 @Composable
 fun SkinCustomizationDialog(
     account: Account,
@@ -84,7 +115,6 @@ fun SkinCustomizationDialog(
     val scope = rememberCoroutineScope()
     val skinError = stringResource(R.string.error_skin_size)
     val capeError = stringResource(R.string.error_cape_size)
-    // Saveable so rotating while full screen keeps the full-screen dialog.
     var isFullscreen by rememberSaveable { mutableStateOf(false) }
 
     val pickSkin = rememberLauncherForActivityResult(
@@ -116,10 +146,10 @@ fun SkinCustomizationDialog(
         }
     }
 
+    var showEmotes by remember { mutableStateOf(false) }
+    var selectedEmote by remember { mutableStateOf(Player3DAnimation.IDLE) }
+
     if (isFullscreen) {
-        // A real window, not a resized card: it spans the whole screen behind
-        // the system bars. Back reaches onDismissRequest, which exits full
-        // screen instead of closing the whole skin dialog.
         Dialog(
             onDismissRequest = { isFullscreen = false },
             properties = DialogProperties(
@@ -127,17 +157,43 @@ fun SkinCustomizationDialog(
                 decorFitsSystemWindows = false,
             ),
         ) {
+            val context = LocalContext.current
+            LaunchedEffect(Unit) {
+                var ctx: android.content.Context? = context
+                while (ctx != null) {
+                    val window = when {
+                        (ctx as? android.app.Activity)?.window != null -> (ctx as android.app.Activity).window
+                        (ctx as? android.app.Dialog)?.window != null -> (ctx as android.app.Dialog).window
+                        else -> null
+                    }
+                    if (window != null) {
+                        window.setLayout(
+                            WindowManager.LayoutParams.MATCH_PARENT,
+                            WindowManager.LayoutParams.MATCH_PARENT
+                        )
+                        WindowCompat.setDecorFitsSystemWindows(window, false)
+                        WindowInsetsControllerCompat(window, window.decorView).hide(
+                            WindowInsetsCompat.Type.systemBars()
+                        )
+                        break
+                    }
+                    ctx = if (ctx is android.content.ContextWrapper) ctx.baseContext else null
+                }
+            }
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 SkinModelStage(
                     skinFileName = account.skinFileName,
-                    capeFileName = account.capeFileName,
                     skinVariant = account.skinVariant,
                     media = media,
                     isFullscreen = true,
                     onFullscreenToggle = { isFullscreen = false },
+                    onEmoteToggle = { showEmotes = !showEmotes },
+                    showEmotes = showEmotes,
+                    selectedEmote = selectedEmote,
+                    onEmoteSelect = { selectedEmote = it },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -176,22 +232,24 @@ fun SkinCustomizationDialog(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // The model stage: drag to turn, pinch to zoom.
                     SkinModelStage(
                         skinFileName = account.skinFileName,
-                        capeFileName = account.capeFileName,
                         skinVariant = account.skinVariant,
                         media = media,
                         isFullscreen = false,
                         onFullscreenToggle = { isFullscreen = true },
+                        onEmoteToggle = { showEmotes = !showEmotes },
+                        showEmotes = showEmotes,
+                        selectedEmote = selectedEmote,
+                        onEmoteSelect = { selectedEmote = it },
                         modifier = Modifier.fillMaxWidth().height(240.dp),
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Pick and clear, skin over cape: icon + text on every action.
-                    // Only shown for accounts that support customization (local/offline accounts).
+
                     if (canCustomize) {
+                        Spacer(modifier = Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             DialogActionButton(
                                 icon = Icons.Filled.Checkroom,
@@ -209,24 +267,6 @@ fun SkinCustomizationDialog(
                                 onClick = { onUpdate(account.copy(skinFileName = null)) },
                             )
                         }
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            DialogActionButton(
-                                icon = Icons.Filled.Checkroom,
-                                text = stringResource(R.string.action_pick_cape),
-                                modifier = Modifier.weight(1f),
-                                primary = true,
-                                onClick = { pickCape.launch(arrayOf("image/png")) },
-                            )
-                            DialogActionButton(
-                                icon = Icons.Filled.Delete,
-                                text = stringResource(R.string.action_clear_cape),
-                                modifier = Modifier.weight(1f),
-                                enabled = account.capeFileName != null,
-                                destructive = true,
-                                onClick = { onUpdate(account.copy(capeFileName = null)) },
-                            )
-                        }
                     }
                 }
             }
@@ -234,48 +274,290 @@ fun SkinCustomizationDialog(
     }
 }
 
-/**
- * The model stage shared by the normal card and the full-screen window, so
- * both account kinds and both states run the same implementation. Only the
- * frame around the model differs: a clipped tonal panel in the card, the
- * whole screen in full screen.
- */
 @Composable
-private fun SkinModelStage(
+fun SkinModelStage(
     skinFileName: String?,
-    capeFileName: String?,
-    /** Skin variant: "CLASSIC" (Steve, 4px arms) or "SLIM" (Alex, 3px arms). */
     skinVariant: String? = null,
     media: MediaStorage,
     isFullscreen: Boolean,
     onFullscreenToggle: () -> Unit,
+    onEmoteToggle: () -> Unit,
+    showEmotes: Boolean,
+    selectedEmote: Player3DAnimation,
+    onEmoteSelect: (Player3DAnimation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lookTarget = remember { PlayerLookTarget() }
+    val pageOrigin = remember { floatArrayOf(0f, 0f) }
+
     Box(
-        modifier = modifier.then(
-            if (isFullscreen) {
-                Modifier
-            } else {
-                Modifier
-                    .clip(RoundedCornerShape(EclipseRadius.panel))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-            },
-        ),
-        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clipToBounds()
+            .onGloballyPositioned { coordinates ->
+                val origin = coordinates.localToRoot(Offset.Zero)
+                pageOrigin[0] = origin.x
+                pageOrigin[1] = origin.y
+            }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.pressed }
+                        lookTarget.rootPosition = change?.let {
+                            Offset(it.position.x + pageOrigin[0], it.position.y + pageOrigin[1])
+                        }
+                    }
+                }
+            }
+            .then(
+                if (isFullscreen) {
+                    Modifier
+                } else {
+                    Modifier.clip(RoundedCornerShape(EclipseRadius.panel))
+                },
+            )
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
     ) {
-        SkinModelView(
-            skinFileName = skinFileName,
-            capeFileName = capeFileName,
-            skinVariant = skinVariant,
-            media = media,
-            isFullscreen = isFullscreen,
-            onFullscreenToggle = onFullscreenToggle,
-            modifier = Modifier.fillMaxSize(),
+        val preview = loadSkinPreview(media, skinFileName, skinVariant)
+
+        var showEmotePicker by remember { mutableStateOf(false) }
+        SkinWalkerPlayer(
+            bitmap = preview.bitmap,
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag(SKIN_MODEL_CANVAS_TAG),
+            slim = preview.isSlim,
+            animation = selectedEmote,
+            lookTarget = lookTarget,
+            modelHeightFraction = if (isFullscreen) {
+                FULLSCREEN_MODEL_HEIGHT_FRACTION
+            } else {
+                NORMAL_MODEL_HEIGHT_FRACTION
+            },
         )
+
+        // Emote picker: one leading toggle followed by the eight pose buttons.
+        val emoteListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(showEmotePicker, selectedEmote) {
+            if (showEmotePicker) {
+                val selectedIndex = Player3DAnimation.values().indexOf(selectedEmote)
+                emoteListState.scrollToItem(selectedIndex.coerceAtLeast(0))
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 12.dp, bottom = 16.dp),
+        ) {
+            val emotePickerWidth = if (showEmotePicker) 288.dp else 56.dp
+            val emotePickerHeight = if (showEmotePicker) 64.dp else 56.dp
+            val cornerRadius = if (showEmotePicker) 32.dp else 28.dp
+
+            Box(
+                modifier = Modifier
+                    .width(emotePickerWidth)
+                    .height(emotePickerHeight)
+                    .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+                    .shadow(elevation = 6.dp, shape = RoundedCornerShape(cornerRadius))
+                    .clip(RoundedCornerShape(cornerRadius))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = { showEmotePicker = !showEmotePicker },
+                        modifier = Modifier.size(48.dp).testTag(EMOTE_BUTTON_TAG),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = if (showEmotePicker) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        ),
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                if (showEmotePicker) R.drawable.ic_close_24 else SkinWalkerR.drawable.ic_mc_emote,
+                            ),
+                            contentDescription = stringResource(
+                                if (showEmotePicker) R.string.action_close else R.string.emotes_section,
+                            ),
+                            tint = if (showEmotePicker) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier.size(if (showEmotePicker) 24.dp else 22.dp),
+                        )
+                    }
+
+                    if (showEmotePicker) {
+                        LazyRow(
+                            state = emoteListState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag(EMOTE_PICKER_LIST_TAG),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+                            userScrollEnabled = true,
+                        ) {
+                            items(Player3DAnimation.values().size) { index ->
+                                val emote = Player3DAnimation.values()[index]
+                                val isSelected = (selectedEmote == emote)
+                                val buttonShape = RoundedCornerShape(12.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(buttonShape)
+                                        .background(
+                                            if (isSelected) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+                                            },
+                                        )
+                                        .border(
+                                            width = if (isSelected) 1.5.dp else 1.dp,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                            },
+                                            shape = buttonShape,
+                                        )
+                                        .semantics { contentDescription = emoteName(emote) }
+                                        .clickable {
+                                            onEmoteSelect(emote)
+                                            showEmotePicker = false
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    EmotePoseIcon(
+                                        animation = emote,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(12.dp),
+        ) {
+            androidx.compose.material3.FilledTonalIconButton(
+                onClick = onFullscreenToggle,
+                modifier = Modifier.size(48.dp).testTag(FULLSCREEN_BUTTON_TAG),
+                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                androidx.compose.material3.Icon(
+                    painter = painterResource(
+                        if (isFullscreen) {
+                            R.drawable.ic_fullscreen_exit_24
+                        } else {
+                            R.drawable.ic_fullscreen_24
+                        },
+                    ),
+                    contentDescription = stringResource(
+                        if (isFullscreen) {
+                            R.string.cd_exit_fullscreen
+                        } else {
+                            R.string.cd_enter_fullscreen
+                        },
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
     }
 }
 
-/** One icon+text action inside the skin dialog. */
+@Composable
+internal fun loadSkinPreview(
+    media: MediaStorage,
+    skinFileName: String?,
+    skinVariant: String?,
+): SkinPreview {
+    val context = LocalContext.current
+    val decoded = media.resolve(skinFileName)?.let { file ->
+        FileInputStream(file).use { inputStream ->
+            android.graphics.BitmapFactory.decodeStream(inputStream)
+        }
+    }
+
+    if (decoded != null) {
+        // Detect before legacy conversion: 64x32 textures stay classic.
+        val slim = shouldUseSlimModel(skinVariant, SkinManager.isSlimSkin(decoded))
+        return SkinPreview(SkinManager.ensureModernSkin(decoded), slim)
+    }
+
+    val slim = shouldUseSlimModel(skinVariant, detectedSlim = false)
+    return SkinPreview(
+        SkinManager.ensureModernSkin(defaultSkinForVariant(context, slim)),
+        slim,
+    )
+}
+
+@Composable
+fun EmotePickerGrid(
+    selectedEmote: Player3DAnimation,
+    onEmoteSelect: (Player3DAnimation) -> Unit,
+    animationTime: Float,
+) {
+    val emotes = Player3DAnimation.values()
+
+    androidx.compose.foundation.lazy.LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
+    ) {
+        items(emotes.size) { index ->
+            val emote = emotes[index]
+            val selected = selectedEmote == emote
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(EclipseRadius.tile))
+                    .background(
+                        if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
+                    )
+                    .clickable { onEmoteSelect(emote) },
+                contentAlignment = Alignment.Center,
+            ) {
+                EmotePoseIcon(
+                    animation = emote,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DialogActionButton(
     icon: ImageVector,
@@ -324,3 +606,5 @@ private fun DialogActionButton(
         }
     }
 }
+
+private fun emoteName(animation: Player3DAnimation): String = animation.displayName

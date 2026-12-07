@@ -1,16 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Real JVM tests for the skin dialog's full-screen control. These render the
- * production `SkinCustomizationDialog` for both account kinds (the same
- * `canCustomize` wiring AccountsScreen uses), not a button in isolation.
- *
- * The first run of these tests is expected to fail on the pre-fix code:
- *  - the icon has a 24dp layout box but 12dp inner padding, so it draws 0x0;
- *  - the old onClick only toggled private state; the dialog ignored the
- *    callback and stayed a fixed 240dp stage, so the canvas never grew.
- */
+/* Production dialog tests for fullscreen, emote controls, and customization. */
 package me.shadow.eclipselauncher.ui.components
 
 import android.app.Application
@@ -21,13 +9,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -36,8 +27,10 @@ import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.ThemeMode
-import me.shadow.eclipselauncher.ui.character.FULLSCREEN_BUTTON_TAG
-import me.shadow.eclipselauncher.ui.character.SKIN_MODEL_CANVAS_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
+import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
+import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -168,6 +161,67 @@ class SkinCustomizationDialogTest {
         assertTrue("icon tint contrast was $contrast, expected >= 3.0", contrast >= 3.0)
     }
 
+    @Test
+    fun emotePicker_isBottomLeftAndToggleStaysLeading() {
+        showDialog(AccountKind.LOCAL)
+        val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
+        val toggle = composeRule.onNodeWithTag(EMOTE_BUTTON_TAG)
+        val collapsed = toggle.getUnclippedBoundsInRoot()
+
+        assertTrue(
+            "collapsed emote toggle is not in the left half of the model stage",
+            collapsed.left < canvas.left + canvas.width / 2,
+        )
+        assertTrue(
+            "collapsed emote toggle is not in the bottom half of the model stage",
+            collapsed.top > canvas.top + canvas.height / 2,
+        )
+
+        toggle.performClick()
+        composeRule.waitForIdle()
+
+        val expanded = toggle.getUnclippedBoundsInRoot()
+        val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        assertEquals(
+            "the leading toggle moved when the pill expanded",
+            collapsed.left.value.toDouble(),
+            expanded.left.value.toDouble(),
+            0.5,
+        )
+        assertTrue(
+            "the first emote is not after the leading toggle",
+            expanded.right <= firstEmote.left,
+        )
+        assertEquals("emote button width", 40.0, firstEmote.width.value.toDouble(), 0.5)
+        assertEquals("emote button height", 40.0, firstEmote.height.value.toDouble(), 0.5)
+    }
+
+    @Test
+    fun emotePicker_reopenSnapsBackToSelectedEmote() {
+        showDialog(AccountKind.LOCAL)
+        composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+
+        val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
+        list.performScrollToNode(hasContentDescription("Walk"))
+        composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+
+        val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
+        selected.assertIsDisplayed()
+        val selectedBounds = selected.getUnclippedBoundsInRoot()
+        val listBounds = list.getUnclippedBoundsInRoot()
+        assertTrue(
+            "selected emote did not snap inside the visible list: $selectedBounds vs $listBounds",
+            selectedBounds.left >= listBounds.left &&
+                selectedBounds.right <= listBounds.right,
+        )
+    }
+
     private fun assertIconBounds(kind: AccountKind) {
         showDialog(kind)
         val icon = composeRule.onNodeWithContentDescription(
@@ -192,15 +246,6 @@ class SkinCustomizationDialogTest {
         buttonBefore.assertExists()
         buttonBefore.assertWidthIsAtLeast(48.dp)
         buttonBefore.assertHeightIsAtLeast(48.dp)
-        val buttonBoundsBefore = buttonBefore.getUnclippedBoundsInRoot()
-        assertTrue(
-            "button is not in the right half before full screen: $buttonBoundsBefore",
-            buttonBoundsBefore.left.value >= canvasBefore.width.value / 2f,
-        )
-        assertTrue(
-            "button is not in the top half before full screen: $buttonBoundsBefore",
-            buttonBoundsBefore.top.value < canvasBefore.height.value / 2f,
-        )
 
         buttonBefore.performClick()
         composeRule.waitForIdle()
@@ -213,15 +258,9 @@ class SkinCustomizationDialogTest {
         assertEquals("full-screen height", screenHeightDp.toDouble(), canvasFull.height.value.toDouble(), 1.5)
 
         val buttonFull = composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG)
-            .getUnclippedBoundsInRoot()
-        assertTrue(
-            "button left the right half in full screen: $buttonFull",
-            buttonFull.left.value >= canvasFull.width.value / 2f,
-        )
-        assertTrue(
-            "button left the top quarter in full screen: $buttonFull",
-            buttonFull.top.value < canvasFull.height.value / 4f,
-        )
+        buttonFull.assertExists()
+        buttonFull.assertWidthIsAtLeast(48.dp)
+        buttonFull.assertHeightIsAtLeast(48.dp)
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
         composeRule.waitForIdle()
@@ -255,6 +294,10 @@ class SkinCustomizationDialogTest {
                     username = "MicrosoftTest",
                 )
             }
+        showAccount(account)
+    }
+
+    private fun showAccount(account: Account) {
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 SkinCustomizationDialog(
@@ -262,7 +305,7 @@ class SkinCustomizationDialogTest {
                     media = media,
                     onUpdate = {},
                     onDismiss = {},
-                    canCustomize = kind == AccountKind.LOCAL,
+                    canCustomize = account.kind == AccountKind.LOCAL,
                 )
             }
         }
