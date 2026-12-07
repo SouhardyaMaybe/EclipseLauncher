@@ -1,15 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * The default skin. The primary source is the bundled steve.png
- * (res/drawable-nodpi — owner-supplied asset, no density scaling), decoded
- * once and cached; [proceduralSkin] remains as the in-code fallback if that
- * asset ever fails to decode, so the UI always has a valid 64x64 skin.
- * The layout follows the standard 64x64 format the rig expects (see
- * SkinRig's UV tables), and the hat region at (40,0)/(32,8) is what
- * SkinHeadFace draws as the overlay layer.
- */
+/* Built-in player textures shared by preview components. */
 package me.shadow.eclipselauncher.ui.character
 
 import android.content.Context

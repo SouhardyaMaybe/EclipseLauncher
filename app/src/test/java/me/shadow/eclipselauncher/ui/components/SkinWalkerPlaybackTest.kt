@@ -1,9 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Playback-speed and model-framing regressions for SkinWalkerPlayer.
- */
+/* Playback-speed and model-framing tests. */
 package me.shadow.eclipselauncher.ui.components
 
 import me.shadow.eclipselauncher.skinwalker.advanceSkinAnimationTime

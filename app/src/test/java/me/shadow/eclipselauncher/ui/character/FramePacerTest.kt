@@ -1,9 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Frame pacing regressions for the exact reference FramePacer.
- */
+/* Frame pacing tests. */
 package me.shadow.eclipselauncher.ui.character
 
 import me.shadow.eclipselauncher.skinwalker.FramePacer

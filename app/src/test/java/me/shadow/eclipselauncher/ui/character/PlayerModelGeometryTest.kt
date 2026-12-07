@@ -1,9 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Geometry/UV regressions for the exact reference player model asset.
- */
+/* Geometry and UV tests for the player model asset. */
 package me.shadow.eclipselauncher.ui.character
 
 import android.app.Application
@@ -48,7 +43,7 @@ class PlayerModelGeometryTest {
     @Test
     fun headFrontFaceUsesStandardSkinRect() {
         val head = part(model(slim = false), "head")
-        // Face 3 is the -Z face; the reference asset maps it to 8..16 x 8..16.
+        // Face 3 is the -Z face; the model asset maps it to 8..16 x 8..16.
         assertFaceRect(head.quads[3], 8f, 8f, 16f, 16f)
     }
 
@@ -171,7 +166,7 @@ class PlayerModelGeometryTest {
     }
 
     @Test
-    fun pivotsAndOverlayFlagsMatchTheReferenceAsset() {
+    fun pivotsAndOverlayFlagsMatchTheModelAsset() {
         val expectedPivots = mapOf(
             "root" to Triple(0.0f, 0.0f, 0.0f),
             "head" to Triple(0.0f, 0.0f, 0.0f),

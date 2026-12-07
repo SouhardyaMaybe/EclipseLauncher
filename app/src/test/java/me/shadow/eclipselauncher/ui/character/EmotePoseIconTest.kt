@@ -1,7 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- */
+/* Pixel geometry tests for the emote icons. */
 package me.shadow.eclipselauncher.ui.character
 
 import me.shadow.eclipselauncher.skinwalker.DANCE_CIRCLE
@@ -15,7 +12,7 @@ import org.junit.Test
 class EmotePoseIconTest {
 
     @Test
-    fun allEightIcons_matchReferencePixelGeometry() {
+    fun allEightIcons_matchExpectedPixelGeometry() {
         val expected = mapOf(
             Player3DAnimation.WAVE to rects(
                 10f, 2f, 4f, 4f, 9f, 7f, 6f, 7f, 6f, 7f, 2f, 7f,

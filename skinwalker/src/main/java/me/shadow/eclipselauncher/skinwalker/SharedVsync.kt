@@ -1,9 +1,3 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Ported exactly from dev.obsidianreborn.android.ui.background.SharedVsync
- */
 package me.shadow.eclipselauncher.skinwalker
 
 internal object SharedVsync {

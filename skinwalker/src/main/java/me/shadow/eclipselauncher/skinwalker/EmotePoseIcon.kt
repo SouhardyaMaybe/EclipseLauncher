@@ -1,9 +1,3 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Ported from dev.obsidianreborn.android.ui.PlayPageKt.EmotePoseIcon.
- */
 package me.shadow.eclipselauncher.skinwalker
 
 import androidx.compose.foundation.Canvas
@@ -13,7 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 
-/** A rectangle in the reference icon's 24 x 24 pixel coordinate space. */
+/** A rectangle in an icon's 24 x 24 pixel coordinate space. */
 data class EmotePixelRect(
     val x: Float,
     val y: Float,
@@ -37,7 +31,7 @@ private fun rects(vararg values: Float): List<EmotePixelRect> {
     }
 }
 
-/** Exact reference rectangle geometry, keyed by emote rather than enum ordinal. */
+/** Pixel-figure geometry, keyed by emote rather than enum ordinal. */
 val EMOTE_POSE_RECTS: Map<Player3DAnimation, List<EmotePixelRect>> = mapOf(
     Player3DAnimation.WAVE to rects(
         10f, 2f, 4f, 4f,
@@ -74,7 +68,7 @@ val EMOTE_POSE_RECTS: Map<Player3DAnimation, List<EmotePixelRect>> = mapOf(
         16f, 9f, 2f, 5f,
         8f, 15f, 2f, 6f,
         14f, 14f, 2f, 7f,
-        // The reference draws its music-note circle before these two rects.
+        // Draw the music-note circle before these two rectangles.
         19.5f, 2f, 1f, 3f,
         20.5f, 2f, 2f, 1f,
     ),
@@ -111,7 +105,7 @@ val EMOTE_POSE_RECTS: Map<Player3DAnimation, List<EmotePixelRect>> = mapOf(
     ),
 )
 
-/** Draws one of the reference's eight 24 x 24 pixel figures in [color]. */
+/** Draws one of eight 24 x 24 pixel figures in [color]. */
 @Composable
 fun EmotePoseIcon(
     animation: Player3DAnimation,

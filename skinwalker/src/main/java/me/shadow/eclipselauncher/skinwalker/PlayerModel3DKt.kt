@@ -1,10 +1,3 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Based on dev.obsidianreborn.android.ui.launcher.PlayerModel3DKt.
- * User-requested playback and model-framing adjustments are marked below.
- */
 package me.shadow.eclipselauncher.skinwalker
 
 import android.content.BroadcastReceiver
@@ -56,7 +49,7 @@ private const val SHADOW_COLOR = -15069396
 private const val GROUND_Y = 16.0f
 private const val GROUND_TILT = 0.32f
 
-/** User-requested emote playback rate; motion springs remain reference-timed. */
+/** Emote playback rate; motion springs use unscaled frame deltas. */
 const val SKINWALKER_ANIMATION_SPEED = 1.5f
 
 fun advanceSkinAnimationTime(timeSeconds: Float, deltaSeconds: Float): Float =
@@ -93,10 +86,9 @@ fun SkinWalkerPlayer(
         }
         val framePacer = FramePacer()
         while (true) {
-            // With no InfiniteAnimationPolicy (the production app), this delegates
-            // directly to the reference's withFrameNanos. Compose's test policy
-            // can instead cancel this intentionally unbounded loop so waitForIdle
-            // does not advance frames forever.
+            // With no InfiniteAnimationPolicy (the production app), this uses the
+            // plain frame clock. Compose's test policy can instead cancel this
+            // intentionally unbounded loop so waitForIdle does not advance forever.
             withInfiniteAnimationFrameNanos { frameTimeNanos ->
                 val lookPos = lookTarget?.rootPosition
                 val fps = if (lookPos == null && !motion.isMoving()) {

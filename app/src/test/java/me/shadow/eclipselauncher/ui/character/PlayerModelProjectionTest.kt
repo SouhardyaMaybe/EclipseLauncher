@@ -1,12 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Regression test for the CPU 3D renderer: the model asset must project into
- * the canvas around its centre, with a full-height silhouette and visible
- * front-facing quads. This catches the projection bug where raw model-space
- * coordinates were drawn at the canvas origin.
- */
+/* Projection tests for the CPU player renderer. */
 package me.shadow.eclipselauncher.ui.character
 
 import android.app.Application

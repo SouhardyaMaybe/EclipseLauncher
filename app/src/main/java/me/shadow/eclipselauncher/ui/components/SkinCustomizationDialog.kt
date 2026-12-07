@@ -1,13 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * The dress button's dialog: a live 3D model of the account's skin the user
- * can turn with a drag and inspect closer with a pinch, over icon+text
- * actions — pick a skin, clear the skin. Emote picker for 8 poses.
- * Microsoft accounts keep the model and full-screen control but hide the
- * pick/clear actions.
- */
+/* Skin customization dialog with an interactive 3D player preview. */
 package me.shadow.eclipselauncher.ui.components
 
 import android.net.Uri
@@ -91,7 +82,6 @@ import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
 import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
-import me.shadow.eclipselauncher.skinwalker.SKIN_TYPE_PILL_TAG
 import me.shadow.eclipselauncher.skinwalker.EmotePoseIcon
 import me.shadow.eclipselauncher.skinwalker.SkinWalkerPlayer
 import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
@@ -109,7 +99,7 @@ internal data class SkinPreview(
     val isSlim: Boolean,
 )
 
-/** Reference preference rule: an explicit or detected slim model wins. */
+/** An explicit or detected slim model wins over wide metadata. */
 internal fun shouldUseSlimModel(skinVariant: String?, detectedSlim: Boolean): Boolean =
     skinVariant == "SLIM" || detectedSlim
 
@@ -323,11 +313,10 @@ fun SkinModelStage(
                 if (isFullscreen) {
                     Modifier
                 } else {
-                    Modifier
-                        .clip(RoundedCornerShape(EclipseRadius.panel))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                    Modifier.clip(RoundedCornerShape(EclipseRadius.panel))
                 },
-            ),
+            )
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
     ) {
         val preview = loadSkinPreview(media, skinFileName, skinVariant)
 
@@ -347,24 +336,7 @@ fun SkinModelStage(
             },
         )
 
-        Surface(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 12.dp)
-                .testTag(SKIN_TYPE_PILL_TAG),
-            shape = RoundedCornerShape(percent = 50),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            Text(
-                text = if (preview.isSlim) "SLIM" else "WIDE",
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-            )
-        }
-
-        // Emote picker: one leading toggle, then the reference pixel-pose buttons.
+        // Emote picker: one leading toggle followed by the eight pose buttons.
         val emoteListState = androidx.compose.foundation.lazy.rememberLazyListState()
         LaunchedEffect(showEmotePicker, selectedEmote) {
             if (showEmotePicker) {
@@ -377,18 +349,18 @@ fun SkinModelStage(
                 .align(Alignment.BottomStart)
                 .padding(start = 12.dp, bottom = 16.dp),
         ) {
-            val emotePickerWidth = if (showEmotePicker) 300.dp else 56.dp
-            val emotePickerHeight = 56.dp
-            val cornerRadius = 28.dp
+            val emotePickerWidth = if (showEmotePicker) 288.dp else 56.dp
+            val emotePickerHeight = if (showEmotePicker) 64.dp else 56.dp
+            val cornerRadius = if (showEmotePicker) 32.dp else 28.dp
 
             Box(
                 modifier = Modifier
                     .width(emotePickerWidth)
                     .height(emotePickerHeight)
                     .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+                    .shadow(elevation = 6.dp, shape = RoundedCornerShape(cornerRadius))
                     .clip(RoundedCornerShape(cornerRadius))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .shadow(elevation = 4.dp),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             ) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(4.dp),
@@ -418,7 +390,7 @@ fun SkinModelStage(
                             } else {
                                 MaterialTheme.colorScheme.onSurface
                             },
-                            modifier = Modifier.size(if (showEmotePicker) 24.dp else 20.dp),
+                            modifier = Modifier.size(if (showEmotePicker) 24.dp else 22.dp),
                         )
                     }
 
@@ -428,23 +400,23 @@ fun SkinModelStage(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag(EMOTE_PICKER_LIST_TAG),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
                             userScrollEnabled = true,
                         ) {
                             items(Player3DAnimation.values().size) { index ->
                                 val emote = Player3DAnimation.values()[index]
                                 val isSelected = (selectedEmote == emote)
-                                val buttonShape = RoundedCornerShape(8.dp)
+                                val buttonShape = RoundedCornerShape(12.dp)
                                 Box(
                                     modifier = Modifier
-                                        .size(38.dp)
+                                        .size(40.dp)
                                         .clip(buttonShape)
                                         .background(
                                             if (isSelected) {
                                                 MaterialTheme.colorScheme.primaryContainer
                                             } else {
-                                                Color.White.copy(alpha = 0.06f)
+                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
                                             },
                                         )
                                         .border(
@@ -452,7 +424,7 @@ fun SkinModelStage(
                                             color = if (isSelected) {
                                                 MaterialTheme.colorScheme.primary
                                             } else {
-                                                Color.White.copy(alpha = 0.12f)
+                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                                             },
                                             shape = buttonShape,
                                         )
@@ -468,9 +440,9 @@ fun SkinModelStage(
                                         color = if (isSelected) {
                                             MaterialTheme.colorScheme.primary
                                         } else {
-                                            Color.White.copy(alpha = 0.9f)
+                                            MaterialTheme.colorScheme.onSurfaceVariant
                                         },
-                                        modifier = Modifier.size(22.dp),
+                                        modifier = Modifier.size(24.dp),
                                     )
                                 }
                             }
@@ -530,7 +502,7 @@ internal fun loadSkinPreview(
     }
 
     if (decoded != null) {
-        // Detect before legacy conversion: the reference treats 64x32 as classic.
+        // Detect before legacy conversion: 64x32 textures stay classic.
         val slim = shouldUseSlimModel(skinVariant, SkinManager.isSlimSkin(decoded))
         return SkinPreview(SkinManager.ensureModernSkin(decoded), slim)
     }
