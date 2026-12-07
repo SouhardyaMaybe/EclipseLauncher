@@ -35,8 +35,9 @@ class ThemeTransitionTest {
         composeRule.setContent {
             EclipseTheme(themeMode = mode) {
                 val rememberedToken = remember { Any() }
+                val scheme = MaterialTheme.colorScheme
                 SideEffect {
-                    background = MaterialTheme.colorScheme.background
+                    background = scheme.background
                     token = rememberedToken
                 }
             }
