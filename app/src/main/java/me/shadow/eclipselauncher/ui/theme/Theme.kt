@@ -312,8 +312,8 @@ private fun animateColorScheme(target: ColorScheme): ColorScheme {
         progress.animateTo(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-        ) { value, _ ->
-            current = lerpColorScheme(start, target, value)
+        ) {
+            current = lerpColorScheme(start, target, this.value)
         }
         current = target
     }
