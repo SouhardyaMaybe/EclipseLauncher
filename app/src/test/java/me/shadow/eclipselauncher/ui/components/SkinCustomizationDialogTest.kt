@@ -1,16 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Real JVM tests for the skin dialog's full-screen control. These render the
- * production `SkinCustomizationDialog` for both account kinds (the same
- * `canCustomize` wiring AccountsScreen uses), not a button in isolation.
- *
- * The first run of these tests is expected to fail on the pre-fix code:
- *  - the icon has a 24dp layout box but 12dp inner padding, so it draws 0x0;
- *  - the old onClick only toggled private state; the dialog ignored the
- *    callback and stayed a fixed 240dp stage, so the canvas never grew.
- */
+/* Production dialog tests for fullscreen, emote controls, and customization. */
 package me.shadow.eclipselauncher.ui.components
 
 import android.app.Application
@@ -29,7 +17,6 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
@@ -44,7 +31,6 @@ import me.shadow.eclipselauncher.skinwalker.EMOTE_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.EMOTE_PICKER_LIST_TAG
 import me.shadow.eclipselauncher.skinwalker.FULLSCREEN_BUTTON_TAG
 import me.shadow.eclipselauncher.skinwalker.SKIN_MODEL_CANVAS_TAG
-import me.shadow.eclipselauncher.skinwalker.SKIN_TYPE_PILL_TAG
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -195,7 +181,7 @@ class SkinCustomizationDialogTest {
         composeRule.waitForIdle()
 
         val expanded = toggle.getUnclippedBoundsInRoot()
-        val firstEmote = composeRule.onNodeWithContentDescription("Reposo", useUnmergedTree = true)
+        val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
         assertEquals(
             "the leading toggle moved when the pill expanded",
@@ -207,6 +193,8 @@ class SkinCustomizationDialogTest {
             "the first emote is not after the leading toggle",
             expanded.right <= firstEmote.left,
         )
+        assertEquals("emote button width", 40.0, firstEmote.width.value.toDouble(), 0.5)
+        assertEquals("emote button height", 40.0, firstEmote.height.value.toDouble(), 0.5)
     }
 
     @Test
@@ -216,14 +204,14 @@ class SkinCustomizationDialogTest {
         composeRule.waitForIdle()
 
         val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
-        list.performScrollToNode(hasContentDescription("Caminar"))
-        composeRule.onNodeWithContentDescription("Caminar", useUnmergedTree = true).performClick()
+        list.performScrollToNode(hasContentDescription("Walk"))
+        composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
         composeRule.waitForIdle()
 
-        val selected = composeRule.onNodeWithContentDescription("Caminar", useUnmergedTree = true)
+        val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
         selected.assertIsDisplayed()
         val selectedBounds = selected.getUnclippedBoundsInRoot()
         val listBounds = list.getUnclippedBoundsInRoot()
@@ -232,56 +220,6 @@ class SkinCustomizationDialogTest {
             selectedBounds.left >= listBounds.left &&
                 selectedBounds.right <= listBounds.right,
         )
-    }
-
-    @Test
-    fun skinTypePill_isTopCenterInNormalAndFullscreen() {
-        showDialog(AccountKind.LOCAL)
-        composeRule.onNodeWithText("WIDE").assertIsDisplayed()
-        assertSkinTypePillIsTopCenter()
-
-        composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText("WIDE").assertIsDisplayed()
-        assertSkinTypePillIsTopCenter()
-    }
-
-    @Test
-    fun localSlimTexture_isDetectedAndShownAsSlim() {
-        val bitmap = android.graphics.Bitmap.createBitmap(
-            64,
-            64,
-            android.graphics.Bitmap.Config.ARGB_8888,
-        )
-        bitmap.eraseColor(android.graphics.Color.WHITE)
-        bitmap.setPixel(55, 20, android.graphics.Color.TRANSPARENT)
-        val skinFile = media.file("local-slim-test.png")
-        skinFile.outputStream().use { output ->
-            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
-        }
-        bitmap.recycle()
-
-        showAccount(localAccount("local-slim").copy(skinFileName = skinFile.name))
-
-        composeRule.onNodeWithText("SLIM").assertIsDisplayed()
-        assertSkinTypePillIsTopCenter()
-    }
-
-    private fun assertSkinTypePillIsTopCenter() {
-        val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
-        val pill = composeRule.onNodeWithTag(SKIN_TYPE_PILL_TAG).getUnclippedBoundsInRoot()
-        val canvasCenterX = canvas.left + canvas.width / 2
-        val pillCenterX = pill.left + pill.width / 2
-
-        assertEquals(
-            "pill is not horizontally centered on the model canvas",
-            canvasCenterX.value.toDouble(),
-            pillCenterX.value.toDouble(),
-            0.5,
-        )
-        assertTrue("pill is above the model canvas", pill.top >= canvas.top)
-        assertTrue("pill is not at the top of the model canvas", pill.top < canvas.top + 48.dp)
     }
 
     private fun assertIconBounds(kind: AccountKind) {

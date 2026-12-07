@@ -1,9 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Motion regressions for the exact reference PlayerMotion.
- */
+/* Player drag, fling, look-target, and spring motion tests. */
 package me.shadow.eclipselauncher.ui.character
 
 import androidx.compose.ui.geometry.Offset
@@ -19,7 +14,7 @@ import kotlin.math.roundToInt
 class PlayerMotionTest {
 
     @Test
-    fun restPoseMatchesReference() {
+    fun restPoseMatchesDefaults() {
         val motion = PlayerMotion()
         assertEquals(-20.0, motion.bodyYaw.toDouble(), 0.0001)
         assertEquals(0.0, motion.headYaw.toDouble(), 0.0001)
@@ -28,7 +23,7 @@ class PlayerMotionTest {
     }
 
     @Test
-    fun dragUsesReferenceSensitivity() {
+    fun dragUsesExpectedSensitivity() {
         val motion = PlayerMotion()
         motion.beginDrag()
         motion.drag(100f, 0.02f)

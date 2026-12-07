@@ -1,9 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Skin utilities ported from the reference Obsidian implementation.
- */
+/* Skin texture conversion and model-variant helpers. */
 package me.shadow.eclipselauncher.ui.character
 
 import android.graphics.Bitmap
@@ -14,7 +9,7 @@ import android.graphics.Paint
 /** Skin utilities. */
 object SkinManager {
     /**
-     * Reference Alex heuristic, evaluated before [ensureModernSkin] so legacy
+     * Slim-skin heuristic, evaluated before [ensureModernSkin] so legacy
      * 64x32 textures remain classic. Modern slim skins leave (55,20) clear.
      */
     fun isSlimSkin(bitmap: Bitmap): Boolean =

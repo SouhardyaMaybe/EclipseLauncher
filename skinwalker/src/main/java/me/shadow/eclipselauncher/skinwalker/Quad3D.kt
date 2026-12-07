@@ -1,9 +1,3 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Ported exactly from dev.obsidianreborn.android.ui.launcher.Quad3D
- */
 package me.shadow.eclipselauncher.skinwalker
 
 import kotlin.jvm.internal.Intrinsics

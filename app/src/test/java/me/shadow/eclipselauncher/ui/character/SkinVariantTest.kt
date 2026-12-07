@@ -1,9 +1,4 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Slim/wide detection and selection regressions for the 3D skin preview.
- */
+/* Slim and wide skin detection and selection tests. */
 package me.shadow.eclipselauncher.ui.character
 
 import android.app.Application
@@ -24,22 +19,22 @@ class SkinVariantTest {
     private val context = RuntimeEnvironment.getApplication()
 
     @Test
-    fun modernSkinWithTransparentReferencePixelIsSlim() {
+    fun modernSkinWithTransparentMarkerPixelIsSlim() {
         assertTrue(SkinManager.isSlimSkin(skinWithMarker(height = 64, alpha = 0)))
     }
 
     @Test
-    fun modernSkinWithOpaqueReferencePixelIsWide() {
+    fun modernSkinWithOpaqueMarkerPixelIsWide() {
         assertFalse(SkinManager.isSlimSkin(skinWithMarker(height = 64, alpha = 255)))
     }
 
     @Test
-    fun legacySkinRemainsWideEvenWithTransparentReferencePixel() {
+    fun legacySkinRemainsWideEvenWithTransparentMarkerPixel() {
         assertFalse(SkinManager.isSlimSkin(skinWithMarker(height = 32, alpha = 0)))
     }
 
     @Test
-    fun selectionCombinesMetadataAndDetectionLikeTheReference() {
+    fun selectionCombinesMetadataAndDetection() {
         assertTrue("local detected Alex", shouldUseSlimModel(null, detectedSlim = true))
         assertFalse("local detected Steve", shouldUseSlimModel(null, detectedSlim = false))
         assertTrue(
