@@ -9,7 +9,6 @@
 package me.shadow.eclipselauncher.data
 
 import android.content.Context
-import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,9 +27,11 @@ import kotlinx.coroutines.flow.asStateFlow
  *  dark/gray palette copied from Zalith Launcher 2. */
 enum class ThemeMode { DYNAMIC, URBAN }
 
-class SettingsStore(context: Context) {
+class SettingsStore(
+    context: Context,
+    private val storage: SettingsStorage = defaultSettingsStorage(),
+) {
     private val appContext = context.applicationContext
-    private val mmkv: MMKV = MMKV.mmkvWithID(MMKV_ID, MMKV.SINGLE_PROCESS_MODE)
 
     // Maps of observable flows for each setting key
     private val booleanFlows = mutableMapOf<String, MutableStateFlow<Boolean>>()
@@ -59,25 +60,24 @@ class SettingsStore(context: Context) {
             MutableStateFlow(string(key, defaultValue))
         }
 
-    fun boolean(key: String, defaultValue: Boolean): Boolean = mmkv.decodeBool(key, defaultValue)
+    fun boolean(key: String, defaultValue: Boolean): Boolean = storage.getBoolean(key, defaultValue)
 
     fun setBoolean(key: String, value: Boolean) {
-        mmkv.encode(key, value)
+        storage.put(key, value)
         booleanFlow(key, false).value = value
     }
 
-    fun string(key: String, defaultValue: String): String =
-        mmkv.decodeString(key, defaultValue) ?: defaultValue
+    fun string(key: String, defaultValue: String): String = storage.getString(key, defaultValue)
 
     fun setString(key: String, value: String) {
-        mmkv.encode(key, value)
+        storage.put(key, value)
         stringFlow(key, "").value = value
     }
 
-    fun int(key: String, defaultValue: Int): Int = mmkv.decodeInt(key, defaultValue)
+    fun int(key: String, defaultValue: Int): Int = storage.getInt(key, defaultValue)
 
     fun setInt(key: String, value: Int) {
-        mmkv.encode(key, value)
+        storage.put(key, value)
         intFlow(key, 0).value = value
     }
 
@@ -96,25 +96,24 @@ class SettingsStore(context: Context) {
      * in-place update keeps every choice the user already made.
      */
     private fun migrateLegacyPreferences() {
-        if (mmkv.decodeBool(KEY_MIGRATED, false)) return
+        if (storage.getBoolean(KEY_MIGRATED, false)) return
         val legacy = appContext.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE)
         legacy.all.forEach { (key, value) ->
-            if (!mmkv.containsKey(key)) {
+            if (!storage.contains(key)) {
                 when (value) {
-                    is Boolean -> mmkv.encode(key, value)
-                    is Int -> mmkv.encode(key, value)
-                    is Long -> mmkv.encode(key, value)
-                    is Float -> mmkv.encode(key, value)
-                    is String -> mmkv.encode(key, value)
+                    is Boolean -> storage.put(key, value)
+                    is Int -> storage.put(key, value)
+                    is Long -> storage.put(key, value)
+                    is Float -> storage.put(key, value)
+                    is String -> storage.put(key, value)
                 }
             }
         }
-        mmkv.encode(KEY_MIGRATED, true)
+        storage.put(KEY_MIGRATED, true)
         legacy.edit().clear().apply()
     }
 
     companion object {
-        private const val MMKV_ID = "eclipse_settings"
         private const val LEGACY_PREFS = "eclipse_settings"
         private const val KEY_MIGRATED = "_migrated_from_prefs"
         private const val THEME_MODE = "theme_mode"
@@ -160,14 +159,14 @@ class SettingsStore(context: Context) {
 
     /** Reads the persisted theme mode; defaults to dynamic (Material You). */
     fun themeMode(): ThemeMode =
-        ThemeMode.valueOf(mmkv.decodeString(THEME_MODE, ThemeMode.DYNAMIC.name) ?: ThemeMode.DYNAMIC.name)
+        ThemeMode.valueOf(storage.getString(THEME_MODE, ThemeMode.DYNAMIC.name))
 
     /** Observes the active theme without requiring an app restart. */
     fun themeModeFlow(): StateFlow<ThemeMode> = themeModeState.asStateFlow()
 
     /** Persists the chosen theme mode and notifies active UI immediately. */
     fun setThemeMode(mode: ThemeMode) {
-        mmkv.encode(THEME_MODE, mode.name)
+        storage.put(THEME_MODE, mode.name)
         themeModeState.value = mode
     }
 }

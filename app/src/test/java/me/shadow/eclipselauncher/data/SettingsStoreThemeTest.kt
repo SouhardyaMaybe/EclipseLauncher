@@ -2,14 +2,12 @@
 package me.shadow.eclipselauncher.data
 
 import android.app.Application
-import com.tencent.mmkv.MMKV
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -21,14 +19,10 @@ import org.robolectric.annotation.Config
 class SettingsStoreThemeTest {
     private val context = RuntimeEnvironment.getApplication()
 
-    @Before
-    fun initializeMmkv() {
-        MMKV.initialize(context)
-    }
-
     @Test
     fun selectionEmitsImmediatelyAndPersists() = runTest {
-        val store = SettingsStore(context)
+        val storage = InMemorySettingsStorage()
+        val store = SettingsStore(context, storage)
         store.setThemeMode(ThemeMode.DYNAMIC)
         val nextEmission = async(start = CoroutineStart.UNDISPATCHED) {
             store.themeModeFlow().drop(1).first()
@@ -43,13 +37,33 @@ class SettingsStoreThemeTest {
 
     @Test
     fun aNewStoreReadsThePersistedSelection() = runTest {
-        val store = SettingsStore(context)
+        val storage = InMemorySettingsStorage()
+        val store = SettingsStore(context, storage)
         store.setThemeMode(ThemeMode.URBAN)
 
-        val restored = SettingsStore(context)
+        val restored = SettingsStore(context, storage)
 
         assertEquals(ThemeMode.URBAN, restored.themeMode())
         assertEquals(ThemeMode.URBAN, restored.themeModeFlow().value)
         store.setThemeMode(ThemeMode.DYNAMIC)
+    }
+
+    private class InMemorySettingsStorage : SettingsStorage {
+        private val values = mutableMapOf<String, Any>()
+
+        override fun getBoolean(key: String, defaultValue: Boolean): Boolean =
+            values[key] as? Boolean ?: defaultValue
+
+        override fun getInt(key: String, defaultValue: Int): Int =
+            values[key] as? Int ?: defaultValue
+
+        override fun getString(key: String, defaultValue: String): String =
+            values[key] as? String ?: defaultValue
+
+        override fun put(key: String, value: Any) {
+            values[key] = value
+        }
+
+        override fun contains(key: String): Boolean = values.containsKey(key)
     }
 }
