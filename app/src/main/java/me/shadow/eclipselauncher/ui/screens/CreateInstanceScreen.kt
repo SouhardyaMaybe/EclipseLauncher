@@ -373,7 +373,7 @@ private fun VersionRow(
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = badgeColor,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = Color.Black,
             ) {
                 Text(
                     text = typeLabel(version.type),

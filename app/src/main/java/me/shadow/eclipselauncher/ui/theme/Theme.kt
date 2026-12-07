@@ -9,8 +9,10 @@ package me.shadow.eclipselauncher.ui.theme
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -18,7 +20,14 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -27,7 +36,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import me.shadow.eclipselauncher.R
-import me.shadow.eclipselauncher.data.SettingsStore
 import me.shadow.eclipselauncher.data.ThemeMode
 
 /**
@@ -229,23 +237,104 @@ private val EclipseTypography: Typography by lazy {
     )
 }
 
+/** Interpolates every Material 3 color role so no part of the scheme jumps. */
+internal fun lerpColorScheme(
+    start: ColorScheme,
+    target: ColorScheme,
+    fraction: Float,
+): ColorScheme {
+    val progress = fraction.coerceIn(0f, 1f)
+    fun color(startValue: Color, targetValue: Color): Color =
+        lerp(startValue, targetValue, progress)
+
+    return target.copy(
+        primary = color(start.primary, target.primary),
+        onPrimary = color(start.onPrimary, target.onPrimary),
+        primaryContainer = color(start.primaryContainer, target.primaryContainer),
+        onPrimaryContainer = color(start.onPrimaryContainer, target.onPrimaryContainer),
+        inversePrimary = color(start.inversePrimary, target.inversePrimary),
+        secondary = color(start.secondary, target.secondary),
+        onSecondary = color(start.onSecondary, target.onSecondary),
+        secondaryContainer = color(start.secondaryContainer, target.secondaryContainer),
+        onSecondaryContainer = color(start.onSecondaryContainer, target.onSecondaryContainer),
+        tertiary = color(start.tertiary, target.tertiary),
+        onTertiary = color(start.onTertiary, target.onTertiary),
+        tertiaryContainer = color(start.tertiaryContainer, target.tertiaryContainer),
+        onTertiaryContainer = color(start.onTertiaryContainer, target.onTertiaryContainer),
+        background = color(start.background, target.background),
+        onBackground = color(start.onBackground, target.onBackground),
+        surface = color(start.surface, target.surface),
+        onSurface = color(start.onSurface, target.onSurface),
+        surfaceVariant = color(start.surfaceVariant, target.surfaceVariant),
+        onSurfaceVariant = color(start.onSurfaceVariant, target.onSurfaceVariant),
+        surfaceTint = color(start.surfaceTint, target.surfaceTint),
+        inverseSurface = color(start.inverseSurface, target.inverseSurface),
+        inverseOnSurface = color(start.inverseOnSurface, target.inverseOnSurface),
+        error = color(start.error, target.error),
+        onError = color(start.onError, target.onError),
+        errorContainer = color(start.errorContainer, target.errorContainer),
+        onErrorContainer = color(start.onErrorContainer, target.onErrorContainer),
+        outline = color(start.outline, target.outline),
+        outlineVariant = color(start.outlineVariant, target.outlineVariant),
+        scrim = color(start.scrim, target.scrim),
+        surfaceBright = color(start.surfaceBright, target.surfaceBright),
+        surfaceDim = color(start.surfaceDim, target.surfaceDim),
+        surfaceContainer = color(start.surfaceContainer, target.surfaceContainer),
+        surfaceContainerHigh = color(start.surfaceContainerHigh, target.surfaceContainerHigh),
+        surfaceContainerHighest = color(start.surfaceContainerHighest, target.surfaceContainerHighest),
+        surfaceContainerLow = color(start.surfaceContainerLow, target.surfaceContainerLow),
+        surfaceContainerLowest = color(start.surfaceContainerLowest, target.surfaceContainerLowest),
+        primaryFixed = color(start.primaryFixed, target.primaryFixed),
+        primaryFixedDim = color(start.primaryFixedDim, target.primaryFixedDim),
+        onPrimaryFixed = color(start.onPrimaryFixed, target.onPrimaryFixed),
+        onPrimaryFixedVariant = color(start.onPrimaryFixedVariant, target.onPrimaryFixedVariant),
+        secondaryFixed = color(start.secondaryFixed, target.secondaryFixed),
+        secondaryFixedDim = color(start.secondaryFixedDim, target.secondaryFixedDim),
+        onSecondaryFixed = color(start.onSecondaryFixed, target.onSecondaryFixed),
+        onSecondaryFixedVariant = color(start.onSecondaryFixedVariant, target.onSecondaryFixedVariant),
+        tertiaryFixed = color(start.tertiaryFixed, target.tertiaryFixed),
+        tertiaryFixedDim = color(start.tertiaryFixedDim, target.tertiaryFixedDim),
+        onTertiaryFixed = color(start.onTertiaryFixed, target.onTertiaryFixed),
+        onTertiaryFixedVariant = color(start.onTertiaryFixedVariant, target.onTertiaryFixedVariant),
+    )
+}
+
+@Composable
+private fun animateColorScheme(target: ColorScheme): ColorScheme {
+    var start by remember { mutableStateOf(target) }
+    var current by remember { mutableStateOf(target) }
+    val progress = remember { Animatable(1f) }
+
+    LaunchedEffect(target) {
+        // Resume from the latest intermediate colors if selection changes mid-animation.
+        start = current
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        ) {
+            current = lerpColorScheme(start, target, this.value)
+        }
+        current = target
+    }
+    return current
+}
+
 @Composable
 fun EclipseTheme(
     themeMode: ThemeMode = ThemeMode.DYNAMIC,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-
-    // Crossfade smoothly between color schemes when the user switches themes.
-    Crossfade(
-        targetState = themeMode,
-        animationSpec = tween(250),
-    ) { mode ->
-        MaterialTheme(
-            colorScheme = eclipseColorScheme(context, mode),
-            typography = EclipseTypography,
-            shapes = EclipseShapes,
-            content = content,
-        )
+    val configuration = LocalConfiguration.current
+    val targetScheme = remember(themeMode, configuration) {
+        eclipseColorScheme(context, themeMode)
     }
+
+    MaterialTheme(
+        colorScheme = animateColorScheme(targetScheme),
+        typography = EclipseTypography,
+        shapes = EclipseShapes,
+        content = content,
+    )
 }

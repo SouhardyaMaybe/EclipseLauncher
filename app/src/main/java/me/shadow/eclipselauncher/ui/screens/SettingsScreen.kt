@@ -223,7 +223,8 @@ private fun SettingsRoot(
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
     val themeModes = listOf(ThemeMode.DYNAMIC, ThemeMode.URBAN)
-    var selectedThemeIndex by remember { mutableStateOf(themeModes.indexOf(settings.themeMode())) }
+    val themeMode by settings.themeModeFlow().collectAsState()
+    val selectedThemeIndex = themeModes.indexOf(themeMode)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(text = stringResource(R.string.settings_categories))
@@ -260,7 +261,7 @@ private fun SettingsRoot(
         PreferenceRow(
             icon = Icons.Filled.ColorLens,
             title = stringResource(R.string.settings_theme),
-            summary = settings.themeMode().name.lowercase().capitalize(),
+            summary = themeMode.name.lowercase().capitalize(),
             onClick = { showThemeDialog = true },
         )
         NotificationPermissionRow()
@@ -285,7 +286,6 @@ private fun SettingsRoot(
                                 .selectable(
                                     selected = index == selectedThemeIndex,
                                     onClick = {
-                                        selectedThemeIndex = index
                                         settings.setThemeMode(mode)
                                         showThemeDialog = false
                                     },

@@ -26,6 +26,7 @@ val prepareRobolectricSdk = tasks.register<Copy>("prepareRobolectricSdk") {
     from(robolectricSdk)
     into(robolectricSdkDir)
 }
+
 tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectricSdk)
     systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)

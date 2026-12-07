@@ -137,9 +137,15 @@ fun HomeScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().systemBarsPadding().semantics { 
-            set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "home_screen") 
-        }) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .semantics {
+                set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "home_screen")
+            },
+    ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

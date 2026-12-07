@@ -1980,7 +1980,7 @@ private fun VersionGroupCard(
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = mcVersionTypeColor(group.type),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = Color.Black,
                 ) {
                     Text(
                         text = mcVersionTypeLabel(group.type),
