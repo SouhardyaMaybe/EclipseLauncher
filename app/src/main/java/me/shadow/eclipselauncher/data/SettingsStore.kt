@@ -41,6 +41,9 @@ class SettingsStore(context: Context) {
         migrateLegacyPreferences()
     }
 
+    // Initialized after legacy migration so the first emitted value is accurate.
+    private val themeModeState = MutableStateFlow(themeMode())
+
     private fun booleanFlow(key: String, defaultValue: Boolean): MutableStateFlow<Boolean> =
         booleanFlows.getOrPut(key) {
             MutableStateFlow(boolean(key, defaultValue))
@@ -159,9 +162,13 @@ class SettingsStore(context: Context) {
     fun themeMode(): ThemeMode =
         ThemeMode.valueOf(mmkv.decodeString(THEME_MODE, ThemeMode.DYNAMIC.name) ?: ThemeMode.DYNAMIC.name)
 
-    /** Persists the chosen theme mode. */
+    /** Observes the active theme without requiring an app restart. */
+    fun themeModeFlow(): StateFlow<ThemeMode> = themeModeState.asStateFlow()
+
+    /** Persists the chosen theme mode and notifies active UI immediately. */
     fun setThemeMode(mode: ThemeMode) {
         mmkv.encode(THEME_MODE, mode.name)
+        themeModeState.value = mode
     }
 }
 

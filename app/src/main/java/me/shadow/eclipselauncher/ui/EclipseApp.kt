@@ -12,6 +12,7 @@ package me.shadow.eclipselauncher.ui
 
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -130,8 +132,8 @@ fun EclipseApp() {
     val importError = stringResource(R.string.error_import_file)
     val instanceCreatedToast = stringResource(R.string.instance_created_toast)
 
-    // Theme: dynamic (Material You) by default; readable from SettingsStore.
-    val themeMode = container.settings.themeMode()
+    // Observe theme changes so selection updates the running app immediately.
+    val themeMode by container.settings.themeModeFlow().collectAsState()
 
     fun play(instance: Instance) {
         Toast.makeText(context, playToast, Toast.LENGTH_SHORT).show()
@@ -203,7 +205,11 @@ fun EclipseApp() {
     }
 
     EclipseTheme(themeMode = themeMode) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
             NavDisplay(
                 backStack = backStack,
                 onBack = ::pop,
