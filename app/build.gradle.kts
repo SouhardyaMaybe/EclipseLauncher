@@ -26,9 +26,29 @@ val prepareRobolectricSdk = tasks.register<Copy>("prepareRobolectricSdk") {
     from(robolectricSdk)
     into(robolectricSdkDir)
 }
+
+// MMKV has a real JNI implementation, so Robolectric tests need the same
+// x86_64 native library that ships inside its AAR on the JVM library path.
+val mmkvNative by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+dependencies {
+    add(mmkvNative.name, libs.mmkv)
+}
+val mmkvNativeDir = layout.buildDirectory.dir("mmkv-native")
+val prepareMmkvNative = tasks.register<Copy>("prepareMmkvNative") {
+    from({ mmkvNative.map { zipTree(it) } })
+    into(mmkvNativeDir)
+    include("jni/x86_64/libmmkv.so")
+    eachFile { path = path.removePrefix("jni/x86_64/") }
+    includeEmptyDirs = false
+}
+
 tasks.withType<Test>().configureEach {
-    dependsOn(prepareRobolectricSdk)
+    dependsOn(prepareRobolectricSdk, prepareMmkvNative)
     systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
+    systemProperty("java.library.path", mmkvNativeDir.get().asFile.absolutePath)
 }
 
 android {

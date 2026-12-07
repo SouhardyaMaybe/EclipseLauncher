@@ -74,7 +74,7 @@ class ThemeColorSchemeTest {
             "onTertiaryFixed" to Pair(lerp(start.onTertiaryFixed, target.onTertiaryFixed, fraction), actual.onTertiaryFixed),
             "onTertiaryFixedVariant" to Pair(lerp(start.onTertiaryFixedVariant, target.onTertiaryFixedVariant, fraction), actual.onTertiaryFixedVariant),
         )
-        assertEquals("color role count", 47, checks.size)
+        assertEquals("color role count", 48, checks.size)
         checks.forEach { (name, values) ->
             assertEquals("$name at fraction $fraction", values.first, values.second)
         }
