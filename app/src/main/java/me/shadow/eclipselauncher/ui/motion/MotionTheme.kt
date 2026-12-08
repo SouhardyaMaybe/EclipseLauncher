@@ -9,8 +9,8 @@ package me.shadow.eclipselauncher.ui.motion
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -18,22 +18,16 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
  * Reduced-motion strategy: follow system setting, force on, or force off.
- * System reads the animator duration scale; ForceOn/ForceOff are for testing
- * and for user preference overrides in Settings.
  */
 enum class ReducedMotionStrategy {
-    System,      // Follow system animator duration scale
-    ForceOn,     // Always reduced (for testing or user preference)
-    ForceOff     // Never reduced (for testing)
+    System, ForceOn, ForceOff
 }
 
 /**
- * Semantic token holders (overrideable per-field). All values default to
- * the MotionTokens constants but can be overridden at any of the three levels.
+ * Semantic token holders (overrideable per-field).
  */
 @Immutable
 data class MotionDurations(
@@ -78,14 +72,14 @@ data class MotionDurations(
 
 @Immutable
 data class MotionEasings(
-    val standard: Easing = MaterialTheme.motionScheme.standard.easing,
-    val emphasized: Easing = MaterialTheme.motionScheme.emphasized.easing,
+    val standard: Easing = LinearEasing,
+    val emphasized: Easing = LinearEasing,
     val enterTranslate: Easing = MotionEasing.enterTranslate,
-    val press: Easing = MotionEasing.press,
-    val expand: Easing = MotionEasing.expand,
-    val collapse: Easing = MotionEasing.collapse,
-    val pageForward: Easing = MotionEasing.pageForward,
-    val pageBack: Easing = MotionEasing.pageBack,
+    val press: Easing = LinearEasing,
+    val expand: Easing = LinearEasing,
+    val collapse: Easing = LinearEasing,
+    val pageForward: Easing = LinearEasing,
+    val pageBack: Easing = LinearEasing,
 ) {
     fun get(role: EasingRole): Easing = when (role) {
         EasingRole.Standard -> standard
@@ -118,7 +112,7 @@ data class MotionSprings(
 data class MotionDistances(
     val pressScale: Float = MotionDistance.PRESS_SCALE,
     val hoverScale: Float = MotionDistance.HOVER_SCALE,
-    val enterTranslateDp: Dp = MotionDistance.ENTER_TRANSLATE_DP,
+    val enterTranslateDp: Float = MotionDistance.ENTER_TRANSLATE_DP,
     val exitTranslateScale: Float = MotionDistance.EXIT_TRANSLATE_SCALE,
     val chevronRotationDeg: Float = MotionDistance.CHEVRON_ROTATION_DEG,
 ) {
@@ -133,7 +127,7 @@ data class MotionDistances(
 
 @Immutable
 data class MotionGestures(
-    val swipeTriggerDp: Dp = MotionGesture.SWIPE_TRIGGER_DP,
+    val swipeTriggerDp: Float = MotionGesture.SWIPE_TRIGGER_DP,
     val swipeMaxDragFactor: Float = MotionGesture.SWIPE_MAX_DRAG_FACTOR,
     val swipeBackDurationMs: Int = MotionGesture.SWIPE_BACK_DURATION,
     val dragVelocityThreshold: Float = MotionGesture.DRAG_VELOCITY_THRESHOLD,
@@ -149,8 +143,7 @@ data class MotionGestures(
 }
 
 /**
- * Complete motion theme. Construct via [fromMaterial3] for M3-aligned defaults,
- * then override individual fields at any of the three levels.
+ * Complete motion theme. Construct via [fromMaterial3] for M3-aligned defaults.
  */
 @Immutable
 data class MotionTheme(
@@ -162,35 +155,48 @@ data class MotionTheme(
     val reducedMotion: ReducedMotionStrategy = ReducedMotionStrategy.System,
 ) {
     companion object {
-        /** Creates a theme aligned with Material 3 motionScheme. */
-        fun fromMaterial3(): MotionTheme = MotionTheme(
-            durations = MotionDurations(),
-            easings = MotionEasings(),
-            springs = MotionSprings(),
-            distances = MotionDistances(),
-            gestures = MotionGestures(),
-            reducedMotion = ReducedMotionStrategy.System
-        )
+        @Composable
+        fun fromMaterial3(): MotionTheme {
+            val m3Scheme = MaterialTheme.motionScheme
+            return MotionTheme(
+                durations = MotionDurations(),
+                easings = MotionEasings(
+                    standard = m3Scheme.standard.easing,
+                    emphasized = m3Scheme.emphasized.easing,
+                ),
+                springs = MotionSprings(),
+                distances = MotionDistances(),
+                gestures = MotionGestures(),
+                reducedMotion = ReducedMotionStrategy.System,
+            )
+        }
     }
 }
 
 /** CompositionLocal for the motion theme. */
 val LocalMotionTheme: ProvidableCompositionLocal<MotionTheme> = compositionLocalOf {
-    MotionTheme.fromMaterial3()
+    // Default fallback - will be overridden by MotionTheme provider
+    MotionTheme(
+        durations = MotionDurations(),
+        easings = MotionEasings(),
+        springs = MotionSprings(),
+        distances = MotionDistances(),
+        gestures = MotionGestures(),
+        reducedMotion = ReducedMotionStrategy.System,
+    )
 }
 
-/** CompositionLocal for reduced-motion state (derived from system + theme). */
+/** CompositionLocal for reduced-motion state. */
 val LocalReducedMotion: ProvidableCompositionLocal<Boolean> = compositionLocalOf {
     false
 }
 
 /**
  * Applies the motion theme and reduced-motion state to the composition tree.
- * Wrap your app (or a subtree) with this to enable token-driven motion.
  */
 @Composable
 fun MotionTheme(
-    theme: MotionTheme = MotionTheme.fromMaterial3(),
+    theme: MotionTheme,
     reducedMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -205,15 +211,13 @@ fun MotionTheme(
 @Composable
 fun rememberMotionTheme(): MotionTheme = LocalMotionTheme.current
 
-/** Check if reduced motion is active (system + theme + subtree). */
+/** Check if reduced motion is active. */
 @Composable
 fun isReducedMotion(): Boolean = LocalReducedMotion.current
 
 /**
- * Per-call override marker. When you genuinely need a hard-coded value
- * (e.g., platform splash cap, accessibility requirement), wrap it with
- * @MotionOverride(reason = "..."). The CI consistency check will allow
- * raw animation specs only when this annotation is present with a non-empty reason.
+ * Per-call override marker. When you genuinely need a hard-coded value,
+ * wrap it with @MotionOverride(reason = "...").
  */
 @MustBeDocumented
 @Retention(AnnotationRetention.SOURCE)
@@ -222,19 +226,18 @@ fun isReducedMotion(): Boolean = LocalReducedMotion.current
     AnnotationTarget.PROPERTY_GETTER,
     AnnotationTarget.PROPERTY_SETTER,
     AnnotationTarget.CONSTRUCTOR,
-    AnnotationTarget.PROPERTY
+    AnnotationTarget.PROPERTY,
 )
 annotation class MotionOverride(
     val reason: String,
-    val durationMs: Int? = null,
-    val easing: String? = null,
-    val spring: String? = null,
+    val durationMs: Int = -1,
+    val easing: String = "",
+    val spring: String = "",
 )
 
 /**
  * Three-level override helper. Creates a new theme with only the specified
- * fields changed, preserving all other tokens. Use at subtree level via
- * CompositionLocalProvider(LocalMotionTheme provides theme.withOverrides(...)).
+ * fields changed, preserving all other tokens.
  */
 fun MotionTheme.withOverrides(
     durations: MotionDurations? = null,
@@ -244,12 +247,12 @@ fun MotionTheme.withOverrides(
     gestures: MotionGestures? = null,
     reducedMotion: ReducedMotionStrategy? = null,
 ): MotionTheme = copy(
-    durations = durations ?: durations,
-    easings = easings ?: easings,
-    springs = springs ?: springs,
-    distances = distances ?: distances,
-    gestures = gestures ?: gestures,
-    reducedMotion = reducedMotion ?: reducedMotion,
+    durations = durations ?: this.durations,
+    easings = easings ?: this.easings,
+    springs = springs ?: this.springs,
+    distances = distances ?: this.distances,
+    gestures = gestures ?: this.gestures,
+    reducedMotion = reducedMotion ?: this.reducedMotion,
 )
 
 /** Convenience for single-field overrides at call sites. */
@@ -259,5 +262,5 @@ data class MotionOverrideValues(
     val easing: Easing? = null,
     val spring: SpringSpec<Float>? = null,
     val scale: Float? = null,
-    val translateDp: Dp? = null,
+    val translateDp: Float? = null,
 )

@@ -11,7 +11,6 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.SnapSpec
-import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.gestures.DraggableState
@@ -24,23 +23,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.TouchSlop
 import kotlinx.coroutines.launch
 
 /**
  * Creates a draggable state with an Animatable for spring-back on release.
- * Uses the Compose foundation's DraggableState with our token-driven config.
  */
 @Composable
 fun rememberGestureDraggableState(
     initialOffset: Float = 0f,
-    triggerDistance: Dp = rememberMotionTheme().gestures.swipeTriggerDp,
+    triggerDistance: Dp = rememberMotionTheme().gestures.swipeTriggerDp.toDp(),
 ): DraggableState {
     return rememberDraggableState(
         initialOffset = initialOffset,
@@ -49,14 +43,11 @@ fun rememberGestureDraggableState(
     )
 }
 
+private fun Float.toDp(): Dp = androidx.compose.ui.unit.Dp(this)
+
 /**
  * Modifier for horizontal swipe-to-trigger (swipe to dismiss, reveal, navigate).
  * Follows finger directly; on release, springs back or triggers if past threshold.
- *
- * @param state DraggableState to track drag progress
- * @param onTriggered Called when swipe exceeds triggerDistance
- * @param enabled Whether the gesture is active
- * @param direction Swipe direction (left-to-right or right-to-left)
  */
 fun Modifier.swipeToTrigger(
     state: DraggableState,
@@ -70,10 +61,7 @@ fun Modifier.swipeToTrigger(
 
         val theme = rememberMotionTheme()
         val reduced = isReducedMotion()
-        val triggerPx = with(LocalDensity.current) { theme.gestures.swipeTriggerDp.toPx() }
-        val maxDragPx = triggerPx * theme.gestures.swipeMaxDragFactor
 
-        // Use the Compose draggable modifier with our token-driven config
         this
             .drag(
                 state = state,
@@ -81,13 +69,7 @@ fun Modifier.swipeToTrigger(
                 orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
                 reverseDirection = direction == SwipeDirection.Left,
             )
-            .pointerInput(Unit) {
-                // Additional custom behavior for trigger detection
-                awaitTouchSlopOrCancellation(TouchSlop())
-                // Drag is handled by the drag modifier above
-            }
             .graphicsLayer {
-                // Spring-back animation on release handled by DraggableState
                 translationX = state.offset.value.roundToInt()
             }
     }
@@ -102,7 +84,6 @@ enum class SwipeDirection {
 
 /**
  * Modifier for vertical drag-to-refresh / pull-to-expand.
- * Follows finger vertically; on release, triggers refresh if past threshold.
  */
 fun Modifier.pullToRefresh(
     state: DraggableState,
@@ -116,8 +97,6 @@ fun Modifier.pullToRefresh(
 
         val theme = rememberMotionTheme()
         val reduced = isReducedMotion()
-        val maxDragPx = with(LocalDensity.current) { maxDrag.toPx() }
-        val triggerPx = with(LocalDensity.current) { theme.gestures.swipeTriggerDp.toPx() }
 
         this
             .drag(
@@ -132,15 +111,14 @@ fun Modifier.pullToRefresh(
 )
 
 /**
- * Bottom sheet state with snap points. Use with ModalBottomSheetLayout
- * or custom bottom sheet implementation.
+ * Bottom sheet state with snap points.
  */
 class BottomSheetState(
     val offset: Animatable<Float, AnimationVector1D>,
     var isExpanded: Boolean = false,
     var isDragging: Boolean = false,
 ) {
-    val progress: Float get() = (offset.value / -1f).coerceIn(0f, 1f)  // negative offset = expanded
+    val progress: Float get() = (offset.value / -1f).coerceIn(0f, 1f)
 }
 
 /**
@@ -152,7 +130,7 @@ fun rememberBottomSheetState(
     sheetHeight: Dp = 300.dp,
 ): BottomSheetState {
     val animatable = remember {
-        Animatable(if (initialExpanded) -with(LocalDensity.current) { sheetHeight.toPx() } else 0f)
+        Animatable(if (initialExpanded) -sheetHeight.value else 0f)
     }
     val isExpanded = remember { mutableStateOf(initialExpanded) }
     val isDragging = remember { mutableStateOf(false) }
@@ -166,7 +144,6 @@ fun rememberBottomSheetState(
 
 /**
  * Fling/decay animation for lists after swipe/fling gesture.
- * Uses spline-based decay for natural momentum feel.
  */
 @Composable
 fun rememberFlingDecay(
@@ -179,7 +156,6 @@ fun rememberFlingDecay(
 
 /**
  * Modifier for rubber-band overscroll feedback at scroll boundaries.
- * Applies a non-linear resistance curve when scrolling past content.
  */
 fun Modifier.overscrollEffect(
     scrollState: androidx.compose.foundation.ScrollState,
@@ -192,10 +168,8 @@ fun Modifier.overscrollEffect(
 
         val theme = rememberMotionTheme()
         val reduced = isReducedMotion()
-        val maxOverscrollPx = with(LocalDensity.current) { maxOverscroll.toPx() }
+        val maxOverscrollPx = maxOverscroll.value
 
-        // Overscroll visual feedback would be applied in the scrollable content
-        // This modifier tracks the overscroll amount for rendering
         val overscrollAmount = remember { mutableStateOf(0f) }
 
         LaunchedEffect(scrollState.value) {
@@ -203,11 +177,9 @@ fun Modifier.overscrollEffect(
             val current = scrollState.value
 
             if (current < 0) {
-                // Top overscroll
                 val overscroll = (-current).coerceAtMost(maxOverscrollPx)
                 overscrollAmount.value = overscroll * theme.gestures.swipeMaxDragFactor
             } else if (current > maxScroll) {
-                // Bottom overscroll
                 val overscroll = (current - maxScroll).coerceAtMost(maxOverscrollPx)
                 overscrollAmount.value = overscroll * theme.gestures.swipeMaxDragFactor
             } else {

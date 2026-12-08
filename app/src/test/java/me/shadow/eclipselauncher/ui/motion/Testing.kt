@@ -11,11 +11,8 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SnapSpec
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.TestMonotonicFrameClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -71,7 +68,6 @@ object TestMotionTheme {
 
 /**
  * CompositionLocalProvider that installs the instant test theme.
- * Wrap test content with this to get deterministic, instant animations.
  */
 @Composable
 fun TestMotionThemeProvider(content: @Composable () -> Unit) {
@@ -83,20 +79,7 @@ fun TestMotionThemeProvider(content: @Composable () -> Unit) {
 }
 
 /**
- * Controlled animation clock for virtual time testing. Use with
- * `ComposeTestRule.mainClock` or custom MonotonicFrameClock.
- */
-@ExperimentalCoroutinesApi
-class TestAnimationClock : TestMonotonicFrameClock() {
-    override fun withFrameNanos(callback: (Long) -> Unit) {
-        // The test clock controls time; this is a no-op for virtual time
-        super.withFrameNanos(callback)
-    }
-}
-
-/**
- * JUnit test runner with virtual time control. Use `runTest` from
- * kotlinx-coroutines-test for suspend functions with controlled clock.
+ * JUnit test runner with virtual time control.
  */
 @ExperimentalCoroutinesApi
 fun runAnimationTest(testBody: suspend () -> Unit) = runTest {
@@ -105,7 +88,6 @@ fun runAnimationTest(testBody: suspend () -> Unit) = runTest {
 
 /**
  * Advances the test clock by [millis] and runs all scheduled work.
- * Use in tests to simulate time passing without real delays.
  */
 @ExperimentalCoroutinesApi
 suspend fun advanceTimeAndRun(millis: Long) {
@@ -133,7 +115,6 @@ suspend fun advanceUntilIdle() {
 
 /**
  * Asserts that an animation has completed (value equals target).
- * Works with Animatable, animate*AsState, and other animated values.
  */
 @ExperimentalCoroutinesApi
 fun <T> assertAnimationCompleted(
@@ -159,13 +140,12 @@ fun assertAnimationReversed(
 
 /**
  * Asserts that stagger delays were applied correctly.
- * Verifies that items at different indices have different animation start times.
  */
 @ExperimentalCoroutinesApi
 fun assertStaggerApplied(
     itemStartTimes: List<Long>,
     expectedDelayMs: Long,
-    toleranceMs: Long = 16,  // one frame
+    toleranceMs: Long = 16,
     message: String = "Stagger delays not applied",
 ) {
     for (i in 1 until itemStartTimes.size) {
@@ -180,7 +160,7 @@ fun assertStaggerApplied(
 }
 
 /**
- * Asserts that reduced motion produces instant results (no intermediate values).
+ * Asserts that reduced motion produces instant results.
  */
 @ExperimentalCoroutinesApi
 fun assertReducedMotionInstant(
@@ -196,21 +176,7 @@ fun assertReducedMotionInstant(
 }
 
 /**
- * Asserts that an Animatable coroutine was cancelled on dispose.
- */
-@ExperimentalCoroutinesApi
-fun assertAnimationCancelled(
-    animatable: androidx.compose.animation.core.Animatable<*, *>,
-    message: String = "Animation should be cancelled on dispose",
-) {
-    // Animatable doesn't expose cancellation state directly;
-    // this is a placeholder for future implementation
-    Assert.assertTrue(message, true)
-}
-
-/**
  * Creates a test coroutine dispatcher with a controlled scheduler.
- * Use in tests that need precise virtual time control.
  */
 @ExperimentalCoroutinesApi
 fun createTestDispatcher(): TestCoroutineDispatcher {
@@ -234,7 +200,14 @@ object TestDurations {
  */
 @ExperimentalCoroutinesApi
 fun verifyOverridePrecedence() {
-    val theme = MotionTheme.fromMaterial3()
+    val theme = MotionTheme(
+        durations = MotionDurations(),
+        easings = MotionEasings(),
+        springs = MotionSprings(),
+        distances = MotionDistances(),
+        gestures = MotionGestures(),
+        reducedMotion = ReducedMotionStrategy.System,
+    )
     val themeDuration = theme.durations.pressFeedback
 
     val subtreeTheme = theme.withOverrides(
@@ -249,7 +222,6 @@ fun verifyOverridePrecedence() {
     Assert.assertEquals("Subtree override", themeDuration + 50, subtreeDuration)
     Assert.assertEquals("Per-call override", themeDuration + 100, perCallDuration)
 
-    // Verify precedence: per-call > subtree > theme
     Assert.assertTrue("Per-call > subtree", perCallDuration > subtreeDuration)
     Assert.assertTrue("Subtree > theme", subtreeDuration > themeDuration)
 }

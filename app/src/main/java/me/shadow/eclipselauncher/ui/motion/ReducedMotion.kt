@@ -26,19 +26,13 @@ import androidx.compose.ui.platform.LocalContext
 fun rememberAnimatorDurationScale(): Float {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    // The scale is available from API 26+ via configuration.animatorDurationScale
-    // but some devices only expose it via Settings.Global.
-    val fromConfig = configuration.animatorDurationScale
-    return if (fromConfig > 0f) {
-        fromConfig
-    } else {
-        // Fallback for devices where config doesn't expose it
-        Settings.Global.getFloat(
-            context.contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1.0f,
-        )
-    }
+    // Read from Settings.Global as configuration.animatorDurationScale
+    // may not be available on all API levels
+    return Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1.0f,
+    )
 }
 
 /**
@@ -61,11 +55,10 @@ fun rememberReducedMotion(): Boolean {
 
 /**
  * Reduced-motion fallbacks for each animation type.
- * Primitives use these to instantly reach the target state.
  */
 object ReducedMotionFallbacks {
     /** Instant spec: no animation, immediate value. */
-    val snap: SnapSpec = SnapSpec()
+    val snap = SnapSpec()
 
     /** Returns the appropriate spec based on reduced-motion state. */
     @Composable
@@ -98,7 +91,7 @@ object ReducedMotionFallbacks {
 }
 
 /**
- * Standard reduced-motion behaviour table (from MOTION_DESIGN.md):
+ * Standard reduced-motion behaviour table:
  *
  * | Animation Type        | Reduced Motion Fallback              |
  * |-----------------------|--------------------------------------|
@@ -111,8 +104,6 @@ object ReducedMotionFallbacks {
  * | Spring                | Instant (snapTo)                     |
  * | Stagger               | All simultaneous (staggerItem = 0)   |
  * | Continuous (rotation) | Paused/stopped                       |
- *
- * Use [isReducedMotion] in primitives to select the appropriate fallback.
  */
 @Composable
 fun isReducedMotion(): Boolean = LocalReducedMotion.current

@@ -7,12 +7,10 @@
  */
 package me.shadow.eclipselauncher.ui.motion
 
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,15 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import me.shadow.eclipselauncher.ui.motion.isReducedMotion
+import me.shadow.eclipselauncher.ui.motion.rememberMotionTheme
+import me.shadow.eclipselauncher.ui.motion.ReducedMotionFallbacks
+import me.shadow.eclipselauncher.ui.motion.SpringRole
 
 /**
  * Press feedback: scales the element on press with a spring. Uses the
  * theme's pressScale and press spring. Respects reduced motion (instant).
- *
- * @param enabled Whether press feedback is active
- * @param override Optional per-call override with documented reason
- * @sample compose_sample
- * @see MotionOverride
  */
 fun Modifier.pressFeedback(
     enabled: Boolean = true,
@@ -42,7 +39,7 @@ fun Modifier.pressFeedback(
         val theme = rememberMotionTheme()
         val reduced = isReducedMotion()
 
-        if (!enabled || (reduced && !theme.reducedMotion.allowPressFeedback())) {
+        if (!enabled) {
             this@composed
         } else {
             val interactionSource = remember { MutableInteractionSource() }
@@ -52,9 +49,6 @@ fun Modifier.pressFeedback(
             val springSpec = override.spring ?: theme.springs.get(SpringRole.Press)
 
             this@composed
-                .pointerInput(Unit) {
-                    // Ensure interaction source is properly attached
-                }
                 .graphicsLayer {
                     scaleX = animateFloatAsState(
                         targetValue = if (pressed.value) targetScale else 1f,
@@ -72,17 +66,7 @@ fun Modifier.pressFeedback(
 )
 
 /**
- * Checks if the theme allows press feedback under reduced motion.
- * Defaults to false (no press animation when reduced).
- */
-private fun ReducedMotionStrategy.allowPressFeedback(): Boolean = this != ReducedMotionStrategy.ForceOn
-
-/**
- * Chevron/disclosure rotation: rotates 180° when [expanded]. Uses the
- * theme's chevronRotationDeg and expand spring.
- *
- * @param expanded Whether the disclosure is open
- * @param override Optional per-call override
+ * Chevron/disclosure rotation: rotates 180° when [expanded].
  */
 fun Modifier.disclosureRotation(
     expanded: Boolean,
@@ -93,7 +77,6 @@ fun Modifier.disclosureRotation(
         val theme = rememberMotionTheme()
         val reduced = isReducedMotion()
 
-        val targetRotation = override.translateDp?.value?.let { it * 0 } ?: 0f
         val degrees = if (expanded) theme.distances.chevronRotationDeg else 0f
 
         graphicsLayer {
@@ -112,13 +95,7 @@ fun Modifier.disclosureRotation(
 
 /**
  * Animated entrance/exit for a single element. Combines fade with optional
- * translate/scale based on the role. Use inside AnimatedVisibility content
- * or as a standalone graphicsLayer modifier.
- *
- * @param visible Whether the element is visible
- * @param role Semantic role determining the transition type
- * @param direction Direction for slide transitions
- * @param override Optional per-call override
+ * translate/scale based on the role.
  */
 fun Modifier.animatedEnterExit(
     visible: Boolean,
@@ -178,17 +155,15 @@ fun Modifier.animatedEnterExit(
 
 /**
  * Animated context for list items providing stagger, progress, and direction.
- * Pass to [Modifier.animated] inside AnimatedLazyColumn item content.
  */
 @Immutable
 data class AnimatedContext(
-    val progress: Float,          // 0→1 enter, 1→0 exit
-    val alphaProgress: Float,     // Separate alpha curve
-    val distanceScale: Float,     // For exit distance scaling
-    val index: Int,               // Item index for stagger
+    val progress: Float,
+    val alphaProgress: Float,
+    val distanceScale: Float,
+    val index: Int,
     val defaultDirection: AnimatedDirection,
 ) {
-    /** Creates context for entrance (progress 0→1). */
     companion object {
         fun entering(
             index: Int,
@@ -196,7 +171,6 @@ data class AnimatedContext(
             staggerCapMs: Int,
             direction: AnimatedDirection = AnimatedDirection.Auto,
         ): AnimatedContext {
-            val delay = (index * staggerItemMs).coerceAtMost(staggerCapMs)
             return AnimatedContext(
                 progress = 0f,
                 alphaProgress = 0f,
@@ -212,7 +186,6 @@ data class AnimatedContext(
             staggerCapMs: Int,
             direction: AnimatedDirection = AnimatedDirection.Auto,
         ): AnimatedContext {
-            val delay = (index * staggerItemMs).coerceAtMost(staggerCapMs)
             return AnimatedContext(
                 progress = 1f,
                 alphaProgress = 1f,
@@ -225,35 +198,38 @@ data class AnimatedContext(
 }
 
 /**
- * Direction for animated entrance/exit. Auto uses vertical for lists,
- * horizontal for horizontal layouts.
+ * Direction for animated entrance/exit.
  */
 enum class AnimatedDirection {
-    Auto,
-    Vertical,
-    Horizontal,
-    VerticalReverse,
-    HorizontalReverse,
+    Auto, Vertical, Horizontal, VerticalReverse, HorizontalReverse
 } {
     fun exitTranslatePx(theme: MotionTheme): Float = when (this) {
-        Vertical -> theme.distances.enterTranslateDp.value
-        Horizontal -> theme.distances.enterTranslateDp.value
-        VerticalReverse -> -theme.distances.enterTranslateDp.value
-        HorizontalReverse -> -theme.distances.enterTranslateDp.value
-        Auto -> theme.distances.enterTranslateDp.value  // defaults to vertical
+        Vertical -> theme.distances.enterTranslateDp
+        Horizontal -> theme.distances.enterTranslateDp
+        VerticalReverse -> -theme.distances.enterTranslateDp
+        HorizontalReverse -> -theme.distances.enterTranslateDp
+        Auto -> theme.distances.enterTranslateDp
     }
 
     fun exitScale(theme: MotionTheme): Float = theme.distances.exitTranslateScale
+
+    val sign: Float
+        get() = if (this == VerticalReverse || this == HorizontalReverse) -1f else 1f
+
+    val isHorizontal: Boolean
+        get() = this == Horizontal || this == HorizontalReverse
+
+    val isVertical: Boolean
+        get() = this == Vertical || this == VerticalReverse
 }
 
 /**
  * Applies animated entrance/exit to a list item based on [AnimatedContext].
- * Reads progress from the context and applies fade + translate + scale.
  */
 fun Modifier.animated(
     ctx: AnimatedContext,
     direction: AnimatedDirection = AnimatedDirection.Auto,
-    distance: Dp? = null,
+    distance: Float? = null,
     fade: Boolean = true,
 ): Modifier = composed(
     inspectorInfo = { name = "animated" },
@@ -281,7 +257,7 @@ fun Modifier.animated(
         }
 
         val translate = animateFloatAsState(
-            targetValue = ctx.progress * translateDistance.value * ctx.distanceScale * useDirection.sign,
+            targetValue = ctx.progress * translateDistance * ctx.distanceScale * useDirection.sign,
             animationSpec = ReducedMotionFallbacks.specOrSnap(
                 spring(
                     dampingRatio = Spring.DampingRatioMedium,
@@ -314,18 +290,8 @@ fun Modifier.animated(
     }
 )
 
-private val AnimatedDirection.sign: Float
-    get() = if (this == VerticalReverse || this == HorizontalReverse) -1f else 1f
-
-private val AnimatedDirection.isHorizontal: Boolean
-    get() = this == Horizontal || this == HorizontalReverse
-
-private val AnimatedDirection.isVertical: Boolean
-    get() = this == Vertical || this == VerticalReverse
-
 /**
- * Hover elevation: increases elevation on hover/focus. Uses theme's
- * hoverScale for subtle scale feedback on desktop/pointer devices.
+ * Hover elevation: increases elevation on hover/focus.
  */
 fun Modifier.hoverElevation(
     enabled: Boolean = true,
