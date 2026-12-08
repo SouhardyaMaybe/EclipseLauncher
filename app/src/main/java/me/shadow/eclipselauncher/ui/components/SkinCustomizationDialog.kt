@@ -68,8 +68,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
+import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.launch
 import java.io.FileInputStream
 import me.shadow.eclipselauncher.R
@@ -89,6 +88,8 @@ import me.shadow.eclipselauncher.skinwalker.PlayerLookTarget
 import me.shadow.eclipselauncher.ui.character.SkinManager
 import me.shadow.eclipselauncher.ui.character.defaultSkinForVariant
 import androidx.compose.material3.BasicAlertDialog
+import me.shadow.eclipselauncher.ui.motion.MotionRole
+import me.shadow.eclipselauncher.ui.motion.motionSpec
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
 internal const val NORMAL_MODEL_HEIGHT_FRACTION = 0.72f
@@ -357,7 +358,7 @@ fun SkinModelStage(
                 modifier = Modifier
                     .width(emotePickerWidth)
                     .height(emotePickerHeight)
-                    .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+                    .animateContentSize(animationSpec = motionSpec<IntSize>(MotionRole.EXPAND))
                     .shadow(elevation = 6.dp, shape = RoundedCornerShape(cornerRadius))
                     .clip(RoundedCornerShape(cornerRadius))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),

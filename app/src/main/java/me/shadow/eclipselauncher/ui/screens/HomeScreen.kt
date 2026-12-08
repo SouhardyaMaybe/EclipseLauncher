@@ -23,9 +23,11 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,6 +96,8 @@ import me.shadow.eclipselauncher.ui.components.AddAccountGate
 import me.shadow.eclipselauncher.ui.components.InstanceIcon
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
+import me.shadow.eclipselauncher.ui.motion.motionPress
+import me.shadow.eclipselauncher.ui.motion.rememberMotionPressState
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
 @Composable
@@ -420,6 +424,8 @@ private fun NoInstancesButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
     Row(
         modifier = modifier
             .height(60.dp)
@@ -430,7 +436,12 @@ private fun NoInstancesButton(
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(EclipseRadius.panel),
             )
-            .clickable(onClick = onClick)
+            .motionPress(pressState)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            )
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -713,6 +724,8 @@ private fun PlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
     val container =
         if (enabled) {
             MaterialTheme.colorScheme.primary
@@ -730,7 +743,13 @@ private fun PlayButton(
             .height(58.dp)
             .clip(RoundedCornerShape(EclipseRadius.panel))
             .background(container)
-            .clickable(enabled = enabled, onClick = onClick),
+            .motionPress(pressState)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                enabled = enabled,
+                onClick = onClick,
+            ),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

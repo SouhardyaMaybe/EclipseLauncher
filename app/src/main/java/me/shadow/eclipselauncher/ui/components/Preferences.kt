@@ -9,8 +9,10 @@
  */
 package me.shadow.eclipselauncher.ui.components
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +36,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +45,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
+import me.shadow.eclipselauncher.ui.motion.motionPress
+import me.shadow.eclipselauncher.ui.motion.rememberMotionPressState
 
 /** The rounded panel every preference row/switch/slider sits on. */
 @Composable
@@ -60,10 +65,17 @@ fun PreferenceRow(
     modifier: Modifier = Modifier,
     trailing: String? = null,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
     Row(
         modifier = modifier
             .then(cardModifier())
-            .clickable(onClick = onClick)
+            .motionPress(pressState)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -107,10 +119,17 @@ fun PreferenceSwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
     Row(
         modifier = modifier
             .then(cardModifier())
-            .clickable { onCheckedChange(!checked) }
+            .motionPress(pressState)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = { onCheckedChange(!checked) },
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
