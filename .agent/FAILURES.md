@@ -76,3 +76,10 @@
 - Why failed: with `autoAdvance = false`, `runOnIdle` does not recompose. The first manually produced frame commits the state change/starts the effect; later frames drive animation. Fixed elapsed-time assertions were made before startup.
 - Result: produce the state-change frame explicitly for intermediate values and use `advanceTimeUntil` with actual animation-state/node-presence conditions for completion. No production timing or test expectations were weakened.
 - Source: https://developer.android.com/develop/ui/compose/testing/synchronization
+
+## 2026-12-08 — Motion CI 48046454091 (interaction propagation)
+- Error signatures: press remained at its initial value at the first intermediate assertion; disclosure had the same startup assertion failure. Reduced motion, visibility, and disposal cases passed.
+- Tried: one recomposition frame plus 16 ms before intermediate assertions.
+- Why failed: press emission through `MutableInteractionSource` requires another state propagation before the target/effect updates; a fixed frame count still does not prove the animation started.
+- Approaches considered: (1) add more fixed frames, rejected as another timing guess; (2) wait for the actual animated value to cross the press/open threshold and then the reverse threshold; (3) add production test hooks, rejected because tests should observe real public state.
+- Chosen: approach 2, using the same `advanceTimeUntil` state-driven model that passed the reduced/disposal/visibility cases. No production change.

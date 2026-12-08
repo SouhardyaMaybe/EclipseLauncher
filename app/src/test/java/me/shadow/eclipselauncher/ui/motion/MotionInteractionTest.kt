@@ -49,14 +49,14 @@ class MotionInteractionTest {
         }
 
         composeRule.runOnIdle { pressed = true }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.scale < 1.0f }
         val pressedValue = state.scale
         assertTrue(pressedValue < 1.0f)
 
         composeRule.runOnIdle { pressed = false }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            state.scale > pressedValue
+        }
         assertTrue(state.scale > pressedValue || state.scale == 1.0f)
 
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isRunning }
@@ -136,14 +136,14 @@ class MotionInteractionTest {
         }
 
         composeRule.runOnIdle { expanded = true }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.degrees > 0.0f }
         val openingValue = state.degrees
         assertTrue(openingValue > 0.0f)
 
         composeRule.runOnIdle { expanded = false }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            state.degrees < openingValue
+        }
         assertTrue(state.degrees < openingValue || state.degrees == 0.0f)
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isRunning }
         assertEquals(0.0f, state.degrees, 0.001f)

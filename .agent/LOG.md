@@ -11,6 +11,8 @@
 - Self-check: this attempt removes the exact unresolved symbol rather than changing implementation or timing. Evidence: CI log line 155 and existing member-call usage in `HomeScreenUITest.kt`.
 - CI 48042037198 reached execution; new motion tests failed because paused-clock state mutations had not recomposed before assertions. Official synchronization docs confirm `runOnIdle` does not advance a paused clock.
 - Self-check: the next attempt differs by driving recomposition explicitly and waiting on actual animation/node state with `advanceTimeUntil`, rather than choosing different delays. Production code is unchanged.
+- CI 48046454091 passed reduced motion, visibility, and disposal; only press/disclosure intermediate reversal assertions remained red because interaction emission had not propagated.
+- Self-check: the next change waits for observed value thresholds in both directions instead of adding fixed frames. This directly verifies the required behavior without modifying production code.
 
 
 ## 2026-11-15 — Microsoft Account Skin/Cape Display Fix
