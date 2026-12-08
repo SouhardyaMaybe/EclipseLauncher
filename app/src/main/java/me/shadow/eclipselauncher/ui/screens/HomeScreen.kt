@@ -96,6 +96,7 @@ import me.shadow.eclipselauncher.ui.components.AddAccountGate
 import me.shadow.eclipselauncher.ui.components.InstanceIcon
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
+import me.shadow.eclipselauncher.ui.motion.motionListItem
 import me.shadow.eclipselauncher.ui.motion.motionPress
 import me.shadow.eclipselauncher.ui.motion.rememberMotionPressState
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
@@ -653,6 +654,7 @@ private fun InstanceSwitcherDropdown(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .motionListItem()
                             .clickable { onSelect(instance) }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,

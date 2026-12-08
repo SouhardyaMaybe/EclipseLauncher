@@ -12,6 +12,7 @@
  */
 package me.shadow.eclipselauncher.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +58,8 @@ import me.shadow.eclipselauncher.data.TaskStatus
 import androidx.compose.material3.BasicAlertDialog
 import me.shadow.eclipselauncher.ui.motion.EnterExitRole
 import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.ui.motion.MotionRole
+import me.shadow.eclipselauncher.ui.motion.motionSpec
 
 /**
  * The ongoing-tasks dialog. [visible] mounts the standard Material 3 basic
@@ -266,10 +269,15 @@ private fun StatusDot(status: TaskStatus) {
         TaskStatus.FAILED -> Color(0xFFFF8A80)
         TaskStatus.CANCELLED -> Color(0xFF9E9E9E)
     }
+    val animatedColor by animateColorAsState(
+        targetValue = color,
+        animationSpec = motionSpec<Color>(MotionRole.COLOR),
+        label = "taskStatusColor",
+    )
     Box(
         modifier = Modifier
             .size(9.dp)
-            .background(color, CircleShape),
+            .background(animatedColor, CircleShape),
     )
 }
 

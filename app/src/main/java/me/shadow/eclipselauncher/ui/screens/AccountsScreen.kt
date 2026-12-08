@@ -67,6 +67,7 @@ import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
+import me.shadow.eclipselauncher.ui.motion.motionListItem
 import me.shadow.eclipselauncher.ui.components.LocalAccountDialog
 import me.shadow.eclipselauncher.ui.components.SkinCustomizationDialog
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
@@ -174,6 +175,7 @@ fun AccountsScreen(
                         account = account,
                         isSelected = account.id == accountState.selectedId,
                         media = media,
+                        modifier = Modifier.motionListItem(),
                         onClick = {
                             onSelect(account.id)
                             onBack()
@@ -269,12 +271,13 @@ private fun AccountRow(
     isSelected: Boolean,
     media: MediaStorage,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     onCustomize: () -> Unit,
     onDelete: () -> Unit,
     onRefresh: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(EclipseRadius.tile))
             .background(
