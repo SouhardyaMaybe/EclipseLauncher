@@ -9,9 +9,6 @@
  */
 package me.shadow.eclipselauncher.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +44,8 @@ import androidx.compose.ui.window.DialogProperties
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.VersionGroup
 import me.shadow.eclipselauncher.data.VersionOption
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 
 /**
  * Shows [groups] in a modal list of expandable headers; the first group
@@ -158,10 +157,9 @@ private fun GroupList(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            AnimatedVisibility(
+            MotionAnimatedVisibility(
                 visible = isOpen,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                role = EnterExitRole.Default,
             ) {
                 Column {
                     group.options.forEach { option ->

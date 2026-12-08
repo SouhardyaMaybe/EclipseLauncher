@@ -15,21 +15,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import me.shadow.eclipselauncher.R
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 
 @Composable
 fun AddAccountGate(
+    visible: Boolean = true,
     onConnect: () -> Unit,
     onDismiss: (() -> Unit)? = null,
 ) {
-    AlertDialog(
-        // Play-gating can be dismissed: the dialog only states the rule and
-        // points at ACCOUNTS, where the account actually gets added.
-        onDismissRequest = { onDismiss?.invoke() },
-        text = { Text(stringResource(R.string.account_gate_message)) },
-        confirmButton = {
-            TextButton(onClick = onConnect) {
-                Text(stringResource(R.string.action_connect_account))
-            }
-        },
-    )
+    MotionAnimatedVisibility(visible = visible, role = EnterExitRole.Dialog) {
+        AlertDialog(
+            // Play-gating can be dismissed: the dialog only states the rule and
+            // points at ACCOUNTS, where the account actually gets added.
+            onDismissRequest = { onDismiss?.invoke() },
+            text = { Text(stringResource(R.string.account_gate_message)) },
+            confirmButton = {
+                TextButton(onClick = onConnect) {
+                    Text(stringResource(R.string.action_connect_account))
+                }
+            },
+        )
+    }
 }

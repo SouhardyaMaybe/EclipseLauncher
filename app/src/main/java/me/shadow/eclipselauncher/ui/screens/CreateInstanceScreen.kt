@@ -21,7 +21,6 @@ package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,6 +78,7 @@ import androidx.compose.ui.res.stringResource
 
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
@@ -88,6 +88,8 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.McVersion
 import me.shadow.eclipselauncher.data.MetaResult
 import me.shadow.eclipselauncher.data.VersionRepository
+import me.shadow.eclipselauncher.ui.motion.MotionRole
+import me.shadow.eclipselauncher.ui.motion.motionSpec
 
 /** Filter chips: Releases / Snapshots / Old Betas / Old Alphas. */
 private data class VersionTab(
@@ -268,10 +270,14 @@ private fun VersionFilterRow(
                     leadingIcon = {
                         AnimatedVisibility(
                             visible = activeTab == index,
-                            enter = expandIn(tween(150), expandFrom = Alignment.CenterStart) +
-                                fadeIn(tween(150)),
-                            exit = shrinkOut(tween(150), shrinkTowards = Alignment.CenterStart) +
-                                fadeOut(tween(150)),
+                            enter = expandIn(
+                                animationSpec = motionSpec<IntSize>(MotionRole.EXPAND),
+                                expandFrom = Alignment.CenterStart,
+                            ) + fadeIn(motionSpec<Float>(MotionRole.COLOR)),
+                            exit = shrinkOut(
+                                animationSpec = motionSpec<IntSize>(MotionRole.COLLAPSE),
+                                shrinkTowards = Alignment.CenterStart,
+                            ) + fadeOut(motionSpec<Float>(MotionRole.EXIT)),
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Check,
@@ -313,7 +319,8 @@ private fun VersionRow(
     onClick: () -> Unit,
 ) {
     val scale = remember { Animatable(0.95f) }
-    LaunchedEffect(Unit) { scale.animateTo(1f, tween(350)) }
+    val enterSpec = motionSpec<Float>(MotionRole.ENTER)
+    LaunchedEffect(Unit) { scale.animateTo(1f, enterSpec) }
 
     val dateLabel = remember(version.releaseTime) {
         if (version.releaseTime > 0L) {

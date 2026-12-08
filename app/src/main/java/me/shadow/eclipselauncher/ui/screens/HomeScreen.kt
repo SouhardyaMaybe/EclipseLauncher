@@ -284,17 +284,16 @@ fun HomeScreen(
         onDismiss = { switcherOpen = false },
     )
 
-    if (gateOpen) {
-        // One path only: continue into ACCOUNTS, where both add-account
-        // buttons (Microsoft sign-in, local account) live.
-        AddAccountGate(
-            onConnect = {
-                gateOpen = false
-                onOpenAccounts()
-            },
-            onDismiss = { gateOpen = false },
-        )
-    }
+    // One path only: continue into ACCOUNTS, where both add-account
+    // buttons (Microsoft sign-in, local account) live.
+    AddAccountGate(
+        visible = gateOpen,
+        onConnect = {
+            gateOpen = false
+            onOpenAccounts()
+        },
+        onDismiss = { gateOpen = false },
+    )
 }
 
 /** A top-right header icon that pushes its top-right corner on press. */

@@ -12,6 +12,11 @@ package me.shadow.eclipselauncher.ui
 
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -42,6 +48,8 @@ import me.shadow.eclipselauncher.data.offlineUuid
 import me.shadow.eclipselauncher.ui.components.AddAccountGate
 import me.shadow.eclipselauncher.ui.components.TasksDialog
 import me.shadow.eclipselauncher.ui.components.loaderNameString
+import me.shadow.eclipselauncher.ui.motion.MotionRole
+import me.shadow.eclipselauncher.ui.motion.motionSpec
 import me.shadow.eclipselauncher.ui.screens.AccountsScreen
 import me.shadow.eclipselauncher.ui.screens.CreateInstanceScreen
 import me.shadow.eclipselauncher.ui.screens.HomeScreen
@@ -205,6 +213,10 @@ fun EclipseApp() {
     }
 
     EclipseTheme(themeMode = themeMode) {
+        val navigationEnterSpatial = motionSpec<IntOffset>(MotionRole.ENTER)
+        val navigationExitSpatial = motionSpec<IntOffset>(MotionRole.EXIT)
+        val navigationEnterEffects = motionSpec<Float>(MotionRole.COLOR)
+        val navigationExitEffects = motionSpec<Float>(MotionRole.EXIT)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -213,6 +225,36 @@ fun EclipseApp() {
             NavDisplay(
                 backStack = backStack,
                 onBack = ::pop,
+                transitionSpec = {
+                    (slideInHorizontally(
+                        initialOffsetX = { it },
+                        animationSpec = navigationEnterSpatial,
+                    ) + fadeIn(navigationEnterEffects)) togetherWith
+                        (slideOutHorizontally(
+                            targetOffsetX = { -it / 3 },
+                            animationSpec = navigationExitSpatial,
+                        ) + fadeOut(navigationExitEffects))
+                },
+                popTransitionSpec = {
+                    (slideInHorizontally(
+                        initialOffsetX = { -it },
+                        animationSpec = navigationEnterSpatial,
+                    ) + fadeIn(navigationEnterEffects)) togetherWith
+                        (slideOutHorizontally(
+                            targetOffsetX = { it },
+                            animationSpec = navigationExitSpatial,
+                        ) + fadeOut(navigationExitEffects))
+                },
+                predictivePopTransitionSpec = {
+                    (slideInHorizontally(
+                        initialOffsetX = { -it },
+                        animationSpec = navigationEnterSpatial,
+                    ) + fadeIn(navigationEnterEffects)) togetherWith
+                        (slideOutHorizontally(
+                            targetOffsetX = { it },
+                            animationSpec = navigationExitSpatial,
+                        ) + fadeOut(navigationExitEffects))
+                },
                 entryProvider = entryProvider {
                     entry<Route.Home> {
                         HomeScreen(
@@ -400,15 +442,14 @@ fun EclipseApp() {
                 onCancel = { id -> scope.launch { container.tasks.cancel(id) } },
                 onDismiss = { showTasks = false },
             )
-            if (showAccountGate) {
-                AddAccountGate(
-                    onConnect = {
-                        showAccountGate = false
-                        push(Route.Accounts)
-                    },
-                    onDismiss = { showAccountGate = false },
-                )
-            }
+            AddAccountGate(
+                visible = showAccountGate,
+                onConnect = {
+                    showAccountGate = false
+                    push(Route.Accounts)
+                },
+                onDismiss = { showAccountGate = false },
+            )
             LaunchedEffect(showTasks) {
                 if (showTasks) container.tasks.clearFinished()
             }

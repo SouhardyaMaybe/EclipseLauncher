@@ -48,6 +48,8 @@ import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.MediaStorage
 import androidx.compose.material3.BasicAlertDialog
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
 /** Fixed dropdown dimensions: the list flexes, the frame never does. */
@@ -70,7 +72,6 @@ fun AccountSwitcherDialog(
     onAddAccount: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
     // Opening the dialog scrolls the list to the selected account. Keying
     // the effect on `visible` re-snaps on every open.
     val listState = rememberLazyListState()
@@ -83,7 +84,8 @@ fun AccountSwitcherDialog(
         }
     }
 
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    MotionAnimatedVisibility(visible = visible, role = EnterExitRole.Dialog) {
+        BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(EclipseRadius.dialog),
             color = MaterialTheme.colorScheme.surface,
@@ -191,5 +193,6 @@ fun AccountSwitcherDialog(
                 }
             }
         }
+    }
     }
 }

@@ -12,7 +12,6 @@
  */
 package me.shadow.eclipselauncher.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +55,8 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.LauncherTask
 import me.shadow.eclipselauncher.data.TaskStatus
 import androidx.compose.material3.BasicAlertDialog
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 
 /**
  * The ongoing-tasks dialog. [visible] mounts the standard Material 3 basic
@@ -71,12 +72,12 @@ fun TasksDialog(
     onCancel: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
     val expanded = remember { mutableStateMapOf<String, Boolean>() }
     // Ongoing only: finished work is swept by the caller and never shown.
     val ongoing = tasks.filter { !it.isFinished }
 
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    MotionAnimatedVisibility(visible = visible, role = EnterExitRole.Dialog) {
+        BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -141,6 +142,7 @@ fun TasksDialog(
                 }
             }
         }
+    }
     }
 }
 
@@ -227,7 +229,7 @@ private fun TaskRow(
             )
         }
 
-        AnimatedVisibility(visible = isExpanded) {
+        MotionAnimatedVisibility(visible = isExpanded, role = EnterExitRole.Default) {
             Column {
                 Spacer(modifier = Modifier.size(8.dp))
                 DetailLine(

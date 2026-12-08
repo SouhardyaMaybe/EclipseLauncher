@@ -25,7 +25,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,6 +83,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -105,6 +105,8 @@ import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.ModpackFilter
 import me.shadow.eclipselauncher.ui.components.loaderDisplayName
 import me.shadow.eclipselauncher.ui.components.loaderName
+import me.shadow.eclipselauncher.ui.motion.MotionRole
+import me.shadow.eclipselauncher.ui.motion.motionSpec
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -439,7 +441,7 @@ private fun VersionGroupCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) -180f else 0f,
-        animationSpec = tween(350),
+        animationSpec = motionSpec<Float>(MotionRole.ICON_MORPH),
     )
 
     Card(
@@ -477,8 +479,10 @@ private fun VersionGroupCard(
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(tween(350)) + fadeIn(tween(350)),
-                exit = shrinkVertically(tween(350)) + fadeOut(tween(350)),
+                enter = expandVertically(motionSpec<IntSize>(MotionRole.EXPAND)) +
+                    fadeIn(motionSpec<Float>(MotionRole.COLOR)),
+                exit = shrinkVertically(motionSpec<IntSize>(MotionRole.COLLAPSE)) +
+                    fadeOut(motionSpec<Float>(MotionRole.EXIT)),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 LazyColumn(
