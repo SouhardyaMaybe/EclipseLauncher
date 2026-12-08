@@ -37,7 +37,7 @@ fun rememberMotionNavigationSpecs(): MotionNavigationSpecs = MotionNavigationSpe
     exitEffects = motionSpec(MotionRole.EXIT),
 )
 
-fun <T> AnimatedContentTransitionScope<Scene<T>>.forwardMotionTransform(
+fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.forwardMotionTransform(
     specs: MotionNavigationSpecs,
 ): ContentTransform =
     (slideInHorizontally(
@@ -49,7 +49,7 @@ fun <T> AnimatedContentTransitionScope<Scene<T>>.forwardMotionTransform(
             animationSpec = specs.exitSpatial,
         ) + fadeOut(specs.exitEffects))
 
-fun <T> AnimatedContentTransitionScope<Scene<T>>.popMotionTransform(
+fun <T : Any> AnimatedContentTransitionScope<Scene<T>>.popMotionTransform(
     specs: MotionNavigationSpecs,
 ): ContentTransform =
     (slideInHorizontally(
