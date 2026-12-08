@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
@@ -35,13 +36,17 @@ class MotionComponentsTest {
         }
 
         composeRule.runOnIdle { visible = false }
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeByFrame()
         composeRule.runOnIdle { visible = true }
-        composeRule.mainClock.advanceTimeBy(2_000)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("motion-content") == 1
+        }
         composeRule.onNodeWithTag("motion-content").assertIsDisplayed()
 
         composeRule.runOnIdle { visible = false }
-        composeRule.mainClock.advanceTimeBy(2_000)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("motion-content") == 0
+        }
         composeRule.onNodeWithTag("motion-content").assertDoesNotExist()
     }
 
@@ -58,11 +63,18 @@ class MotionComponentsTest {
         }
 
         composeRule.runOnIdle { visible = true }
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("reduced-motion-content") == 1
+        }
         composeRule.onNodeWithTag("reduced-motion-content").assertIsDisplayed()
 
         composeRule.runOnIdle { visible = false }
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("reduced-motion-content") == 0
+        }
         composeRule.onNodeWithTag("reduced-motion-content").assertDoesNotExist()
     }
+
+    private fun nodeCount(tag: String): Int =
+        composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
 }

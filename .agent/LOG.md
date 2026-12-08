@@ -9,6 +9,8 @@
 - CI 48041047302 is running. M1 remains UNVERIFIED until green; no screen migration has started.
 - CI 48041047302 failed only on an unnecessary `assertDoesNotExist` import. Removed that single import; production sources compiled far enough for test compilation to begin.
 - Self-check: this attempt removes the exact unresolved symbol rather than changing implementation or timing. Evidence: CI log line 155 and existing member-call usage in `HomeScreenUITest.kt`.
+- CI 48042037198 reached execution; new motion tests failed because paused-clock state mutations had not recomposed before assertions. Official synchronization docs confirm `runOnIdle` does not advance a paused clock.
+- Self-check: the next attempt differs by driving recomposition explicitly and waiting on actual animation/node state with `advanceTimeUntil`, rather than choosing different delays. Production code is unchanged.
 
 
 ## 2026-11-15 — Microsoft Account Skin/Cape Display Fix

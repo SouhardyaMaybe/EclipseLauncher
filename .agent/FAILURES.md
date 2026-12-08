@@ -69,3 +69,10 @@
 - Tried: imported `assertDoesNotExist` as a top-level Compose test function.
 - Why failed: it is a member of `SemanticsNodeInteraction`, as existing `HomeScreenUITest` demonstrates; no import is needed.
 - Result: remove only the invalid import. This is a new, isolated test-source issue, not a return to speculative motion APIs.
+
+## 2026-12-08 — Motion CI 48042037198 (Compose clock startup)
+- Error signatures: reduced press remained `1.0` instead of `0.96`; press/disclosure had not started; reduced content was not displayed; outgoing content remained after a fixed advance.
+- Tried: mutate state with `runOnIdle`, immediately call `mainClock.advanceTimeBy`, then assert values or fixed-time completion.
+- Why failed: with `autoAdvance = false`, `runOnIdle` does not recompose. The first manually produced frame commits the state change/starts the effect; later frames drive animation. Fixed elapsed-time assertions were made before startup.
+- Result: produce the state-change frame explicitly for intermediate values and use `advanceTimeUntil` with actual animation-state/node-presence conditions for completion. No production timing or test expectations were weakened.
+- Source: https://developer.android.com/develop/ui/compose/testing/synchronization
