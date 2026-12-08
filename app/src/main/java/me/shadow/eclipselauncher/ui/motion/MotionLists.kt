@@ -10,10 +10,11 @@ package me.shadow.eclipselauncher.ui.motion
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 
 @Composable
-fun LazyItemScope.motionListItem(): Modifier = animateItem(
-    fadeInSpec = motionSpec(MotionRole.ENTER),
-    placementSpec = motionSpec(MotionRole.ENTER),
-    fadeOutSpec = motionSpec(MotionRole.EXIT),
+fun LazyItemScope.motionListItem(): Modifier = Modifier.animateItem(
+    fadeInSpec = motionSpec<Float>(MotionRole.ENTER),
+    placementSpec = motionSpec<IntOffset>(MotionRole.ENTER),
+    fadeOutSpec = motionSpec<Float>(MotionRole.EXIT),
 )

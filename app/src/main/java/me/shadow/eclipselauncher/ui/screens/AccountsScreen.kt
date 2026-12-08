@@ -175,7 +175,7 @@ fun AccountsScreen(
                         account = account,
                         isSelected = account.id == accountState.selectedId,
                         media = media,
-                        modifier = Modifier.motionListItem(),
+                        modifier = motionListItem(),
                         onClick = {
                             onSelect(account.id)
                             onBack()

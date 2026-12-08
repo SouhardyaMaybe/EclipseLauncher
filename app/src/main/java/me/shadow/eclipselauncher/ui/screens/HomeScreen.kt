@@ -652,9 +652,8 @@ private fun InstanceSwitcherDropdown(
                 items(instances, key = { it.id }) { instance ->
                     val isPicked = instance.id == selected.id
                     Row(
-                        modifier = Modifier
+                        modifier = motionListItem()
                             .fillMaxWidth()
-                            .motionListItem()
                             .clickable { onSelect(instance) }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,

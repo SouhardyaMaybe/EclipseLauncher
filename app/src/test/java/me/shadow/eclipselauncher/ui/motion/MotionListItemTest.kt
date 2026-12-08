@@ -74,8 +74,7 @@ class MotionListItemTest {
         LazyColumn {
             items(rows, key = { it }) { row ->
                 Box(
-                    Modifier
-                        .motionListItem()
+                    motionListItem()
                         .fillMaxWidth()
                         .height(48.dp)
                         .testTag("row-$row"),
