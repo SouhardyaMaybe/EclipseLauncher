@@ -147,13 +147,19 @@ class MotionInteractionTest {
         assertTrue(state.degrees < openingValue || state.degrees == 0.0f)
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isRunning }
         assertEquals(0.0f, state.degrees, 0.001f)
+    }
 
+    @Test
+    fun reducedDisclosureSnapsToTarget() {
+        lateinit var state: MotionDisclosureState
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             TestMotionThemeProvider {
                 state = rememberDisclosureRotationState(expanded = true)
                 Box(Modifier.size(80.dp).disclosureRotation(state))
             }
         }
+
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
             state.degrees == MotionDistance.CHEVRON_ROTATION_DEG
         }
