@@ -100,3 +100,9 @@ FLOW: M0 repo, CI and catalog skeleton, with the JitPack proof -> M1 core -> M2 
 PHASE 3 (applying it to EclipseLauncher) starts after v0.1.0 and my OK on the catalog, exactly as in my original brief: MOTION_MAP first, then batches, motion only, with the CI check for raw animation specs outside the library.
 
 Every report: CI link (green only), the catalog APK link, the claims table, and phone-test steps listing as "expected" only what you implemented and tested."
+
+## 2026-12-08 — Rule reminder
+must follow the rules bruh
+
+## 2026-12-08 — Take-over instruction
+sincerely check what was the prompt, what is expected, how to approach that correctly and how the previous agent approached and think and did about it. then take over and continue.

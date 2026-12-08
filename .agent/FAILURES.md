@@ -55,3 +55,11 @@
 - Cause: `ContentType.values()` returns `Array<ContentType>`, but `visibleTypes` was cast with `as List<ContentType>`. Collapsed branch (`listOf`) worked; expanded branch (array) crashed. Compiler only warned "unchecked cast".
 - Fix: use `ContentType.entries` (a `List`) and remove the cast.
 - Lesson: CI compile+tests cannot catch runtime casts while `app/src/test` is empty.
+
+## 2026-12-08 — Motion CI 48029402829 and 48030646345 (strike 2)
+- Error signatures: unresolved `TouchSlop`, nonexistent `MotionScheme.standard.easing`, nonexistent `Spring.DampingRatioMedium`/`HighMedium`, invalid `Dp` offsets, composable calls inside `graphicsLayer`, duplicate `isReducedMotion`, generic `SnapSpec`/`TweenSpec` errors, and invalid test dependencies in the main source set.
+- Tried: a broad app-local motion library written before verifying the resolved APIs, followed by another large speculative patch. Local Gradle was also run despite the CI-only rule.
+- Why failed: APIs were invented rather than checked against Material3 1.5.0-beta02/Compose 1.12.1; too much unverified code was pushed at once.
+- New approaches considered: (1) replace the implementation with a minimal verified core using only documented `MotionScheme` spec methods and actual Compose spring/gesture signatures; (2) continue patching individual compiler errors, rejected because it repeats the same speculative approach; (3) rely only on stock Material components, rejected because it would not provide the requested centralized roles/overrides.
+- Chosen: approach 1. Verified official MotionScheme and Spring documentation plus Navigation 3 animation recipe. No further screen migration until the foundation is green.
+- Sources: https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme ; https://developer.android.com/reference/kotlin/androidx/compose/animation/core/Spring ; https://developer.android.com/guide/navigation/navigation-3/recipes/animations

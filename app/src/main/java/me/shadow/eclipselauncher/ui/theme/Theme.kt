@@ -7,11 +7,9 @@
 package me.shadow.eclipselauncher.ui.theme
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -27,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -36,11 +35,10 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.ThemeMode
+import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
-import me.shadow.eclipselauncher.ui.motion.ReducedMotionFallbacks
-import me.shadow.eclipselauncher.ui.motion.DurationRole
-import me.shadow.eclipselauncher.ui.motion.isReducedMotion
-import me.shadow.eclipselauncher.ui.motion.rememberMotionTheme
+import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.ui.motion.rememberReducedMotion
 
 /**
  * Geist — Vercel's minimal grotesque (OFL 1.1) — is the whole UI's face. It
@@ -308,23 +306,14 @@ private fun animateColorScheme(target: ColorScheme): ColorScheme {
     var start by remember { mutableStateOf(target) }
     var current by remember { mutableStateOf(target) }
     val progress = remember { Animatable(1f) }
+    val spec = motionSpec<Float>(MotionRole.THEME)
 
-    // Use motion token for theme switch duration
-    val themeSwitchDuration = rememberMotionTheme().durations.get(DurationRole.PageTransition)
-
-    LaunchedEffect(target) {
+    LaunchedEffect(target, spec) {
         // Resume from the latest intermediate colors if selection changes mid-animation.
         start = current
         progress.snapTo(0f)
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = if (isReducedMotion()) {
-                ReducedMotionFallbacks.snap
-            } else {
-                tween(durationMillis = themeSwitchDuration, easing = FastOutSlowInEasing)
-            },
-        ) {
-            current = lerpColorScheme(start, target, this.value)
+        progress.animateTo(targetValue = 1f, animationSpec = spec) {
+            current = lerpColorScheme(start, target, value)
         }
         current = target
     }
@@ -341,10 +330,8 @@ fun EclipseTheme(
     val targetScheme = remember(themeMode, configuration) {
         eclipseColorScheme(context, themeMode)
     }
-
-    // Detect system reduced motion and create motion theme
+    val motionTheme = MotionTheme()
     val systemReducedMotion = rememberReducedMotion()
-    val motionTheme = MotionTheme.fromMaterial3()
 
     MotionTheme(
         theme = motionTheme,
@@ -354,25 +341,8 @@ fun EclipseTheme(
             colorScheme = animateColorScheme(targetScheme),
             typography = EclipseTypography,
             shapes = EclipseShapes,
+            motionScheme = motionTheme.scheme,
             content = content,
         )
     }
-}
-
-/**
- * Reads the system animator duration scale to determine if reduced motion
- * should be applied. Returns true when animations are disabled in Accessibility.
- */
-@Composable
-fun rememberReducedMotion(): Boolean {
-    val context = LocalContext.current
-
-    // Check system setting via Settings.Global
-    val systemScale = Settings.Global.getFloat(
-        context.contentResolver,
-        Settings.Global.ANIMATOR_DURATION_SCALE,
-        1.0f,
-    )
-
-    return systemScale == 0f
 }

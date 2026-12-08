@@ -2,189 +2,124 @@
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
  *
- * Centralised motion tokens. Every duration, easing curve, spring config,
- * distance/scale value, and gesture threshold lives here. Components and
- * modifiers read from these tokens; no raw animation specs at call sites.
+ * Central motion vocabulary. Material 3's real MotionScheme supplies the
+ * component specs; these tokens cover semantic roles and values it does not.
  */
 package me.shadow.eclipselauncher.ui.motion
 
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.unit.Dp
 import kotlin.math.pow
 
-/**
- * Duration tokens keyed by semantic role. Values are starting guidelines
- * from MOTION_MAP.md; adjust per-component where distance, frequency, or
- * complexity justify it. Frequently repeated interactions must feel immediate.
- */
+/** Intent-based roles used by app components instead of raw animation specs. */
+enum class MotionRole {
+    ENTER,
+    EXIT,
+    PRESS,
+    EXPAND,
+    COLLAPSE,
+    EMPHASIZE,
+    COLOR,
+    FOCUS,
+    ICON_MORPH,
+    PROGRESS,
+    GESTURE_RELEASE,
+    THEME,
+}
+
+/** Durations for behavior not owned directly by Material's MotionScheme. */
 @Immutable
 object MotionDuration {
-    // Press / immediate feedback
-    const val PRESS_FEEDBACK = 100      // Button press scale, ripple
-    const val HOVER_FOCUS = 150         // Hover/focus transitions
-
-    // Selection / toggle
-    const val CHECKBOX_TOGGLE = 150     // Checkbox check/uncheck
-    const val SWITCH_TOGGLE = 200       // Switch thumb slide
-    const val ICON_MORPH = 200          // Icon transformation (search→close)
-
-    // Disclosure / expand
-    const val TOOLTIP = 150             // Tooltip show/hide
-    const val DROPDOWN = 200            // Dropdown/menu expand
-    const val ACCORDION = 250           // Accordion expand/collapse
-
-    // Overlays
-    const val BOTTOM_SHEET = 300        // Bottom sheet enter/exit
-    const val DIALOG = 250              // Dialog enter/exit
-    const val SNACKBAR = 200            // Snackbar enter/exit
-
-    // Navigation
-    const val PAGE_TRANSITION = 300     // Screen-to-screen
-    const val SHARED_ELEMENT = 350      // Shared element morph
-
-    // Layout
-    const val LARGE_LAYOUT = 400        // Major layout restructure
-
-    // Continuous
-    const val AUTO_ROTATION = 10000     // Skin model auto-rotation
-
-    // Stagger
-    const val STAGGER_ITEM = 20         // Per-item stagger delay
-    const val STAGGER_CAP = 200         // Max stagger delay
+    const val THEME_SWITCH = 350
+    const val STAGGER_ITEM = 20
+    const val STAGGER_CAP = 200
+    const val AUTO_ROTATION = 10_000
 }
 
-/**
- * Easing tokens with custom curves for specific cases (ZL2 enter translate,
- * Fluent-style ease-out, slight overshoot for emphasis).
- */
+/** Easing tokens for the small number of custom, non-Material transitions. */
 @Immutable
 object MotionEasing {
-    // Custom for specific cases
+    val standard: Easing = FastOutSlowInEasing
     val enterTranslate: Easing = EnterTranslateEasing
+    val linear: Easing = LinearEasing
 
-    // Fluent-style ease-out: 1 - (1 - f)^power
     fun easeOutFluent(power: Int = 3): Easing = EaseOutFluent(power)
-
-    // Slight overshoot for emphasis (cubic-bezier with overshoot)
-    fun easeOutBack(power: Int = 3): Easing = EaseOutBack(power)
-
-    // Semantic aliases - these will be resolved from MaterialTheme at runtime
-    val press: Easing = LinearEasing  // Placeholder, resolved via theme
-    val expand: Easing = LinearEasing
-    val collapse: Easing = LinearEasing
-    val pageForward: Easing = LinearEasing
-    val pageBack: Easing = LinearEasing
 }
 
-/**
- * Spring configurations keyed by semantic role.
- */
+/** Spring tokens use only constants exposed by the resolved Compose artifact. */
 @Immutable
 object MotionSpring {
-    // Gentle press feedback (button scale)
-    val press = spring(
-        dampingRatio = Spring.DampingRatioMediumBouncy,
-        stiffness = Spring.StiffnessMediumLow
+    val press: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioLowBouncy,
+        stiffness = Spring.StiffnessMediumLow,
     )
-
-    // Expand/collapse (accordion, dropdown, sheet)
-    val expand = spring(
-        dampingRatio = Spring.DampingRatioMedium,
-        stiffness = Spring.StiffnessMedium
+    val expand: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMedium,
     )
-
-    // Settle (drag release, swipe back)
-    val settle = spring(
-        dampingRatio = Spring.DampingRatioHighMedium,
-        stiffness = Spring.StiffnessMedium
+    val settle: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMediumLow,
     )
-
-    // Emphasized (shared element, hero)
-    val emphasized = spring(
-        dampingRatio = Spring.DampingRatioMedium,
-        stiffness = Spring.StiffnessHigh
+    val emphasized: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioLowBouncy,
+        stiffness = Spring.StiffnessMedium,
     )
 }
 
-/**
- * Distance, scale, and rotation tokens.
- */
 @Immutable
 object MotionDistance {
-    const val PRESS_SCALE = 0.95f
+    const val PRESS_SCALE = 0.96f
     const val HOVER_SCALE = 1.02f
-    const val ENTER_TRANSLATE_DP = 40f  // dp as Float, converted at use site
-    const val EXIT_TRANSLATE_SCALE = 6f / 16f
+    const val ENTER_TRANSLATE_DP = 40f
+    const val EXIT_TRANSLATE_SCALE = 0.375f
     const val CHEVRON_ROTATION_DEG = 180f
+    const val DIALOG_INITIAL_SCALE = 0.96f
 }
 
-/**
- * Gesture thresholds and velocity handling.
- */
 @Immutable
 object MotionGesture {
     const val SWIPE_TRIGGER_DP = 80f
     const val SWIPE_MAX_DRAG_FACTOR = 1.5f
-    const val SWIPE_BACK_DURATION = 220
     const val DRAG_VELOCITY_THRESHOLD = 500f
     const val LONG_PRESS_MS = 500
 }
 
-/**
- * Semantic role enums for selecting the right token bundle.
- */
 enum class DurationRole {
-    PressFeedback, HoverFocus, CheckboxToggle, SwitchToggle, IconMorph,
-    Tooltip, Dropdown, Accordion, BottomSheet, Dialog, Snackbar,
-    PageTransition, SharedElement, LargeLayout, AutoRotation,
-    StaggerItem, StaggerCap
-}
-
-enum class EasingRole {
-    Standard, Emphasized, EnterTranslate, Press, Expand, Collapse,
-    PageForward, PageBack
+    ThemeSwitch,
+    StaggerItem,
+    StaggerCap,
+    AutoRotation,
 }
 
 enum class SpringRole {
-    Press, Expand, Settle, Emphasized
-}
-
-enum class DistanceRole {
-    PressScale, HoverScale, EnterTranslate, ExitTranslateScale, ChevronRotation
-}
-
-enum class GestureRole {
-    SwipeTrigger, SwipeMaxDragFactor, SwipeBackDuration,
-    DragVelocityThreshold, LongPress
+    Press,
+    Expand,
+    Settle,
+    Emphasized,
 }
 
 enum class EnterExitRole {
-    Default, Dropdown, Dialog, BottomSheet, Tooltip, Page
+    Default,
+    Dropdown,
+    Dialog,
+    BottomSheet,
+    Page,
 }
 
-enum class ExpandRole {
-    Default, Accordion, Dropdown, BottomSheet, Dialog
+enum class AnimatedDirection {
+    Auto,
+    Vertical,
+    Horizontal,
+    VerticalReverse,
+    HorizontalReverse,
 }
 
-enum class SwapRole {
-    Default, Tab, Page
-}
-
-enum class ListRole {
-    Default, Staggered, Reordering
-}
-
-enum class StateRole {
-    Default, Button, Card, Page
-}
-
-/**
- * Custom easing: ZL2-style enter translate (fast initial, slow settle).
- */
 internal object EnterTranslateEasing : Easing {
     override fun transform(fraction: Float): Float = when {
         fraction <= 0f -> 0f
@@ -193,28 +128,10 @@ internal object EnterTranslateEasing : Easing {
     }
 }
 
-/**
- * Fluent-style ease-out: 1 - (1 - f)^power.
- */
 internal class EaseOutFluent(private val power: Int) : Easing {
     override fun transform(fraction: Float): Float = when {
         fraction <= 0f -> 0f
         fraction >= 1f -> 1f
-        else -> 1f - (1f - fraction).pow(power.toDouble()).toFloat()
-    }
-}
-
-/**
- * Ease-out with slight overshoot (back easing).
- */
-internal class EaseOutBack(private val power: Int) : Easing {
-    override fun transform(fraction: Float): Float = when {
-        fraction <= 0f -> 0f
-        fraction >= 1f -> 1f
-        else -> {
-            val c = 1.70158 * 1.5
-            val t = fraction - 1f
-            1f + t * t * ((c + 1f) * t + c)
-        }
+        else -> 1f - (1f - fraction).pow(power)
     }
 }

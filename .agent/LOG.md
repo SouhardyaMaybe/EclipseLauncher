@@ -1,5 +1,12 @@
 # LOG
 
+## 2026-12-08 — Motion task take-over
+- Expected: app-wide purposeful motion on `motion-library`, with real resolved APIs, reduced motion, tests, and motion-only CI batches. It is not a request to implement every named effect indiscriminately.
+- Previous agent: created the correct branch and reviewed design notes, then wrote a large speculative library, ran Gradle locally contrary to the rules, and pushed red CI 48029402829 and 48030646345.
+- Recovery: two failed approaches are enough; stop patching guessed APIs. Replace the broken core with a minimal verified implementation before any screen migration.
+- Self-check: this attempt differs by kind—small API-verified core and controlled tests rather than another broad compiler-error patch. Evidence is the official Material3/Compose/Navigation documentation in RESEARCH.md.
+
+
 ## 2026-11-15 — Microsoft Account Skin/Cape Display Fix
 
 **Problem**: Microsoft sign-in completes but real skin/cape don't show anywhere in the app. Skin/cape customization incorrectly offered for Microsoft accounts (should be LOCAL only).

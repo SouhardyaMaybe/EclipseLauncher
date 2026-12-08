@@ -1,4 +1,11 @@
-# RESEARCH: Minecraft Profile API
+# RESEARCH
+
+## 2026-12-08 — Verified motion APIs for the resolved stack
+- Material3 `MotionScheme` exposes only `defaultSpatialSpec`, `fastSpatialSpec`, `slowSpatialSpec`, and matching effects-spec methods; `standard.easing`/`emphasized.easing` are invalid. https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme
+- Compose `Spring` provides `DampingRatioNoBouncy`, `LowBouncy`, `MediumBouncy`, `HighBouncy`; there is no `DampingRatioMedium` or `DampingRatioHighMedium`. https://developer.android.com/reference/kotlin/androidx/compose/animation/core/Spring
+- Navigation 3 supports `transitionSpec`, `popTransitionSpec`, and `predictivePopTransitionSpec`; directional slide offsets are pixel `Int` values. https://developer.android.com/guide/navigation/navigation-3/recipes/animations
+- Resolved versions are declared in `gradle/libs.versions.toml`: Compose BOM 2026.09.00, Material3 1.5.0-beta02, Navigation3 1.2.0. The cached animation-core artifact is 1.12.1.
+: Minecraft Profile API
 
 ## Official Sources
 1. **Minecraft Wiki - Mojang API**: https://minecraft.wiki/w/Mojang_API
