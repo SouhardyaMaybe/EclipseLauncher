@@ -5,6 +5,10 @@
 - Previous agent: created the correct branch and reviewed design notes, then wrote a large speculative library, ran Gradle locally contrary to the rules, and pushed red CI 48029402829 and 48030646345.
 - Recovery: two failed approaches are enough; stop patching guessed APIs. Replace the broken core with a minimal verified implementation before any screen migration.
 - Self-check: this attempt differs by kind—small API-verified core and controlled tests rather than another broad compiler-error patch. Evidence is the official Material3/Compose/Navigation documentation in RESEARCH.md.
+- Replaced the speculative implementation in `4226ae1`: real role specs, three override levels, reduced motion, interruptible press/disclosure, semantic visibility, and controlled-clock tests. Existing 350 ms theme behavior is preserved through `MotionRole.THEME`.
+- CI 48041047302 is running. M1 remains UNVERIFIED until green; no screen migration has started.
+- CI 48041047302 failed only on an unnecessary `assertDoesNotExist` import. Removed that single import; production sources compiled far enough for test compilation to begin.
+- Self-check: this attempt removes the exact unresolved symbol rather than changing implementation or timing. Evidence: CI log line 155 and existing member-call usage in `HomeScreenUITest.kt`.
 
 
 ## 2026-11-15 — Microsoft Account Skin/Cape Display Fix

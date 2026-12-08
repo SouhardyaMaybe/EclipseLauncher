@@ -63,3 +63,9 @@
 - New approaches considered: (1) replace the implementation with a minimal verified core using only documented `MotionScheme` spec methods and actual Compose spring/gesture signatures; (2) continue patching individual compiler errors, rejected because it repeats the same speculative approach; (3) rely only on stock Material components, rejected because it would not provide the requested centralized roles/overrides.
 - Chosen: approach 1. Verified official MotionScheme and Spring documentation plus Navigation 3 animation recipe. No further screen migration until the foundation is green.
 - Sources: https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme ; https://developer.android.com/reference/kotlin/androidx/compose/animation/core/Spring ; https://developer.android.com/guide/navigation/navigation-3/recipes/animations
+
+## 2026-12-08 — Motion CI 48041047302 (verified core, strike 1)
+- Error signature: `MotionComponentsTest.kt:13 Unresolved reference 'assertDoesNotExist'` in test compilation.
+- Tried: imported `assertDoesNotExist` as a top-level Compose test function.
+- Why failed: it is a member of `SemanticsNodeInteraction`, as existing `HomeScreenUITest` demonstrates; no import is needed.
+- Result: remove only the invalid import. This is a new, isolated test-source issue, not a return to speculative motion APIs.
