@@ -94,7 +94,10 @@ class MotionFeedbackTest {
 
         composeRule.mainClock.advanceTimeBy(100)
         composeRule.runOnIdle { mounted = false }
-        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        assertEquals(0, composeRule.onAllNodesWithTag("success-toast").fetchSemanticsNodes().size)
         val progressAtDispose = state.progress
         composeRule.mainClock.advanceTimeBy(3_000)
         assertFalse(dismissed)
