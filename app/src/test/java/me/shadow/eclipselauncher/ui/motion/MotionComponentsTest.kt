@@ -103,5 +103,5 @@ class MotionComponentsTest {
         composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
 
     private fun height(tag: String) = composeRule.onNodeWithTag(tag)
-        .getUnclippedBoundsInRoot().height
+        .getUnclippedBoundsInRoot().let { it.bottom - it.top }
 }
