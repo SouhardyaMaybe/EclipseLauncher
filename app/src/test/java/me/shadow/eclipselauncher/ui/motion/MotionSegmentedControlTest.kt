@@ -50,10 +50,9 @@ class MotionSegmentedControlTest {
             composeRule.mainClock.advanceTimeByFrame()
             assertIndicatorInsideContainer()
         }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            selected == 1 && indicatorLeft() == 100.dp
-        }
-        assertTrue(selected == 1)
+        composeRule.mainClock.advanceTimeBy(2_000)
+        assertTrue("selected=$selected, indicatorLeft=${indicatorLeft()}", selected == 1)
+        assertTrue("selected=$selected, indicatorLeft=${indicatorLeft()}", indicatorLeft() == 100.dp)
         assertIndicatorInsideContainer()
 
         composeRule.onNodeWithText("Installed").performClick()
