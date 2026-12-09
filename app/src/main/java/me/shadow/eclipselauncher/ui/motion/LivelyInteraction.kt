@@ -9,10 +9,6 @@
  */
 package me.shadow.eclipselauncher.ui.motion
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
@@ -77,18 +73,12 @@ fun rememberLivelyInteractionState(
     val highlightSpec = motionSpec<Float>(MotionRole.FOCUS)
     val holdTimeout = rememberMotionTheme().durations.holdToHoverMs
 
-    // Hold timer driven by an Animatable so it works with the test clock.
-    val holdAnimatable = remember(interactionSource) { Animatable(0.0f) }
-    val holdSpec: FiniteAnimationSpec<Float> = tween(delayMillis = holdTimeout, durationMillis = 0)
-
-    LaunchedEffect(interactionSource, pressed.value) {
+    LaunchedEffect(interactionSource, pressed.value, holdTimeout) {
         if (pressed.value) {
             holding.value = false
-            holdAnimatable.animateTo(1.0f, holdSpec) {
-                holding.value = true
-            }
+            delay(holdTimeout.toLong())
+            holding.value = true
         } else {
-            holdAnimatable.stop()
             holding.value = false
         }
     }
