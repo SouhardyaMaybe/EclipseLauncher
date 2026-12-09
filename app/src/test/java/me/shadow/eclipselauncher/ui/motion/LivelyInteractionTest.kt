@@ -78,10 +78,9 @@ class LivelyInteractionTest {
         assertTrue(state.isHolding)
 
         composeRule.runOnIdle { pressed = false }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            !state.isHolding && state.highlight == 0.0f
-        }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isHolding }
         assertFalse(state.isHolding)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 0.0f }
     }
 
     @Test
