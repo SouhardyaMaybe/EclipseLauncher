@@ -300,8 +300,8 @@ private class LivelyIndicationNode(
     ) {
         if (pass != PointerEventPass.Main) return
         when (pointerEvent.type) {
-            PointerEventType.Down -> if (pointerEvent.changes.size > 1) onSecondFinger()
-            PointerEventType.Up -> onRelease()
+            PointerEventType.Press -> if (pointerEvent.changes.size > 1) onSecondFinger()
+            PointerEventType.Release -> onRelease()
             PointerEventType.Cancel -> onCancel()
             PointerEventType.Move -> {
                 if (machine.isPressed && pointerEvent.changes.any { change ->
