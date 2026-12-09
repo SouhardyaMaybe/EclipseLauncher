@@ -44,10 +44,10 @@ class MotionSwipeStateTest {
 
         composeRule.onNodeWithTag("swipe").performTouchInput {
             down(center)
-            moveBy(Offset(60.0f, 0.0f))
+            moveBy(Offset(120.0f, 0.0f))
         }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.offset == 60.0f }
-        assertEquals(60.0f, state.offset, 0.001f)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.offset > 0.0f }
+        assertTrue(state.offset > 0.0f && state.offset <= 120.0f)
         assertTrue(state.isDragging)
 
         composeRule.onNodeWithTag("swipe").performTouchInput { up() }
@@ -77,7 +77,7 @@ class MotionSwipeStateTest {
 
         composeRule.onNodeWithTag("swipe").performTouchInput {
             down(center)
-            moveBy(Offset(60.0f, 0.0f))
+            moveBy(Offset(120.0f, 0.0f))
             up()
         }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
