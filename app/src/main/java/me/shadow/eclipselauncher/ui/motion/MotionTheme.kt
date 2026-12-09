@@ -29,6 +29,7 @@ data class MotionDurations(
     val staggerCap: Int = MotionDuration.STAGGER_CAP,
     val autoRotation: Int = MotionDuration.AUTO_ROTATION,
     val holdToHoverMs: Int = MotionDuration.HOLD_TO_HOVER,
+    val successToastMs: Int = MotionDuration.SUCCESS_TOAST,
 ) {
     fun get(role: DurationRole): Int = when (role) {
         DurationRole.ThemeSwitch -> themeSwitch

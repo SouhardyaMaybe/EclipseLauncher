@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,8 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -42,6 +45,7 @@ import me.shadow.eclipselauncher.data.offlineUuid
 import me.shadow.eclipselauncher.ui.components.AddAccountGate
 import me.shadow.eclipselauncher.ui.components.TasksDialog
 import me.shadow.eclipselauncher.ui.components.loaderNameString
+import me.shadow.eclipselauncher.ui.motion.MotionSuccessToast
 import me.shadow.eclipselauncher.ui.motion.forwardMotionTransform
 import me.shadow.eclipselauncher.ui.motion.popMotionTransform
 import me.shadow.eclipselauncher.ui.motion.rememberMotionNavigationSpecs
@@ -116,6 +120,7 @@ fun EclipseApp() {
     var showTasks by remember { mutableStateOf(false) }
     // Account gate for actions that require a signed-in account.
     var showAccountGate by remember { mutableStateOf(false) }
+    var successMessage by remember { mutableStateOf<String?>(null) }
 
     // Instance HOME should select after a create; consumed once applied.
     var pendingSelectionId by remember { mutableStateOf<String?>(null) }
@@ -195,6 +200,7 @@ fun EclipseApp() {
                 ),
             )
             container.tasks.finish(taskId)
+            successMessage = instanceCreatedToast
             backStack.add(Route.Editor(created.id, null))
         } catch (cancelled: CancellationException) {
             // Partial file is garbage; the task status is already CANCELLED.
@@ -323,11 +329,7 @@ fun EclipseApp() {
                                             loaderVersion = loaderVersion,
                                         ),
                                     )
-                                    Toast.makeText(
-                                        context,
-                                        instanceCreatedToast,
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
+                                    successMessage = instanceCreatedToast
                                     pendingSelectionId = created.id
                                     repeat(2) { pop() }
                                 }
@@ -414,6 +416,14 @@ fun EclipseApp() {
                     push(Route.Accounts)
                 },
                 onDismiss = { showAccountGate = false },
+            )
+            MotionSuccessToast(
+                message = successMessage.orEmpty(),
+                visible = successMessage != null,
+                onDismiss = { successMessage = null },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(24.dp),
             )
             LaunchedEffect(showTasks) {
                 if (showTasks) container.tasks.clearFinished()

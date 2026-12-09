@@ -131,6 +131,7 @@ import me.shadow.eclipselauncher.ui.components.SectionHeader
 import me.shadow.eclipselauncher.ui.components.SingleChoiceDialog
 import me.shadow.eclipselauncher.ui.components.SliderPreference
 import me.shadow.eclipselauncher.ui.components.TextFieldDialog
+import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
 
 /**
  * The five preference pages behind the settings root. Public (not private)
@@ -190,7 +191,8 @@ fun SettingsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
             ) {
-                when (page) {
+                MotionCrossfade(targetState = page) { currentPage ->
+                    when (currentPage) {
                     null -> Box(
                         modifier = Modifier.semantics { 
                             set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "settings_root_page") 
@@ -209,6 +211,7 @@ fun SettingsScreen(
                     SettingsPage.JAVA -> JavaSettings(settings)
                     SettingsPage.MISC -> MiscSettings(settings)
                     SettingsPage.EXPERIMENTAL -> ExperimentalSettings(settings)
+                    }
                 }
                 Spacer(modifier = Modifier.height(24.dp))
             }

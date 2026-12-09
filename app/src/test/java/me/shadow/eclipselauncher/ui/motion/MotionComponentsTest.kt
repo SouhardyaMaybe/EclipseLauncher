@@ -3,6 +3,7 @@ package me.shadow.eclipselauncher.ui.motion
 import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -73,6 +74,23 @@ class MotionComponentsTest {
             nodeCount("reduced-motion-content") == 0
         }
         composeRule.onNodeWithTag("reduced-motion-content").assertDoesNotExist()
+    }
+
+    @Test
+    fun crossfadeSwapsContent() {
+        var target by mutableStateOf("A")
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            MotionCrossfade(targetState = target) { current ->
+                Text(current, modifier = Modifier.testTag("crossfade-$current"))
+            }
+        }
+
+        composeRule.runOnIdle { target = "B" }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("crossfade-A") == 0 && nodeCount("crossfade-B") == 1
+        }
+        composeRule.onNodeWithTag("crossfade-B").assertIsDisplayed()
     }
 
     @Test

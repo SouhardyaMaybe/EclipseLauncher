@@ -8,6 +8,7 @@ package me.shadow.eclipselauncher.ui.motion
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -117,6 +118,22 @@ fun MotionAnimatedVisibility(
         exit = exit,
         modifier = modifier,
         label = "motion-$role",
+        content = content,
+    )
+}
+
+/** Crossfades related content states while preserving identity and semantics. */
+@Composable
+fun <T> MotionCrossfade(
+    targetState: T,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit,
+) {
+    Crossfade(
+        targetState = targetState,
+        animationSpec = motionSpec<T>(MotionRole.COLOR),
+        modifier = modifier,
+        label = "motionCrossfade",
         content = content,
     )
 }

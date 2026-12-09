@@ -133,6 +133,7 @@ import me.shadow.eclipselauncher.ui.components.InstanceIcon
 import me.shadow.eclipselauncher.ui.components.loaderDisplayName
 import me.shadow.eclipselauncher.ui.motion.EnterExitRole
 import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
 import me.shadow.eclipselauncher.ui.motion.motionHorizontalDrag
 import me.shadow.eclipselauncher.ui.motion.rememberMotionSwipeState
 import me.shadow.eclipselauncher.ui.motion.rememberMotionTheme
@@ -1209,7 +1210,8 @@ fun ContentManagerScreen(
 
         // Content list (pagination floats above it, never covering the last row).
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when (mainTab) {
+            MotionCrossfade(targetState = mainTab) { currentTab ->
+                when (currentTab) {
                 0 -> {
                     if (filteredInstalled.isEmpty()) {
                         Box(
@@ -1321,6 +1323,7 @@ fun ContentManagerScreen(
                         }
                     }
                 }
+            }
             }
 
             // Full-list progress: replaces the small spinner that used to live
