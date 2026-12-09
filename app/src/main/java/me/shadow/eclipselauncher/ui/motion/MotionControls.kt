@@ -54,7 +54,7 @@ fun MotionSegmentedControl(
     LaunchedEffect(segmentWidth) {
         if (segmentWidth > 0.0f) dragState.updateBounds(-segmentWidth, segmentWidth)
     }
-    LaunchedEffect(selectedIndex, settleSpec) {
+    LaunchedEffect(selectedIndex) {
         indicatorPosition.animateTo(selectedIndex.toFloat(), settleSpec)
     }
 
