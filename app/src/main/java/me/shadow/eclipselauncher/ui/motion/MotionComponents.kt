@@ -131,7 +131,7 @@ fun <T> MotionCrossfade(
 ) {
     Crossfade(
         targetState = targetState,
-        animationSpec = motionSpec<T>(MotionRole.COLOR),
+        animationSpec = motionSpec<Float>(MotionRole.COLOR),
         modifier = modifier,
         label = "motionCrossfade",
         content = content,
