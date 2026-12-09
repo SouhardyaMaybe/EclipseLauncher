@@ -79,7 +79,7 @@ fun rememberLivelyInteractionState(
 
     // Hold timer driven by an Animatable so it works with the test clock.
     val holdAnimatable = remember(interactionSource) { Animatable(0.0f) }
-    val holdSpec = tween(delayMillis = holdTimeout, durationMillis = 0)
+    val holdSpec: FiniteAnimationSpec<Float> = tween(delayMillis = holdTimeout, durationMillis = 0)
 
     LaunchedEffect(interactionSource, pressed.value) {
         if (pressed.value) {
