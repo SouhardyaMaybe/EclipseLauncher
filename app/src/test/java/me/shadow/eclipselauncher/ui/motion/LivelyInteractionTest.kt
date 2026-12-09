@@ -86,6 +86,8 @@ class LivelyInteractionTest {
         lateinit var state: LivelyInteractionState
         lateinit var scope: CoroutineScope
         lateinit var source: MutableInteractionSource
+        val hoverInteraction = HoverInteraction.Enter()
+        val focusInteraction = FocusInteraction.Focus()
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             source = remember { MutableInteractionSource() }
@@ -93,18 +95,22 @@ class LivelyInteractionTest {
             state = rememberLivelyInteractionState(source)
         }
 
-        composeRule.runOnIdle { scope.launch { source.emit(HoverInteraction.Enter()) } }
+        composeRule.runOnIdle { scope.launch { source.emit(hoverInteraction) } }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 1.0f }
         assertTrue(state.isHovered)
 
-        composeRule.runOnIdle { scope.launch { source.emit(HoverInteraction.Exit()) } }
+        composeRule.runOnIdle {
+            scope.launch { source.emit(HoverInteraction.Exit(hoverInteraction)) }
+        }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 0.0f }
 
-        composeRule.runOnIdle { scope.launch { source.emit(FocusInteraction.Focus()) } }
+        composeRule.runOnIdle { scope.launch { source.emit(focusInteraction) } }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 1.0f }
         assertTrue(state.isFocused)
 
-        composeRule.runOnIdle { scope.launch { source.emit(FocusInteraction.Unfocus()) } }
+        composeRule.runOnIdle {
+            scope.launch { source.emit(FocusInteraction.Unfocus(focusInteraction)) }
+        }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 0.0f }
     }
 
