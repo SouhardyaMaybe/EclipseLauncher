@@ -91,6 +91,7 @@ class MotionFeedbackTest {
 
         composeRule.mainClock.advanceTimeBy(100)
         composeRule.runOnIdle { mounted = false }
+        composeRule.mainClock.advanceTimeByFrame()
         composeRule.mainClock.advanceTimeBy(3_000)
         assertFalse(dismissed)
         assertFalse(state.isRunning)
