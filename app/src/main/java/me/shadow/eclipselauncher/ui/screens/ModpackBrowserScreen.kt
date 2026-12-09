@@ -23,12 +23,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -83,7 +78,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -105,6 +99,8 @@ import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.ModpackFilter
 import me.shadow.eclipselauncher.ui.components.loaderDisplayName
 import me.shadow.eclipselauncher.ui.components.loaderName
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
 import androidx.compose.material3.AlertDialog
@@ -477,12 +473,9 @@ private fun VersionGroupCard(
                 )
             }
 
-            AnimatedVisibility(
+            MotionAnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(motionSpec<IntSize>(MotionRole.EXPAND)) +
-                    fadeIn(motionSpec<Float>(MotionRole.COLOR)),
-                exit = shrinkVertically(motionSpec<IntSize>(MotionRole.COLLAPSE)) +
-                    fadeOut(motionSpec<Float>(MotionRole.EXIT)),
+                role = EnterExitRole.Accordion,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 LazyColumn(

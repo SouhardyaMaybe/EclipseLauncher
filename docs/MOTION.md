@@ -1,0 +1,57 @@
+# EclipseLauncher motion system
+
+## Philosophy
+
+EclipseLauncher uses **restrained Material 3 motion**. Movement explains navigation, hierarchy, state, feedback, and direct manipulation; it is not decorative. Static content stays still, stock Material controls keep their built-in behavior, and advanced effects are not added without a real product use case.
+
+The implementation is app-local under `app/src/main/java/me/shadow/eclipselauncher/ui/motion/`. It uses the resolved Material 3 `MotionScheme` and Compose APIs—no separate animation dependency.
+
+## Tokens and roles
+
+`MotionTheme` holds the Material scheme, reduced-motion policy, speed scale, semantic durations/springs, distances, and gesture thresholds. `MotionSpecResolver` maps intent to real Material specs:
+
+| Role | Use |
+|---|---|
+| `ENTER` / `EXIT` | Appearance and removal |
+| `PRESS` | Interruptible press feedback |
+| `EXPAND` / `COLLAPSE` | Size and disclosure changes |
+| `EMPHASIZE` | Rare, meaningful emphasis |
+| `COLOR` / `FOCUS` | Effects, color, and focus feedback |
+| `ICON_MORPH` | Caret/icon state changes |
+| `PROGRESS` | Accurate progress changes |
+| `GESTURE_RELEASE` | Settling after direct manipulation |
+| `THEME` | The existing 350 ms whole-scheme color interpolation |
+
+Call sites use `motionSpec<T>(role)` or higher-level primitives; they do not create raw `tween`, `spring`, `keyframes`, or `infiniteRepeatable` specs. A genuinely exceptional value requires a nearby `@MotionOverride(reason = "...")`. CI enforces this with `:app:checkMotionSpecs`.
+
+## Overrides
+
+- **App:** `MotionTheme(theme = ...)` at the root.
+- **Subtree:** `MotionThemeScope(theme = ...)` for one feature without mutating its parent.
+- **Per call:** `MotionValues`, combined with `MotionTheme.withOverrides(values)`.
+
+Null override fields inherit the containing theme. Reduced motion can follow the system, be forced on, or be forced off for focused testing.
+
+## Reduced motion and accessibility
+
+The system animator duration scale is honored. At zero scale—or when reduced motion is forced—finite specs resolve to `SnapSpec`, preserving exact semantic final states. Direct dragging still follows the finger, while release settles immediately. Text, icons, and labels continue to communicate every state change; motion is never the only indicator.
+
+## Implemented patterns
+
+- `motionPress` / `rememberMotionPressState`: large preference, empty-instance, and Play surfaces; press/release resumes from the current value and velocity.
+- `disclosureRotation`: shared caret behavior.
+- `MotionAnimatedVisibility`: semantic `Default`, `Dropdown`, `Dialog`, `BottomSheet`, `Page`, and `Accordion` transitions.
+- `MotionNavigation`: forward cover from the right, back restore from the left, plus predictive-back handling.
+- `motionListItem`: keyed instance/account insertion, removal, and placement. Do not use it without stable keys.
+- `motionHorizontalDrag`: direct horizontal input with bounds, cancellation, release targets, and disposal. The Content Manager segmented control also retains tap alternatives.
+- Theme colors and task status colors: role-based interpolation without replacing component identity.
+
+## Deliberate non-goals
+
+No blanket stagger, decorative parallax, sensor-driven effects, Lottie/Rive runtime, particles, cinematic reveals, or gesture-only essential actions. Existing version-card entrance code is not duplicated with list fade/placement animation. Small header icons and stock switch/checkbox/radio internals are not independently re-animated.
+
+## Engineering and verification
+
+Animated values are created in composition and read in `graphicsLayer`/layout lambdas, not recomputed per frame. `Animatable` transitions resume from current state, and composition/drag lifecycles cancel work on disposal. Loading/progress must represent real operation state, never fabricated percentages.
+
+The JVM/Robolectric suite uses controlled Compose clocks for role resolution, overrides, interruption/reversal, reduced motion, disposal, navigation continuity, keyed-list placement, accordion lifecycle, and direct-drag behavior. No screenshot tests or device-performance claims are used. Every milestone is built and tested in GitHub Actions; the final debug APK is published as a CI artifact.

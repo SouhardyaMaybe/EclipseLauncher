@@ -32,6 +32,37 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
 }
 
+// Keep animation specs centralized. A genuinely exceptional hard-coded spec
+// must carry a nearby @MotionOverride(reason = "...") annotation.
+tasks.register("checkMotionSpecs") {
+    group = "verification"
+    description = "Rejects raw animation specs outside ui/motion without a documented override."
+    val kotlinFiles = layout.projectDirectory.dir("src/main/java").asFileTree.matching {
+        include("**/*.kt")
+    }
+    doLast {
+        val rawSpec = Regex("""\b(?:tween|spring|keyframes|infiniteRepeatable)\s*\(""")
+        val violations = mutableListOf<String>()
+        kotlinFiles.forEach { file ->
+            if (file.invariantSeparatorsPath.contains("/ui/motion/")) return@forEach
+            val lines = file.readLines()
+            lines.forEachIndexed { index, line ->
+                if (!rawSpec.containsMatchIn(line)) return@forEachIndexed
+                val context = lines.drop(maxOf(0, index - 6)).take(7).joinToString("\n")
+                if (!context.contains("@MotionOverride(")) {
+                    violations += "${file.relativeTo(projectDir)}:${index + 1}: ${line.trim()}"
+                }
+            }
+        }
+        if (violations.isNotEmpty()) {
+            throw GradleException(
+                "Raw animation specs outside ui/motion require @MotionOverride:\n" +
+                    violations.joinToString("\n"),
+            )
+        }
+    }
+}
+
 android {
     namespace = "me.shadow.eclipselauncher"
     compileSdk {

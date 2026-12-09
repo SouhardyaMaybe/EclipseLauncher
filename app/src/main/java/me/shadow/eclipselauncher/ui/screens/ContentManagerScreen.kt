@@ -14,12 +14,6 @@ import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandIn
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -137,6 +131,8 @@ import me.shadow.eclipselauncher.ui.components.FilterOption
 import me.shadow.eclipselauncher.ui.components.ContentFilter
 import me.shadow.eclipselauncher.ui.components.InstanceIcon
 import me.shadow.eclipselauncher.ui.components.loaderDisplayName
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.motion.motionHorizontalDrag
 import me.shadow.eclipselauncher.ui.motion.rememberMotionSwipeState
 import me.shadow.eclipselauncher.ui.motion.rememberMotionTheme
@@ -2013,7 +2009,7 @@ private fun VersionGroupCard(
                 )
             }
 
-            AnimatedVisibility(visible = expanded) {
+            MotionAnimatedVisibility(visible = expanded, role = EnterExitRole.Accordion) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     group.versions.forEachIndexed { index, version ->
                         if (index > 0) {

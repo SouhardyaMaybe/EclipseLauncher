@@ -110,6 +110,7 @@ enum class EnterExitRole {
     Dialog,
     BottomSheet,
     Page,
+    Accordion,
 }
 
 enum class AnimatedDirection {

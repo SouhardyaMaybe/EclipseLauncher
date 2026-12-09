@@ -18,12 +18,7 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,7 +69,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.LoaderKind
@@ -84,6 +78,8 @@ import me.shadow.eclipselauncher.data.VersionOption
 import me.shadow.eclipselauncher.data.VersionRepository
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
+import me.shadow.eclipselauncher.ui.motion.EnterExitRole
+import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
 
@@ -384,12 +380,9 @@ private fun LoaderVersionDropdown(
     selectedId: String,
     onPickVersion: (String) -> Unit,
 ) {
-    AnimatedVisibility(
+    MotionAnimatedVisibility(
         visible = expanded,
-        enter = expandVertically(motionSpec<IntSize>(MotionRole.EXPAND)) +
-            fadeIn(motionSpec<Float>(MotionRole.COLOR)),
-        exit = shrinkVertically(motionSpec<IntSize>(MotionRole.COLLAPSE)) +
-            fadeOut(motionSpec<Float>(MotionRole.EXIT)),
+        role = EnterExitRole.Accordion,
         modifier = Modifier.fillMaxWidth(),
     ) {
         when (versionList) {

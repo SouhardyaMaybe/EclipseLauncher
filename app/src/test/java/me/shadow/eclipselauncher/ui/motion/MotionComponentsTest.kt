@@ -75,6 +75,29 @@ class MotionComponentsTest {
         composeRule.onNodeWithTag("reduced-motion-content").assertDoesNotExist()
     }
 
+    @Test
+    fun accordionExpandsAndCollapses() {
+        var visible by mutableStateOf(false)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            MotionAnimatedVisibility(visible = visible, role = EnterExitRole.Accordion) {
+                Box(Modifier.size(80.dp).testTag("accordion-content"))
+            }
+        }
+
+        composeRule.runOnIdle { visible = true }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("accordion-content") == 1
+        }
+        composeRule.onNodeWithTag("accordion-content").assertIsDisplayed()
+
+        composeRule.runOnIdle { visible = false }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("accordion-content") == 0
+        }
+        composeRule.onNodeWithTag("accordion-content").assertDoesNotExist()
+    }
+
     private fun nodeCount(tag: String): Int =
         composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
 }

@@ -12,6 +12,8 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -37,6 +40,8 @@ fun MotionAnimatedVisibility(
     val fadeExitSpec = motionSpec<Float>(MotionRole.EXIT)
     val spatialEnterSpec = motionSpec<IntOffset>(MotionRole.ENTER)
     val spatialExitSpec = motionSpec<IntOffset>(MotionRole.EXIT)
+    val sizeEnterSpec = motionSpec<IntSize>(MotionRole.EXPAND)
+    val sizeExitSpec = motionSpec<IntSize>(MotionRole.COLLAPSE)
     val dialogEnterSpec = motionSpec<Float>(MotionRole.ENTER)
     val dialogExitSpec = motionSpec<Float>(MotionRole.EXIT)
     val translatePx = with(LocalDensity.current) {
@@ -94,6 +99,14 @@ fun MotionAnimatedVisibility(
             exit = fadeOut(fadeExitSpec) + slideOutHorizontally(
                 targetOffsetX = { -it },
                 animationSpec = spatialExitSpec,
+            )
+        }
+        EnterExitRole.Accordion -> {
+            enter = fadeIn(fadeEnterSpec) + expandVertically(
+                animationSpec = sizeEnterSpec,
+            )
+            exit = fadeOut(fadeExitSpec) + shrinkVertically(
+                animationSpec = sizeExitSpec,
             )
         }
     }
