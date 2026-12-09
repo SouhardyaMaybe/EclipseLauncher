@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
@@ -88,7 +87,7 @@ class MotionComponentsTest {
 
         composeRule.runOnIdle { visible = true }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            nodeCount("accordion-content") == 1 && height("accordion-content") > 0.dp
+            isDisplayed("accordion-content")
         }
         composeRule.onNodeWithTag("accordion-content").assertIsDisplayed()
 
@@ -102,6 +101,7 @@ class MotionComponentsTest {
     private fun nodeCount(tag: String): Int =
         composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
 
-    private fun height(tag: String) = composeRule.onNodeWithTag(tag)
-        .getUnclippedBoundsInRoot().let { it.bottom - it.top }
+    private fun isDisplayed(tag: String): Boolean = runCatching {
+        composeRule.onNodeWithTag(tag).assertIsDisplayed()
+    }.isSuccess
 }
