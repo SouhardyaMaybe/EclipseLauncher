@@ -240,7 +240,7 @@ private class LivelyIndicationNode(
             bloom.stop()
             bloomAlpha.stop()
             bloom.snapTo(0.0f)
-            bloomAlpha.snapTo(0.14f)
+            bloomAlpha.snapTo(0.22f)
             bloom.animateTo(1.0f, pressSpec)
         }
         timerJob?.cancel()
@@ -326,7 +326,7 @@ private class LivelyIndicationNode(
         }
         if (highlight.value > 0.0f) {
             drawRoundRect(
-                color = highlightColor.copy(alpha = 0.08f * highlight.value),
+                color = highlightColor.copy(alpha = 0.14f * highlight.value),
                 topLeft = Offset(-paddingPx, -paddingPx),
                 size = Size(size.width + paddingPx * 2, size.height + paddingPx * 2),
                 cornerRadius = cornerRadius,
@@ -335,7 +335,7 @@ private class LivelyIndicationNode(
         drawContent()
         if (highlight.value > 0.0f) {
             drawRoundRect(
-                color = highlightColor.copy(alpha = 0.45f * highlight.value),
+                color = highlightColor.copy(alpha = 0.70f * highlight.value),
                 topLeft = Offset(-paddingPx, -paddingPx),
                 size = Size(size.width + paddingPx * 2, size.height + paddingPx * 2),
                 cornerRadius = cornerRadius,

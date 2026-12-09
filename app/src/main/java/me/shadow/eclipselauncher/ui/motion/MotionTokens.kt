@@ -76,7 +76,7 @@ object MotionSpring {
 
 @Immutable
 object MotionDistance {
-    const val PRESS_SCALE = 0.96f
+    const val PRESS_SCALE = 0.94f
     const val HOVER_SCALE = 1.02f
     const val ENTER_TRANSLATE_DP = 40f
     const val EXIT_TRANSLATE_SCALE = 0.375f

@@ -18,7 +18,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,13 +102,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -134,9 +131,7 @@ import me.shadow.eclipselauncher.ui.components.loaderDisplayName
 import me.shadow.eclipselauncher.ui.motion.EnterExitRole
 import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
-import me.shadow.eclipselauncher.ui.motion.motionHorizontalDrag
-import me.shadow.eclipselauncher.ui.motion.rememberMotionSwipeState
-import me.shadow.eclipselauncher.ui.motion.rememberMotionTheme
+import me.shadow.eclipselauncher.ui.motion.MotionSegmentedControl
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -148,7 +143,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.roundToInt
 
 /** Content types for installed/browse tabs. Icon + label for the sticky bar chip. */
 private enum class ContentType(
@@ -243,83 +237,14 @@ private fun ContentSegmentedControl(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val labels = listOf(
-        stringResource(R.string.manage_content_installed),
-        stringResource(R.string.manage_content_browse),
+    MotionSegmentedControl(
+        selectedIndex = selectedIndex,
+        labels = listOf(
+            stringResource(R.string.manage_content_installed),
+            stringResource(R.string.manage_content_browse),
+        ),
+        onTabSelected = onTabSelected,
     )
-    val dragState = rememberMotionSwipeState()
-    val motionTheme = rememberMotionTheme()
-    var segmentWidth by remember { mutableStateOf(0.0f) }
-
-    LaunchedEffect(segmentWidth) {
-        if (segmentWidth > 0.0f) {
-            dragState.updateBounds(-segmentWidth, segmentWidth)
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .onSizeChanged { segmentWidth = it.width.toFloat() / 2.0f }
-            .motionHorizontalDrag(dragState) { offset, velocity ->
-                val threshold = segmentWidth * 0.25f
-                when {
-                    selectedIndex == 0 &&
-                        (offset > threshold || velocity > motionTheme.gestures.dragVelocityThreshold) ->
-                        onTabSelected(1)
-                    selectedIndex == 1 &&
-                        (offset < -threshold || velocity < -motionTheme.gestures.dragVelocityThreshold) ->
-                        onTabSelected(0)
-                }
-                0.0f
-            }
-            .background(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
-            ),
-    ) {
-        // The selected surface follows the pointer; on release it settles at
-        // the newly selected segment (or back to the current one).
-        Box(
-            modifier = Modifier
-                .offset {
-                    IntOffset(
-                        (selectedIndex * segmentWidth + dragState.offset).roundToInt(),
-                        0,
-                    )
-                }
-                .fillMaxWidth(0.5f)
-                .height(44.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-        )
-        Row(modifier = Modifier.fillMaxWidth()) {
-            labels.forEachIndexed { index, label ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                        .clickable(
-                            interactionSource = interactionSource,
-                            onClick = { onTabSelected(index) },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selectedIndex == index) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
-            }
-        }
-    }
 }
 
 /** Content type chip: labeled FilterChip with icon + text, count badge on Installed tab. */
