@@ -302,7 +302,6 @@ private class LivelyIndicationNode(
         when (pointerEvent.type) {
             PointerEventType.Press -> if (pointerEvent.changes.size > 1) onSecondFinger()
             PointerEventType.Release -> onRelease()
-            PointerEventType.Cancel -> onCancel()
             PointerEventType.Move -> {
                 if (machine.isPressed && pointerEvent.changes.any { change ->
                     change.position.x < 0f || change.position.y < 0f ||
