@@ -37,8 +37,8 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.ThemeMode
-import me.shadow.eclipselauncher.ui.motion.LivelyIndication
 import me.shadow.eclipselauncher.ui.motion.MotionRole
+import me.shadow.eclipselauncher.ui.motion.rememberLivelyIndication
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
 import me.shadow.eclipselauncher.ui.motion.motionSpec
 import me.shadow.eclipselauncher.ui.motion.rememberReducedMotion
@@ -340,7 +340,7 @@ fun EclipseTheme(
         theme = motionTheme,
         reducedMotion = systemReducedMotion,
     ) {
-        CompositionLocalProvider(LocalIndication provides LivelyIndication) {
+        CompositionLocalProvider(LocalIndication provides rememberLivelyIndication()) {
             MaterialTheme(
                 colorScheme = animateColorScheme(targetScheme),
                 typography = EclipseTypography,
