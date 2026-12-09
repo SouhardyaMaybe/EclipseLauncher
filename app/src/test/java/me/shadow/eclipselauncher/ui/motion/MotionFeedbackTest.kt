@@ -37,6 +37,7 @@ class MotionFeedbackTest {
                     dismissed = true
                     visible = false
                 },
+                state = state,
                 modifier = Modifier.testTag("success-toast"),
             )
         }
@@ -60,6 +61,7 @@ class MotionFeedbackTest {
                     message = "Created",
                     visible = true,
                     onDismiss = {},
+                    state = state,
                     modifier = Modifier.testTag("success-toast"),
                 )
             }
@@ -83,6 +85,7 @@ class MotionFeedbackTest {
                         message = "Created",
                         visible = true,
                         onDismiss = { dismissed = true },
+                        state = state,
                         modifier = Modifier.testTag("success-toast"),
                     )
                 }

@@ -57,9 +57,9 @@ fun MotionSuccessToast(
     message: String,
     visible: Boolean,
     onDismiss: () -> Unit,
+    state: MotionSuccessState = rememberMotionSuccessState(visible),
     modifier: Modifier = Modifier,
 ) {
-    val state = rememberMotionSuccessState(visible)
     val timeout = rememberMotionTheme().durations.successToastMs
     LaunchedEffect(visible, message, timeout) {
         if (visible) {
