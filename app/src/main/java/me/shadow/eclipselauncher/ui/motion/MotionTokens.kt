@@ -39,6 +39,7 @@ object MotionDuration {
     const val STAGGER_ITEM = 20
     const val STAGGER_CAP = 200
     const val AUTO_ROTATION = 10_000
+    const val HOLD_TO_HOVER = 350
 }
 
 /** Easing tokens for the small number of custom, non-Material transitions. */

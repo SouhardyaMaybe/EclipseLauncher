@@ -17,7 +17,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.ThemeMode
+import me.shadow.eclipselauncher.ui.motion.LivelyIndication
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
 import me.shadow.eclipselauncher.ui.motion.motionSpec
@@ -337,12 +340,14 @@ fun EclipseTheme(
         theme = motionTheme,
         reducedMotion = systemReducedMotion,
     ) {
-        MaterialTheme(
-            colorScheme = animateColorScheme(targetScheme),
-            typography = EclipseTypography,
-            shapes = EclipseShapes,
-            motionScheme = motionTheme.scheme,
-            content = content,
-        )
+        CompositionLocalProvider(LocalIndication provides LivelyIndication) {
+            MaterialTheme(
+                colorScheme = animateColorScheme(targetScheme),
+                typography = EclipseTypography,
+                shapes = EclipseShapes,
+                motionScheme = motionTheme.scheme,
+                content = content,
+            )
+        }
     }
 }
