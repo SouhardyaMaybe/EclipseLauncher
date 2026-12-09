@@ -45,6 +45,11 @@ The system animator duration scale is honored. At zero scale—or when reduced m
 - `motionListItem`: keyed instance/account insertion, removal, and placement. Do not use it without stable keys.
 - `motionHorizontalDrag`: direct horizontal input with bounds, cancellation, release targets, and disposal. The Content Manager segmented control also retains tap alternatives.
 - Theme colors and task status colors: role-based interpolation without replacing component identity.
+- `rememberLivelyIndication`: one shared indication node for default Material/raw clickables. It supplies a touch-point press bloom plus pointer-hover, keyboard-focus, and mobile hold-to-hover visuals. `HoldHoverStateMachine` owns timer, release, scroll, second-finger, re-press, and cancellation semantics; it is pure Kotlin and driven by `withFrameMillis`.
+- `MotionSuccessToast`: a polite text toast with a drawn checkmark. Its check animation and auto-dismiss timer stop on disposal. Reduced motion resolves the check immediately.
+- `MotionCrossfade`: state-only transitions for Settings pages and Content Manager tabs.
+
+Early release is a normal click and never highlights. A completed hold clears on release without emitting a separate long-click action. Scroll, second-finger input, cancellation, and disposal never emit a click. See `docs/ICON_AUDIT.md` for the exact Modpack and other icon sources.
 
 ## Deliberate non-goals
 
