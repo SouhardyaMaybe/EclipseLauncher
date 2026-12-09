@@ -45,6 +45,7 @@ class LivelyInteractionTest {
         }
 
         composeRule.runOnIdle { pressed = true }
+        composeRule.mainClock.advanceTimeByFrame()
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.isPressed }
         composeRule.mainClock.advanceTimeBy(100)
         assertFalse(state.isHolding)
