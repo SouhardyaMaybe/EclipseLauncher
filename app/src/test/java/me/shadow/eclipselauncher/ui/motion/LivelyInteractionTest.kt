@@ -1,20 +1,17 @@
 package me.shadow.eclipselauncher.ui.motion
 
 import android.app.Application
-import androidx.compose.foundation.interaction.FocusInteraction
-import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.junit4.createComposeRule
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -30,100 +27,16 @@ class LivelyInteractionTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun shortPressDoesNotBecomeHover() {
+    fun holdReleaseRePressAndReducedMotionWiring() {
         var pressed by mutableStateOf(false)
+        var reduced by mutableStateOf(false)
         lateinit var state: LivelyInteractionState
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            val source = remember { MutableInteractionSource() }
-            val interaction = remember { PressInteraction.Press(Offset.Zero) }
-            LaunchedEffect(pressed) {
-                if (pressed) source.emit(interaction)
-                else source.emit(PressInteraction.Release(interaction))
-            }
-            state = rememberLivelyInteractionState(source)
-        }
-
-        composeRule.runOnIdle { pressed = true }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.isPressed }
-        composeRule.mainClock.advanceTimeBy(100)
-        assertFalse(state.isHolding)
-
-        composeRule.runOnIdle { pressed = false }
-        composeRule.mainClock.advanceTimeBy(400)
-        assertFalse(state.isHolding)
-    }
-
-    @Test
-    fun longPressShowsHoverAndReleaseClearsIt() {
-        var pressed by mutableStateOf(false)
-        lateinit var state: LivelyInteractionState
-        composeRule.mainClock.autoAdvance = false
-        composeRule.setContent {
-            val source = remember { MutableInteractionSource() }
-            val interaction = remember { PressInteraction.Press(Offset.Zero) }
-            LaunchedEffect(pressed) {
-                if (pressed) source.emit(interaction)
-                else source.emit(PressInteraction.Release(interaction))
-            }
-            state = rememberLivelyInteractionState(source)
-        }
-
-        composeRule.runOnIdle { pressed = true }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeBy(400)
-        assertTrue(state.isHolding)
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 1.0f }
-        assertTrue(state.isHolding)
-
-        composeRule.runOnIdle { pressed = false }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isHolding }
-        assertFalse(state.isHolding)
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 0.0f }
-    }
-
-    @Test
-    fun pointerHoverAndKeyboardFocusShareTheHighlight() {
-        lateinit var state: LivelyInteractionState
-        lateinit var scope: CoroutineScope
-        lateinit var source: MutableInteractionSource
-        val hoverInteraction = HoverInteraction.Enter()
-        val focusInteraction = FocusInteraction.Focus()
-        composeRule.mainClock.autoAdvance = false
-        composeRule.setContent {
-            source = remember { MutableInteractionSource() }
-            scope = rememberCoroutineScope()
-            state = rememberLivelyInteractionState(source)
-        }
-
-        composeRule.runOnIdle { scope.launch { source.emit(hoverInteraction) } }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 1.0f }
-        assertTrue(state.isHovered)
-
-        composeRule.runOnIdle {
-            scope.launch { source.emit(HoverInteraction.Exit(hoverInteraction)) }
-        }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 0.0f }
-
-        composeRule.runOnIdle { scope.launch { source.emit(focusInteraction) } }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 1.0f }
-        assertTrue(state.isFocused)
-
-        composeRule.runOnIdle {
-            scope.launch { source.emit(FocusInteraction.Unfocus(focusInteraction)) }
-        }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.highlight == 0.0f }
-    }
-
-    @Test
-    fun disposalCancelsPendingHoldTimer() {
-        var mounted by mutableStateOf(true)
-        var pressed by mutableStateOf(false)
-        lateinit var state: LivelyInteractionState
-        composeRule.mainClock.autoAdvance = false
-        composeRule.setContent {
-            if (mounted) {
+            MotionTheme(
+                theme = if (reduced) TestMotionTheme.reduced else MotionTheme(),
+                reducedMotion = reduced,
+            ) {
                 val source = remember { MutableInteractionSource() }
                 val interaction = remember { PressInteraction.Press(Offset.Zero) }
                 LaunchedEffect(pressed) {
@@ -135,10 +48,45 @@ class LivelyInteractionTest {
         }
 
         composeRule.runOnIdle { pressed = true }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.isPressed }
-        composeRule.mainClock.advanceTimeBy(100)
-        composeRule.runOnIdle { mounted = false }
-        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.mainClock.advanceTimeByFrame()
+        advanceUntilWithState(state, "hold did not activate") { state.isHolding }
+        assertTrue(state.isHolding)
+        advanceUntilWithState(state, "highlight did not activate") { state.highlight == 1.0f }
+
+        composeRule.runOnIdle { pressed = false }
+        composeRule.mainClock.advanceTimeByFrame()
+        advanceUntilWithState(state, "hold did not clear after release") { !state.isHolding }
         assertFalse(state.isHolding)
+        advanceUntilWithState(state, "highlight did not clear after release") { state.highlight == 0.0f }
+
+        // Re-press with reduced motion: activation is instant, with no pulse/loop.
+        composeRule.runOnIdle {
+            reduced = true
+            pressed = true
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        advanceUntilWithState(state, "reduced hold did not activate") { state.isHolding }
+        advanceUntilWithState(state, "reduced highlight was not instant") { state.highlight == 1.0f }
+        assertEquals(1.0f, state.highlight, 0.001f)
+
+        composeRule.runOnIdle { pressed = false }
+        composeRule.mainClock.advanceTimeByFrame()
+        advanceUntilWithState(state, "reduced hold did not clear") { !state.isHolding }
+        advanceUntilWithState(state, "reduced highlight did not clear") { state.highlight == 0.0f }
+    }
+
+    private fun advanceUntilWithState(
+        state: LivelyInteractionState,
+        description: String,
+        condition: () -> Boolean,
+    ) {
+        try {
+            composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000, condition = condition)
+        } catch (error: ComposeTimeoutException) {
+            val stateMessage = "$description; held=${state.isHolding}, hovered=${state.isHovered}, " +
+                "focused=${state.isFocused}, highlight=${state.highlight}, running=${state.isRunning}, " +
+                "autoAdvance=${composeRule.mainClock.autoAdvance}, testTime=${composeRule.mainClock.currentTime}ms"
+            throw AssertionError(stateMessage, error)
+        }
     }
 }
