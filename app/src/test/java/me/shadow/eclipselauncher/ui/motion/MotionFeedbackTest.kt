@@ -98,6 +98,12 @@ class MotionFeedbackTest {
         val progressAtDispose = state.progress
         composeRule.mainClock.advanceTimeBy(3_000)
         assertFalse(dismissed)
-        assertEquals(progressAtDispose, state.progress, 0.001f)
+        assertEquals(
+            "progressAtDispose=$progressAtDispose, current=${state.progress}, " +
+                "running=${state.isRunning}, dismissed=$dismissed",
+            progressAtDispose,
+            state.progress,
+            0.001f,
+        )
     }
 }
