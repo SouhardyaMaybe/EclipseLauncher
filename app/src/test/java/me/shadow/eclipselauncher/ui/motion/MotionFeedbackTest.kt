@@ -95,8 +95,9 @@ class MotionFeedbackTest {
         composeRule.mainClock.advanceTimeBy(100)
         composeRule.runOnIdle { mounted = false }
         composeRule.mainClock.advanceTimeByFrame()
+        val progressAtDispose = state.progress
         composeRule.mainClock.advanceTimeBy(3_000)
         assertFalse(dismissed)
-        assertFalse(state.isRunning)
+        assertEquals(progressAtDispose, state.progress, 0.001f)
     }
 }
