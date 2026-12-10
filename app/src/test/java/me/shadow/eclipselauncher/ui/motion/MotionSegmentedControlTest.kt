@@ -31,10 +31,14 @@ class MotionSegmentedControlTest {
     @Test
     fun tapAndSwipeKeepIndicatorInsideContainer() {
         var selected by mutableStateOf(0)
+        var composedSelected = -1
         lateinit var dragState: MotionSwipeState
+        lateinit var indicatorState: MotionSegmentedIndicatorState
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
+            composedSelected = selected
             dragState = rememberMotionSwipeState()
+            indicatorState = rememberMotionSegmentedIndicatorState(selected)
             MotionSegmentedControl(
                 selectedIndex = selected,
                 labels = listOf("Installed", "Browse"),
@@ -42,8 +46,16 @@ class MotionSegmentedControlTest {
                 dragState = dragState,
                 modifier = Modifier.width(200.dp).testTag("segmented-root"),
                 indicatorModifier = Modifier.testTag("segmented-indicator"),
+                indicatorState = indicatorState,
             )
         }
+
+        fun diagnostics() = "selected=$selected, composedSelected=$composedSelected, " +
+            "indicatorLeft=${indicatorLeft()}, indicatorPosition=${indicatorState.position}, " +
+            "indicatorRunning=${indicatorState.isRunning}, dragOffset=${dragState.offset}, " +
+            "dragRunning=${dragState.isRunning}, dragging=${dragState.isDragging}, " +
+            "autoAdvance=${composeRule.mainClock.autoAdvance}, " +
+            "testTime=${composeRule.mainClock.currentTime}ms"
 
         composeRule.onNodeWithText("Browse").performClick()
         repeat(12) {
@@ -51,8 +63,8 @@ class MotionSegmentedControlTest {
             assertIndicatorInsideContainer()
         }
         composeRule.mainClock.advanceTimeBy(2_000)
-        assertTrue("selected=$selected, indicatorLeft=${indicatorLeft()}", selected == 1)
-        assertTrue("selected=$selected, indicatorLeft=${indicatorLeft()}", indicatorLeft() == 100.dp)
+        assertTrue(diagnostics(), selected == 1)
+        assertTrue(diagnostics(), indicatorLeft() == 100.dp)
         assertIndicatorInsideContainer()
 
         composeRule.onNodeWithText("Installed").performClick()

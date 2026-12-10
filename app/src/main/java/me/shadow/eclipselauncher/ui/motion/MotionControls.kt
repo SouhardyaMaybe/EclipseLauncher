@@ -9,6 +9,7 @@
 package me.shadow.eclipselauncher.ui.motion
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +33,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+
+@Stable
+class MotionSegmentedIndicatorState internal constructor(
+    internal val animatable: Animatable<Float, AnimationVector1D>,
+) {
+    val position: Float get() = animatable.value
+    val isRunning: Boolean get() = animatable.isRunning
+}
+
+@Composable
+fun rememberMotionSegmentedIndicatorState(initialIndex: Int = 0): MotionSegmentedIndicatorState {
+    val animatable = remember { Animatable(initialIndex.toFloat()) }
+    return remember(animatable) { MotionSegmentedIndicatorState(animatable) }
+}
 
 @Composable
 fun MotionSegmentedControl(
@@ -40,15 +56,15 @@ fun MotionSegmentedControl(
     dragState: MotionSwipeState = rememberMotionSwipeState(),
     modifier: Modifier = Modifier,
     indicatorModifier: Modifier = Modifier,
+    indicatorState: MotionSegmentedIndicatorState = rememberMotionSegmentedIndicatorState(selectedIndex),
 ) {
     require(labels.size == 2) { "MotionSegmentedControl currently supports two segments" }
     val interactionSource = remember { MutableInteractionSource() }
     val motionTheme = rememberMotionTheme()
-    val indicatorPosition = remember { Animatable(selectedIndex.toFloat()) }
     val settleSpec = motionSpec<Float>(MotionRole.GESTURE_RELEASE)
 
     LaunchedEffect(selectedIndex) {
-        indicatorPosition.animateTo(selectedIndex.toFloat(), settleSpec)
+        indicatorState.animatable.animateTo(selectedIndex.toFloat(), settleSpec)
     }
 
     BoxWithConstraints(
@@ -86,7 +102,7 @@ fun MotionSegmentedControl(
                 modifier = indicatorModifier
                     .offset {
                         IntOffset(
-                            (indicatorPosition.value * segmentWidth + dragState.offset).roundToInt(),
+                            (indicatorState.position * segmentWidth + dragState.offset).roundToInt(),
                             0,
                         )
                     }
