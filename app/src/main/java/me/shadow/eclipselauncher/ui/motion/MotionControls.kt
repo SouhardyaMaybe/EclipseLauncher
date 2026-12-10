@@ -12,7 +12,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,14 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -49,19 +45,14 @@ fun MotionSegmentedControl(
     val motionTheme = rememberMotionTheme()
     val indicatorPosition = remember { Animatable(selectedIndex.toFloat()) }
     val settleSpec = motionSpec<Float>(MotionRole.GESTURE_RELEASE)
-    var segmentWidth by remember { mutableStateOf(0.0f) }
 
-    LaunchedEffect(segmentWidth) {
-        if (segmentWidth > 0.0f) dragState.updateBounds(-segmentWidth, segmentWidth)
-    }
     LaunchedEffect(selectedIndex) {
         indicatorPosition.animateTo(selectedIndex.toFloat(), settleSpec)
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .onSizeChanged { segmentWidth = it.width.toFloat() / labels.size }
             .motionHorizontalDrag(dragState) { offset, velocity ->
                 val threshold = segmentWidth * 0.25f
                 when {
@@ -79,6 +70,11 @@ fun MotionSegmentedControl(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
             ),
     ) {
+        val segmentWidth = constraints.maxWidth.toFloat() / labels.size
+        LaunchedEffect(segmentWidth) {
+            if (segmentWidth > 0.0f) dragState.updateBounds(-segmentWidth, segmentWidth)
+        }
+
         // Selected position and direct drag are independent. On release, the
         // selected position animates to the new tab while drag returns to zero.
         Box(
