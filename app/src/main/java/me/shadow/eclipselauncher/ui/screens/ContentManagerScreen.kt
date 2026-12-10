@@ -18,6 +18,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -131,7 +132,6 @@ import me.shadow.eclipselauncher.ui.components.loaderDisplayName
 import me.shadow.eclipselauncher.ui.motion.EnterExitRole
 import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
-import me.shadow.eclipselauncher.ui.motion.MotionSegmentedControl
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -237,15 +237,74 @@ private fun ContentSegmentedControl(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
 ) {
-    MotionSegmentedControl(
-        selectedIndex = selectedIndex,
-        labels = listOf(
-            stringResource(R.string.manage_content_installed),
-            stringResource(R.string.manage_content_browse),
-        ),
-        onTabSelected = onTabSelected,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    val interactionSource = remember { MutableInteractionSource() }
+    val labels = listOf(
+        stringResource(R.string.manage_content_installed),
+        stringResource(R.string.manage_content_browse),
     )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
+            ),
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(44.dp)
+                .clickable(
+                    interactionSource = interactionSource,
+                    onClick = { onTabSelected(0) },
+                )
+                .background(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selectedIndex == 0)
+                        MaterialTheme.colorScheme.secondaryContainer
+                    else
+                        Color.Transparent,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = labels[0],
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selectedIndex == 0)
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(44.dp)
+                .clickable(
+                    interactionSource = interactionSource,
+                    onClick = { onTabSelected(1) },
+                )
+                .background(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selectedIndex == 1)
+                        MaterialTheme.colorScheme.secondaryContainer
+                    else
+                        Color.Transparent,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = labels[1],
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selectedIndex == 1)
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /** Content type chip: labeled FilterChip with icon + text, count badge on Installed tab. */
