@@ -244,6 +244,7 @@ private fun ContentSegmentedControl(
             stringResource(R.string.manage_content_browse),
         ),
         onTabSelected = onTabSelected,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     )
 }
 
