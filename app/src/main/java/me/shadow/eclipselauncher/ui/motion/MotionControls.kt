@@ -99,13 +99,15 @@ fun MotionSegmentedControl(
             // Selected position and direct drag are independent. On release, the
             // selected position animates to the new tab while drag returns to zero.
             Box(
-                modifier = indicatorModifier
+                modifier = Modifier
                     .offset {
                         IntOffset(
                             (indicatorState.position * segmentWidth + dragState.offset).roundToInt(),
                             0,
                         )
                     }
+                    // Semantics and bounds must observe the moved surface.
+                    .then(indicatorModifier)
                     .fillMaxWidth(0.5f)
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
