@@ -90,7 +90,7 @@
 
     <!-- Media errors -->
     <string name="error_skin_size">That image is not a 64x64 Minecraft skin.</string>
-    <string name="error_cape_size">That image is not a Minecraft cape (64x32).</string>
+    <string name="error_cape_size">That image is not a supported Minecraft cape (64x32, 22x17 legacy, or integer-scaled HD up to 1024x512).</string>
     <string name="error_media_import">Could not read that image.</string>
     <string name="error_import_file">Could not import that file.</string>
 
@@ -430,4 +430,8 @@
     <string name="settings_opensl_audio_summary">Use the OpenSL ES audio path</string>
     <string name="settings_ubwc">Enable UBWC compression workaround</string>
     <string name="settings_ubwc_summary">Work around broken UBWC compression on some GPUs</string>
+    <plurals name="new_downloads_badge">
+        <item quantity="one">%d new download</item>
+        <item quantity="other">%d new downloads</item>
+    </plurals>
 </resources>

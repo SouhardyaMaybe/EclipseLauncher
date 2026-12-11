@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -161,26 +162,36 @@ fun SkinCustomizationDialog(
             ),
         ) {
             val context = LocalContext.current
-            LaunchedEffect(Unit) {
+            DisposableEffect(context) {
+                var window: android.view.Window? = null
                 var ctx: android.content.Context? = context
                 while (ctx != null) {
-                    val window = when {
+                    val currentWindow = when {
                         (ctx as? android.app.Activity)?.window != null -> (ctx as android.app.Activity).window
                         (ctx as? android.app.Dialog)?.window != null -> (ctx as android.app.Dialog).window
                         else -> null
                     }
-                    if (window != null) {
-                        window.setLayout(
+                    window = currentWindow
+                    if (currentWindow != null) {
+                        currentWindow.setLayout(
                             WindowManager.LayoutParams.MATCH_PARENT,
                             WindowManager.LayoutParams.MATCH_PARENT
                         )
-                        WindowCompat.setDecorFitsSystemWindows(window, false)
-                        WindowInsetsControllerCompat(window, window.decorView).hide(
+                        WindowCompat.setDecorFitsSystemWindows(currentWindow, false)
+                        WindowInsetsControllerCompat(currentWindow, currentWindow.decorView).hide(
                             WindowInsetsCompat.Type.systemBars()
                         )
                         break
                     }
                     ctx = if (ctx is android.content.ContextWrapper) ctx.baseContext else null
+                }
+                onDispose {
+                    window?.let {
+                        WindowCompat.setDecorFitsSystemWindows(it, true)
+                        WindowInsetsControllerCompat(it, it.decorView).show(
+                            WindowInsetsCompat.Type.systemBars()
+                        )
+                    }
                 }
             }
             Surface(
@@ -278,6 +289,7 @@ fun SkinCustomizationDialog(
                                 icon = Icons.Filled.Checkroom,
                                 text = stringResource(R.string.action_pick_cape),
                                 modifier = Modifier.weight(1f),
+                                primary = true,
                                 onClick = { pickCape.launch(arrayOf("image/png")) },
                             )
                             DialogActionButton(

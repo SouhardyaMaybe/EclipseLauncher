@@ -63,6 +63,28 @@ class MediaStorageCapeTest {
     }
 
     @Test
+    fun pickerAcceptsIntegerScaledHdCape() = runBlocking {
+        val name = media.importImage("hd-3x.png", contentUri(png(192, 96)), ImportKind.CAPE)
+        assertEquals("hd-3x.png", name)
+    }
+
+    @Test
+    fun pickerAcceptsLargestSupportedHdCape() = runBlocking {
+        val name = media.importImage("hd-16x.png", contentUri(png(1024, 512)), ImportKind.CAPE)
+        assertEquals("hd-16x.png", name)
+    }
+
+    @Test
+    fun pickerRejectsScaleBeyondMaximum() = runBlocking {
+        assertNull(media.importImage("hd-17x.png", contentUri(png(1088, 544)), ImportKind.CAPE))
+    }
+
+    @Test
+    fun pickerRejectsNonIntegerScale() = runBlocking {
+        assertNull(media.importImage("hd-fractional.png", contentUri(png(96, 48)), ImportKind.CAPE))
+    }
+
+    @Test
     fun pickerAcceptsLegacyCape() = runBlocking {
         val name = media.importImage("legacy.png", contentUri(png(22, 17)), ImportKind.CAPE)
         assertEquals("legacy.png", name)

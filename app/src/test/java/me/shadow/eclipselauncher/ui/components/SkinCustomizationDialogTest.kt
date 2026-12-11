@@ -23,6 +23,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
@@ -128,6 +130,29 @@ class SkinCustomizationDialogTest {
         val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
         assertEquals("restored full-screen width", screenWidthDp.toDouble(), canvas.width.value.toDouble(), 1.5)
         assertEquals("restored full-screen height", screenHeightDp.toDouble(), canvas.height.value.toDouble(), 1.5)
+    }
+
+    @Test
+    fun exitingFullscreenRestoresSystemBars() {
+        showDialog(AccountKind.LOCAL)
+        val decorView = composeRule.activity.window.decorView
+
+        composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+        val hiddenInsets = ViewCompat.getRootWindowInsets(decorView)
+        assertTrue(
+            "fullscreen must hide system bars",
+            hiddenInsets != null && !hiddenInsets.isVisible(WindowInsetsCompat.Type.systemBars()),
+        )
+
+        composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
+            .performClick()
+        composeRule.waitForIdle()
+        val restoredInsets = ViewCompat.getRootWindowInsets(decorView)
+        assertTrue(
+            "leaving fullscreen must restore system bars",
+            restoredInsets != null && restoredInsets.isVisible(WindowInsetsCompat.Type.systemBars()),
+        )
     }
 
     @Test

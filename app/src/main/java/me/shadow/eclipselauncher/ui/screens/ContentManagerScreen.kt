@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -93,6 +94,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -104,7 +106,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -233,9 +238,10 @@ private data class ResolvedDependency(
 
 /** Custom segmented control: Installed | Browse with tap + drag gesture. */
 @Composable
-private fun ContentSegmentedControl(
+internal fun ContentSegmentedControl(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
+    installedBadgeCount: Int = 0,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val labels = listOf(
@@ -277,6 +283,21 @@ private fun ContentSegmentedControl(
                 else
                     MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (installedBadgeCount > 0) {
+                val badgeDescription = pluralStringResource(
+                    R.plurals.new_downloads_badge,
+                    installedBadgeCount,
+                    installedBadgeCount,
+                )
+                Badge(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 3.dp, end = 3.dp)
+                        .semantics { contentDescription = badgeDescription },
+                ) {
+                    Text(installedBadgeCount.toString())
+                }
+            }
         }
         Box(
             modifier = Modifier
@@ -306,6 +327,11 @@ private fun ContentSegmentedControl(
         }
     }
 }
+
+internal fun nextDownloadBadgeCount(current: Int, isUpdate: Boolean): Int =
+    if (isUpdate) current else current + 1
+
+internal fun clearDownloadBadge(): Int = 0
 
 /** Content type chip: labeled FilterChip with icon + text, count badge on Installed tab. */
 @Composable
@@ -897,6 +923,7 @@ fun ContentManagerScreen(
     }
     var installedReloadToken by remember(instance?.id) { mutableStateOf(0) }
     var pendingDelete by remember { mutableStateOf<InstalledContent?>(null) }
+    var pendingDownloadBadge by remember { mutableIntStateOf(0) }
 
     // Search per tab; the filter dialogs are Browse-only.
     var installedQuery by remember { mutableStateOf("") }
@@ -1104,11 +1131,13 @@ fun ContentManagerScreen(
         ContentSegmentedControl(
             selectedIndex = mainTab,
             onTabSelected = { selected ->
+                if (selected == 0) pendingDownloadBadge = clearDownloadBadge()
                 if (selected != mainTab) {
                     mainTab = selected
                     filterDialog = null
                 }
             },
+            installedBadgeCount = pendingDownloadBadge,
         )
         HorizontalDivider(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
 
@@ -1401,9 +1430,12 @@ fun ContentManagerScreen(
             onDismiss = { versionTarget = null },
             onInstalled = { _, _ ->
                 installedReloadToken++
+                pendingDownloadBadge = nextDownloadBadgeCount(
+                    current = pendingDownloadBadge,
+                    isUpdate = target.replace != null,
+                )
                 if (target.replace == null) {
                     installedContentType = dialogContentType
-                    mainTab = 0
                 }
             },
         )
