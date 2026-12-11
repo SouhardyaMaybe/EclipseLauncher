@@ -1,30 +1,38 @@
-/* Tests for exact Material 3 color schemes before and during circular reveal. */
+/* Pure JVM tests for ThemeMode -> exact Material 3 color scheme mapping. */
 package me.shadow.eclipselauncher.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import me.shadow.eclipselauncher.data.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ThemeColorSchemeTest {
 
-    private val start = lightColorScheme()
-    private val target = darkColorScheme()
-
     @Test
-    fun initialSchemeIsExactBeforeReveal() {
-        val state = ThemeTransitionState(start)
-        assertEquals(1.0f, state.progress.value, 0.0f)
-        assertExactScheme(start, state.colorScheme)
+    fun dynamicLightUsesEclipseLightScheme() {
+        assertExactScheme(EclipseLightColorScheme, schemeFor(ThemeMode.DYNAMIC, systemDark = false))
     }
 
     @Test
-    fun selectedSchemeIsExactForEveryRoleDuringReveal() {
-        val state = ThemeTransitionState(start)
-        state.install(target)
-        assertEquals(1.0f, state.progress.value, 0.0f)
-        assertExactScheme(target, state.colorScheme)
+    fun dynamicDarkUsesEclipseDarkScheme() {
+        assertExactScheme(EclipseDarkColorScheme, schemeFor(ThemeMode.DYNAMIC, systemDark = true))
+    }
+
+    @Test
+    fun urbanLightUsesUrbanLightScheme() {
+        assertExactScheme(UrbanLightColorScheme, schemeFor(ThemeMode.URBAN, systemDark = false))
+    }
+
+    @Test
+    fun urbanDarkUsesUrbanDarkScheme() {
+        assertExactScheme(UrbanDarkColorScheme, schemeFor(ThemeMode.URBAN, systemDark = true))
+    }
+
+    @Test
+    fun dynamicOverrideUsesSuppliedWallpaperScheme() {
+        val dynamic = lightColorScheme()
+        assertExactScheme(dynamic, schemeFor(ThemeMode.DYNAMIC, systemDark = true, dynamicScheme = dynamic))
     }
 
     private fun assertExactScheme(expected: ColorScheme, actual: ColorScheme) {

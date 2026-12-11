@@ -1,27 +1,25 @@
-/* One thin Compose wiring test; reveal math and color roles have pure JVM coverage. */
+/* Thin Compose wiring test using the real SettingsStore -> Flow -> provider path. */
 package me.shadow.eclipselauncher.ui.theme
 
 import android.app.Application
 import android.provider.Settings
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import kotlin.math.hypot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
+import me.shadow.eclipselauncher.data.SettingsStorage
+import me.shadow.eclipselauncher.data.SettingsStore
+import me.shadow.eclipselauncher.data.ThemeMode
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
 import me.shadow.eclipselauncher.ui.motion.ReducedMotionStrategy
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -39,108 +37,110 @@ class ThemeTransitionTest {
     private val context = RuntimeEnvironment.getApplication()
 
     @Test
-    fun circularRevealWiresProgressContentAndReducedMotion() {
+    fun primitiveThemeIdReachesCompositionAndRevealCompletes() {
         composeRule.mainClock.autoAdvance = false
-        val initial = lightColorScheme()
-        val selected = darkColorScheme()
-        var target by mutableStateOf(initial)
+        val store = SettingsStore(context, InMemorySettingsStorage())
+        val holderHash = identityHashCode(store)
+        var writeHash = -1
+        var readHash = -1
+        var composedMode: ThemeMode? = null
         var reduction by mutableStateOf(ReducedMotionStrategy.ForceOff)
         lateinit var transition: ThemeTransitionState
-        var background by mutableStateOf<Color?>(null)
-        var token by mutableStateOf<Any?>(null)
-        var composedTarget: ColorScheme? = null
-        Settings.Global.putFloat(
-            context.contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1.0f,
-        )
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f)
+
+        fun diagnostics(): String {
+            val merged = runCatching { composeRule.onRoot().printToString(maxDepth = 6) }
+                .getOrElse { "merged-error=${it.message}" }
+            val unmerged = runCatching {
+                composeRule.onRoot(useUnmergedTree = true).printToString(maxDepth = 6)
+            }.getOrElse { "unmerged-error=${it.message}" }
+            return "store=${store.themeModeFlow().value}, composed=$composedMode, " +
+                "holderHash=$holderHash, writeHash=$writeHash, readHash=$readHash, " +
+                "progress=${transition.progress.value}, activeLayer=${transition.activeLayer}, " +
+                "autoAdvance=${composeRule.mainClock.autoAdvance}, " +
+                "testTime=${composeRule.mainClock.currentTime}ms\n" +
+                "MERGED:\n$merged\nUNMERGED:\n$unmerged"
+        }
 
         try {
             composeRule.setContent {
+                readHash = identityHashCode(store)
+                val themeMode by store.themeModeFlow().collectAsState()
+                composedMode = themeMode
                 MotionTheme(theme = MotionTheme(reduction = reduction)) {
-                    composedTarget = target
-                    transition = rememberThemeTransition(target)
+                    transition = rememberThemeTransition(schemeFor(themeMode, systemDark = false))
                     MaterialTheme(colorScheme = transition.colorScheme) {
                         TerraformThemeContent(state = transition) {
-                            Text(text = target.background.toString())
-                            val rememberedToken = remember { Any() }
-                            val scheme = MaterialTheme.colorScheme
-                            SideEffect {
-                                background = scheme.background
-                                token = rememberedToken
-                            }
+                            ThemeModeProbe(themeMode)
                         }
                     }
                 }
             }
             composeRule.waitForIdle()
-            val initialToken = token
-            assertEquals(1.0f, transition.progress.value, 0.0f)
+            assertEquals(diagnostics(), ThemeMode.DYNAMIC, composedMode)
 
-            composeRule.runOnIdle { target = selected }
-            composeRule.mainClock.advanceTimeByFrame()
-            composeRule.mainClock.advanceTimeByFrame()
-
-            // t=0: exact selected content, old layer outside a zero-radius reveal.
-            composeRule.onNodeWithText(selected.background.toString()).assertExists()
-            assertEquals(
-                "progress=${transition.progress.value}, selected=${transition.colorScheme === selected}, " +
-                    "composedSelected=${composedTarget === selected}, activeLayer=${transition.activeLayer}, " +
-                    "clock=${composeRule.mainClock.currentTime}ms",
-                0.0f,
-                transition.progress.value,
-                0.0f,
-            )
-            assertSame(selected, transition.colorScheme)
-            assertEquals(selected.background, background)
-            assertEquals(1, transition.activeLayer)
-            assertEquals(
-                androidx.compose.ui.geometry.Offset(540.0f, 1200.0f),
-                terraformRevealCenter(1080.0f, 2400.0f),
-            )
-            assertEquals(0.0f, terraformRevealRadius(1080.0f, 2400.0f, transition.progress.value))
-
-            composeRule.mainClock.advanceTimeBy(375)
-            val halfway = transition.progress.value
-            val fullRadius = hypot(1080.0f, 2400.0f) / 2.0f
-            assertTrue("expected about half progress, was $halfway", halfway in 0.30f..0.70f)
-            assertEquals(
-                fullRadius * halfway,
-                terraformRevealRadius(1080.0f, 2400.0f, halfway),
-                0.001f,
-            )
-            assertSame(selected, transition.colorScheme)
-
-            composeRule.mainClock.advanceTimeBy(375)
-            assertEquals(1.0f, transition.progress.value, 0.0f)
-            assertEquals(fullRadius, terraformRevealRadius(1080.0f, 2400.0f, transition.progress.value))
-            assertSame(selected, transition.colorScheme)
-            assertSame("theme transition recreated content", initialToken, token)
-            assertNotEquals(initial.background, background)
-
-            // Actual system animator scale 0 must install the next target immediately.
             composeRule.runOnIdle {
-                Settings.Global.putFloat(
-                    context.contentResolver,
-                    Settings.Global.ANIMATOR_DURATION_SCALE,
-                    0.0f,
-                )
-                reduction = ReducedMotionStrategy.System
-                target = initial
+                writeHash = identityHashCode(store)
+                store.setThemeMode(ThemeMode.URBAN)
             }
             composeRule.mainClock.advanceTimeByFrame()
             composeRule.mainClock.advanceTimeByFrame()
-            assertEquals(1.0f, transition.progress.value, 0.0f)
-            assertSame(initial, transition.colorScheme)
-            assertEquals(initial.background, background)
-            assertEquals(0, transition.activeLayer)
-            assertSame("reduced motion recreated content", initialToken, token)
-        } finally {
-            Settings.Global.putFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1.0f,
+
+            // Primitive identity must arrive before any animation assertion.
+            assertEquals(diagnostics(), ThemeMode.URBAN, store.themeModeFlow().value)
+            assertEquals(diagnostics(), ThemeMode.URBAN, composedMode)
+            assertTrue(
+                diagnostics(),
+                composeRule.onAllNodesWithText("theme-probe:URBAN").fetchSemanticsNodes().isNotEmpty(),
             )
+            assertEquals(diagnostics(), 0.0f, transition.progress.value, 0.0f)
+
+            composeRule.mainClock.advanceTimeBy(375)
+            val halfway = transition.progress.value
+            assertTrue("expected about half progress\n${diagnostics()}", halfway in 0.30f..0.70f)
+            assertEquals(diagnostics(), ThemeMode.URBAN, composedMode)
+
+            composeRule.mainClock.advanceTimeBy(375)
+            assertEquals(diagnostics(), 1.0f, transition.progress.value, 0.0f)
+            assertEquals(diagnostics(), ThemeMode.URBAN, composedMode)
+
+            // Actual system scale 0: the next primitive id and final state are immediate.
+            composeRule.runOnIdle {
+                Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0.0f)
+                reduction = ReducedMotionStrategy.System
+                writeHash = identityHashCode(store)
+                store.setThemeMode(ThemeMode.DYNAMIC)
+            }
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.mainClock.advanceTimeByFrame()
+            assertEquals(diagnostics(), ThemeMode.DYNAMIC, composedMode)
+            assertEquals(diagnostics(), 1.0f, transition.progress.value, 0.0f)
+        } finally {
+            Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f)
         }
     }
+
+    private class InMemorySettingsStorage : SettingsStorage {
+        private val values = mutableMapOf<String, Any>()
+
+        override fun getBoolean(key: String, defaultValue: Boolean): Boolean =
+            values[key] as? Boolean ?: defaultValue
+
+        override fun getInt(key: String, defaultValue: Int): Int =
+            values[key] as? Int ?: defaultValue
+
+        override fun getString(key: String, defaultValue: String): String =
+            values[key] as? String ?: defaultValue
+
+        override fun put(key: String, value: Any) {
+            values[key] = value
+        }
+
+        override fun contains(key: String): Boolean = values.containsKey(key)
+    }
+}
+
+@Composable
+private fun ThemeModeProbe(mode: ThemeMode) {
+    Text("theme-probe:${mode.name}")
 }

@@ -55,7 +55,7 @@ private val EclipseFontFamily: FontFamily by lazy {
  * Eclipse dark palette — pure black canvas with deep blue primary. Neither
  * violet nor purple.
  */
-private val EclipseDarkColorScheme = darkColorScheme(
+internal val EclipseDarkColorScheme = darkColorScheme(
     primary = Color(0xFF1565C0),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF0D47A1),
@@ -87,7 +87,7 @@ private val EclipseDarkColorScheme = darkColorScheme(
 /**
  * Eclipse light palette — white canvas with deep blue primary.
  */
-private val EclipseLightColorScheme = lightColorScheme(
+internal val EclipseLightColorScheme = lightColorScheme(
     primary = Color(0xFF1565C0),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFE3F2FD),
@@ -120,7 +120,7 @@ private val EclipseLightColorScheme = lightColorScheme(
  * Urban theme — copied from Zalith Launcher 2's urbanAsh palette.
  * Dark variant uses dark gray surfaces; light variant uses light gray surfaces.
  */
-private val UrbanDarkColorScheme = darkColorScheme(
+internal val UrbanDarkColorScheme = darkColorScheme(
     primary = Color(0xFFC7C6C6),
     onPrimary = Color(0xFF2F3131),
     primaryContainer = Color(0xFF9B9B9B),
@@ -149,7 +149,7 @@ private val UrbanDarkColorScheme = darkColorScheme(
     scrim = Color.Black,
 )
 
-private val UrbanLightColorScheme = lightColorScheme(
+internal val UrbanLightColorScheme = lightColorScheme(
     primary = Color(0xFF5E5E5F),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFAEAEAE),
@@ -191,20 +191,24 @@ private fun isSystemDarkMode(context: Context): Boolean {
  *   to the matching static scheme on older versions.
  * - URBAN: the fixed dark/gray palette copied from Zalith Launcher 2.
  */
-private fun eclipseColorScheme(context: Context, themeMode: ThemeMode): androidx.compose.material3.ColorScheme =
-    when (themeMode) {
-        ThemeMode.DYNAMIC -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (isSystemDarkMode(context)) dynamicDarkColorScheme(context)
-                else dynamicLightColorScheme(context)
-            } else if (isSystemDarkMode(context)) EclipseDarkColorScheme
-            else EclipseLightColorScheme
-        }
-        ThemeMode.URBAN -> {
-            if (isSystemDarkMode(context)) UrbanDarkColorScheme
-            else UrbanLightColorScheme
-        }
+internal fun schemeFor(
+    themeMode: ThemeMode,
+    systemDark: Boolean,
+    dynamicScheme: ColorScheme? = null,
+): ColorScheme = when (themeMode) {
+    ThemeMode.DYNAMIC -> dynamicScheme ?: if (systemDark) EclipseDarkColorScheme else EclipseLightColorScheme
+    ThemeMode.URBAN -> if (systemDark) UrbanDarkColorScheme else UrbanLightColorScheme
+}
+
+private fun eclipseColorScheme(context: Context, themeMode: ThemeMode): ColorScheme {
+    val dynamicScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (isSystemDarkMode(context)) dynamicDarkColorScheme(context)
+        else dynamicLightColorScheme(context)
+    } else {
+        null
     }
+    return schemeFor(themeMode, isSystemDarkMode(context), dynamicScheme)
+}
 
 /**
  * Material 3's default type scale with Geist applied to every text style.
