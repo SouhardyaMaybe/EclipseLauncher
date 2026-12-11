@@ -3,6 +3,7 @@ package me.shadow.eclipselauncher.ui.theme
 
 import android.app.Application
 import android.provider.Settings
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -45,6 +46,7 @@ class ThemeTransitionTest {
         lateinit var transition: ThemeTransitionState
         var background by mutableStateOf<Color?>(null)
         var token by mutableStateOf<Any?>(null)
+        var composedTarget: ColorScheme? = null
         Settings.Global.putFloat(
             context.contentResolver,
             Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -54,6 +56,7 @@ class ThemeTransitionTest {
         try {
             composeRule.setContent {
                 MotionTheme(theme = MotionTheme(reduction = reduction)) {
+                    composedTarget = target
                     transition = rememberThemeTransition(target)
                     MaterialTheme(colorScheme = transition.colorScheme) {
                         TerraformThemeContent(state = transition) {
@@ -78,7 +81,8 @@ class ThemeTransitionTest {
             // t=0: exact selected content, old layer outside a zero-radius reveal.
             assertEquals(
                 "progress=${transition.progress.value}, selected=${transition.colorScheme === selected}, " +
-                    "activeLayer=${transition.activeLayer}, clock=${composeRule.mainClock.currentTime}ms",
+                    "composedSelected=${composedTarget === selected}, activeLayer=${transition.activeLayer}, " +
+                    "clock=${composeRule.mainClock.currentTime}ms",
                 0.0f,
                 transition.progress.value,
                 0.0f,
