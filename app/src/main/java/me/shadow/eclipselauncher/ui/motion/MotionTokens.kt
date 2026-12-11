@@ -35,7 +35,7 @@ enum class MotionRole {
 /** Durations for behavior not owned directly by Material's MotionScheme. */
 @Immutable
 object MotionDuration {
-    const val THEME_SWITCH = 350
+    const val THEME_SWITCH = 750
     const val STAGGER_ITEM = 20
     const val STAGGER_CAP = 200
     const val AUTO_ROTATION = 10_000
