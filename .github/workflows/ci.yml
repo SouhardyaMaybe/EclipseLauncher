@@ -102,6 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: lint-and-test
+    if: always()
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

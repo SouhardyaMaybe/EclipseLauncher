@@ -40,7 +40,7 @@ class ThemeTransitionTest {
     fun primitiveThemeIdReachesCompositionAndRevealCompletes() {
         composeRule.mainClock.autoAdvance = false
         val store = SettingsStore(context, InMemorySettingsStorage())
-        val holderHash = identityHashCode(store)
+        val holderHash = System.identityHashCode(store)
         var writeHash = -1
         var readHash = -1
         var composedMode: ThemeMode? = null
@@ -64,7 +64,7 @@ class ThemeTransitionTest {
 
         try {
             composeRule.setContent {
-                readHash = identityHashCode(store)
+                readHash = System.identityHashCode(store)
                 val themeMode by store.themeModeFlow().collectAsState()
                 composedMode = themeMode
                 MotionTheme(theme = MotionTheme(reduction = reduction)) {
@@ -80,7 +80,7 @@ class ThemeTransitionTest {
             assertEquals(diagnostics(), ThemeMode.DYNAMIC, composedMode)
 
             composeRule.runOnIdle {
-                writeHash = identityHashCode(store)
+                writeHash = System.identityHashCode(store)
                 store.setThemeMode(ThemeMode.URBAN)
             }
             composeRule.mainClock.advanceTimeByFrame()
@@ -108,7 +108,7 @@ class ThemeTransitionTest {
             composeRule.runOnIdle {
                 Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0.0f)
                 reduction = ReducedMotionStrategy.System
-                writeHash = identityHashCode(store)
+                writeHash = System.identityHashCode(store)
                 store.setThemeMode(ThemeMode.DYNAMIC)
             }
             composeRule.mainClock.advanceTimeByFrame()
