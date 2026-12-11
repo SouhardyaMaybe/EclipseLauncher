@@ -284,7 +284,7 @@ private fun drawFaces(
             indices,
             0,
             6,
-            if (face.isCape) capePaint else paint,
+            if (face.isCape) requireNotNull(capePaint) else paint,
         )
     }
 }
