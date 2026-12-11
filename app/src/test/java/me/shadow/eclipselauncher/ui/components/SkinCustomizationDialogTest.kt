@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,27 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun localDialog_iconHasNonZeroBounds() = assertIconBounds(AccountKind.LOCAL)
+
+    @Test
+    fun localDialog_showsCapeCustomizationActions() {
+        showAccount(localAccount("local-cape-actions"))
+        composeRule.onNodeWithText(context.getString(R.string.action_pick_cape)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.action_clear_cape)).assertIsDisplayed()
+    }
+
+    @Test
+    fun microsoftDialog_hidesCapeCustomizationActions() {
+        showAccount(
+            Account(
+                id = "microsoft-cape-actions",
+                kind = AccountKind.MICROSOFT,
+                username = "MicrosoftTest",
+                capeFileName = "stored-cape.png",
+            ),
+        )
+        composeRule.onNodeWithText(context.getString(R.string.action_pick_cape)).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.action_clear_cape)).assertDoesNotExist()
+    }
 
     @Test
     fun microsoftDialog_enterFullscreenFillsScreenAndExitRestores() =

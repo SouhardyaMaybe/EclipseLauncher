@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +88,7 @@ import me.shadow.eclipselauncher.skinwalker.Player3DAnimation
 import me.shadow.eclipselauncher.skinwalker.PlayerLookTarget
 import me.shadow.eclipselauncher.ui.character.SkinManager
 import me.shadow.eclipselauncher.ui.character.defaultSkinForVariant
+import me.shadow.eclipselauncher.ui.character.loadCape
 import androidx.compose.material3.BasicAlertDialog
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
@@ -188,6 +190,7 @@ fun SkinCustomizationDialog(
                 SkinModelStage(
                     skinFileName = account.skinFileName,
                     skinVariant = account.skinVariant,
+                    capeFileName = account.capeFileName,
                     media = media,
                     isFullscreen = true,
                     onFullscreenToggle = { isFullscreen = false },
@@ -236,6 +239,7 @@ fun SkinCustomizationDialog(
                     SkinModelStage(
                         skinFileName = account.skinFileName,
                         skinVariant = account.skinVariant,
+                        capeFileName = account.capeFileName,
                         media = media,
                         isFullscreen = false,
                         onFullscreenToggle = { isFullscreen = true },
@@ -268,6 +272,23 @@ fun SkinCustomizationDialog(
                                 onClick = { onUpdate(account.copy(skinFileName = null)) },
                             )
                         }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            DialogActionButton(
+                                icon = Icons.Filled.Checkroom,
+                                text = stringResource(R.string.action_pick_cape),
+                                modifier = Modifier.weight(1f),
+                                onClick = { pickCape.launch(arrayOf("image/png")) },
+                            )
+                            DialogActionButton(
+                                icon = Icons.Filled.Delete,
+                                text = stringResource(R.string.action_clear_cape),
+                                modifier = Modifier.weight(1f),
+                                enabled = account.capeFileName != null,
+                                destructive = true,
+                                onClick = { onUpdate(account.copy(capeFileName = null)) },
+                            )
+                        }
                     }
                 }
             }
@@ -279,6 +300,7 @@ fun SkinCustomizationDialog(
 fun SkinModelStage(
     skinFileName: String?,
     skinVariant: String? = null,
+    capeFileName: String? = null,
     media: MediaStorage,
     isFullscreen: Boolean,
     onFullscreenToggle: () -> Unit,
@@ -320,6 +342,9 @@ fun SkinModelStage(
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
     ) {
         val preview = loadSkinPreview(media, skinFileName, skinVariant)
+        val cape by produceState<android.graphics.Bitmap?>(null, media, capeFileName) {
+            value = loadCape(media, capeFileName)
+        }
 
         var showEmotePicker by remember { mutableStateOf(false) }
         SkinWalkerPlayer(
@@ -328,6 +353,7 @@ fun SkinModelStage(
                 .fillMaxSize()
                 .testTag(SKIN_MODEL_CANVAS_TAG),
             slim = preview.isSlim,
+            capeBitmap = cape,
             animation = selectedEmote,
             lookTarget = lookTarget,
             modelHeightFraction = if (isFullscreen) {

@@ -22,4 +22,5 @@ data class ProjectedQuad(
     val isOverlay: Boolean,
     val lightingColor: Int,
     val shadow: FloatArray? = null,
+    val isCape: Boolean = false,
 )

@@ -130,6 +130,33 @@ class PlayerModelGeometryTest {
     }
 
     @Test
+    fun capeUsesVanillaBoxGeometryAndUvLayout() {
+        val expectedSlope = Math.tan(Math.toRadians(6.0)) * 16.0
+        for (slim in listOf(false, true)) {
+            val cape = part(model(slim), "cape")
+            assertCapeFaceRects(
+                cape,
+                rect(1, 0, 11, 1),
+                rect(11, 0, 21, 1),
+                rect(0, 1, 1, 17),
+                rect(12, 1, 22, 17),
+                rect(11, 1, 12, 17),
+                rect(1, 1, 11, 17),
+            )
+            val vertices = cape.quads.flatMap { it.vertices() }
+            assertEquals(-5.0, vertices.minOf { it.x }.toDouble(), 0.0001)
+            assertEquals(5.0, vertices.maxOf { it.x }.toDouble(), 0.0001)
+            assertEquals(0.0, vertices.minOf { it.y }.toDouble(), 0.0001)
+            assertEquals(16.0, vertices.maxOf { it.y }.toDouble(), 0.0001)
+            assertEquals(0.0, cape.quads[3].vertices().minOf { it.z }.toDouble(), 0.0001)
+            assertEquals(expectedSlope, cape.quads[3].vertices().maxOf { it.z }.toDouble(), 0.0001)
+            assertEquals(1.0, cape.quads[5].vertices().minOf { it.z }.toDouble(), 0.0001)
+            assertEquals(expectedSlope + 1.0, cape.quads[5].vertices().maxOf { it.z }.toDouble(), 0.0001)
+            assertTrue("cape must clear the jacket back", cape.pivotZ > 2.25f)
+        }
+    }
+
+    @Test
     fun torsoBottomEdgeMatchesLegTopEdge() {
         for (slim in listOf(false, true)) {
             val variant = if (slim) "slim" else "classic"
@@ -172,6 +199,7 @@ class PlayerModelGeometryTest {
             "head" to Triple(0.0f, 0.0f, 0.0f),
             "hat" to Triple(0.0f, 0.0f, 0.0f),
             "body" to Triple(0.0f, 0.0f, 0.0f),
+            "cape" to Triple(0.0f, 0.0f, 2.5f),
             "jacket" to Triple(0.0f, 0.0f, 0.0f),
             "right_arm" to Triple(-5.0f, 2.0f, 0.0f),
             "left_arm" to Triple(5.0f, 2.0f, 0.0f),
@@ -239,6 +267,18 @@ class PlayerModelGeometryTest {
         assertEquals("${part.name} must contain all six box faces", 6, part.quads.size)
         part.quads.forEachIndexed { index, quad ->
             assertFaceRect(quad, expected[index][0], expected[index][1], expected[index][2], expected[index][3])
+        }
+    }
+
+    private fun assertCapeFaceRects(part: ModelPart3D, vararg expected: FloatArray) {
+        assertEquals("cape must contain all six box faces", 6, part.quads.size)
+        part.quads.forEachIndexed { index, quad ->
+            val us = quad.vertices().map { it.u * 64f }
+            val vs = quad.vertices().map { it.v * 32f }
+            assertEquals("cape face $index min u", expected[index][0].toDouble(), us.min().toDouble(), 0.001)
+            assertEquals("cape face $index max u", expected[index][2].toDouble(), us.max().toDouble(), 0.001)
+            assertEquals("cape face $index min v", expected[index][1].toDouble(), vs.min().toDouble(), 0.001)
+            assertEquals("cape face $index max v", expected[index][3].toDouble(), vs.max().toDouble(), 0.001)
         }
     }
 

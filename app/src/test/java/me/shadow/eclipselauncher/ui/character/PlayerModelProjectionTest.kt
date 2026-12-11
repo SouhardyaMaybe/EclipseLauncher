@@ -22,6 +22,37 @@ class PlayerModelProjectionTest {
     @Test
     fun alexModel_projectsIntoVisibleCanvasBounds() = assertModelVisible(slim = true)
 
+    @Test
+    fun capeProjectionIsOptionalTaggedAndVisibleFromBehind() {
+        val context = RuntimeEnvironment.getApplication()
+        val model = Minecraft3DModelLoader.getPlayerModel(context, false)
+        fun project(includeCape: Boolean) = projectModel(
+            root = model,
+            timeSeconds = 0f,
+            animation = Player3DAnimation.IDLE,
+            cx = 160f,
+            cy = 210f,
+            scale = 9f,
+            bodyYaw = Math.PI.toFloat(),
+            headYaw = 0f,
+            headPitch = 0f,
+            includeCape = includeCape,
+        )
+
+        assertTrue("cape rendered without a cape texture", project(false).none { it.isCape })
+        val faces = project(true)
+        val capeFaces = faces.filter { it.isCape }
+        assertTrue("cape must project six tagged faces", capeFaces.size == 6)
+        assertTrue("skin faces were mislabeled as cape", faces.count { !it.isCape } >= 18)
+        val outside = capeFaces.single { face ->
+            val u = (face.u0 + face.u1 + face.u2 + face.u3) / 4f
+            val v = (face.v0 + face.v1 + face.v2 + face.v3) / 4f
+            kotlin.math.abs(u - 6f / 64f) < 0.001f &&
+                kotlin.math.abs(v - 9f / 32f) < 0.001f
+        }
+        assertTrue("cape outside face is culled from the back", outside.isFrontFacing)
+    }
+
     private fun assertModelVisible(slim: Boolean) {
         val context = RuntimeEnvironment.getApplication()
         val model = Minecraft3DModelLoader.getPlayerModel(context, slim)

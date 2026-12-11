@@ -70,6 +70,7 @@ fun SkinWalkerPlayer(
     isActive: Boolean = true,
     modelHeightFraction: Float = MODEL_FRAME_FRACTION,
     onCharacterTapped: () -> Unit = {},
+    capeBitmap: Bitmap? = null,
 ) {
     val context = LocalContext.current
     val model = remember(slim) {
@@ -106,15 +107,8 @@ fun SkinWalkerPlayer(
     }
 
     val shadowBuffers = remember { ShadowBuffers() }
-    val paint = remember(bitmap) {
-        Paint().apply {
-            color = -1
-            shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-            isFilterBitmap = false
-            isAntiAlias = false
-            isDither = false
-        }
-    }
+    val paint = remember(bitmap) { texturePaint(bitmap) }
+    val capePaint = remember(capeBitmap) { capeBitmap?.let(::texturePaint) }
 
     Box(
         modifier = modifier
@@ -183,14 +177,23 @@ fun SkinWalkerPlayer(
                     bodyYaw = Math.toRadians(motion.bodyYaw.toDouble()).toFloat(),
                     headYaw = Math.toRadians(motion.headYaw.toDouble()).toFloat(),
                     headPitch = Math.toRadians(motion.headPitch.toDouble()).toFloat(),
+                    includeCape = capeBitmap != null,
                 )
                 drawSelfShadow(canvas, faces, shadowBuffers)
                 if (faces.size > 1) {
                     faces.sortWith(compareByDescending { it.depth })
                 }
-                drawFaces(canvas, faces, bitmap, paint)
+                drawFaces(canvas, faces, bitmap, paint, capeBitmap, capePaint)
             },
     ) {}
+}
+
+private fun texturePaint(bitmap: Bitmap): Paint = Paint().apply {
+    color = -1
+    shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    isFilterBitmap = false
+    isAntiAlias = false
+    isDither = false
 }
 
 fun projectModel(
@@ -203,6 +206,7 @@ fun projectModel(
     bodyYaw: Float,
     headYaw: Float,
     headPitch: Float,
+    includeCape: Boolean = false,
 ): MutableList<ProjectedQuad> {
     val faces = ArrayList<ProjectedQuad>()
     val mat = Mat4()
@@ -218,38 +222,56 @@ fun projectModel(
         faces = faces,
         headYaw = headYaw,
         headPitch = headPitch,
+        includeCape = includeCape,
     )
     return faces
 }
+
+/** Legacy 22x17 capes contain only the unwrap, not the full 64x32 canvas. */
+fun capeTextureUvDimensions(width: Int, height: Int): Pair<Float, Float> =
+    if (width == 22 && height == 17) 64.0f to 32.0f else width.toFloat() to height.toFloat()
 
 private fun drawFaces(
     canvas: NativeCanvas,
     faces: List<ProjectedQuad>,
     bitmap: Bitmap,
     paint: Paint,
+    capeBitmap: Bitmap?,
+    capePaint: Paint?,
 ) {
-    val textureWidth = bitmap.width.toFloat()
-    val textureHeight = bitmap.height.toFloat()
+    val skinWidth = bitmap.width.toFloat()
+    val skinHeight = bitmap.height.toFloat()
+    val capeSize = capeBitmap?.let { capeTextureUvDimensions(it.width, it.height) }
+    val capeWidth = capeSize?.first ?: 0.0f
+    val capeHeight = capeSize?.second ?: 0.0f
     val indices = shortArrayOf(0, 1, 2, 0, 2, 3)
+    val verts = FloatArray(8)
+    val texs = FloatArray(8)
+    val colors = IntArray(4)
 
     for (face in faces) {
-        if (!face.isFrontFacing) {
+        if (!face.isFrontFacing || (face.isCape && (capeSize == null || capePaint == null))) {
             continue
         }
-        val verts = floatArrayOf(
-            face.x0, face.y0,
-            face.x1, face.y1,
-            face.x2, face.y2,
-            face.x3, face.y3,
-        )
-        val texs = floatArrayOf(
-            face.u0 * textureWidth, face.v0 * textureHeight,
-            face.u1 * textureWidth, face.v1 * textureHeight,
-            face.u2 * textureWidth, face.v2 * textureHeight,
-            face.u3 * textureWidth, face.v3 * textureHeight,
-        )
-        val color = face.lightingColor
-        val colors = intArrayOf(color, color, color, color)
+        val textureWidth = if (face.isCape) capeWidth else skinWidth
+        val textureHeight = if (face.isCape) capeHeight else skinHeight
+        verts[0] = face.x0
+        verts[1] = face.y0
+        verts[2] = face.x1
+        verts[3] = face.y1
+        verts[4] = face.x2
+        verts[5] = face.y2
+        verts[6] = face.x3
+        verts[7] = face.y3
+        texs[0] = face.u0 * textureWidth
+        texs[1] = face.v0 * textureHeight
+        texs[2] = face.u1 * textureWidth
+        texs[3] = face.v1 * textureHeight
+        texs[4] = face.u2 * textureWidth
+        texs[5] = face.v2 * textureHeight
+        texs[6] = face.u3 * textureWidth
+        texs[7] = face.v3 * textureHeight
+        colors.fill(face.lightingColor)
         canvas.drawVertices(
             NativeCanvas.VertexMode.TRIANGLES,
             8,
@@ -262,7 +284,7 @@ private fun drawFaces(
             indices,
             0,
             6,
-            paint,
+            if (face.isCape) capePaint else paint,
         )
     }
 }
@@ -368,7 +390,10 @@ private fun renderPartRecursive(
     faces: MutableList<ProjectedQuad>,
     headYaw: Float,
     headPitch: Float,
+    includeCape: Boolean,
 ) {
+    if (part.name == "cape" && !includeCape) return
+
     val mat = parentMat.clone()
     val transform = getPartAnimationTransform(part.name, timeSeconds, animation)
     val pivotY = if (part.name == "root") -8.0f else part.pivotY
@@ -490,6 +515,7 @@ private fun renderPartRecursive(
                 quad.isOverlay,
                 lightingColor,
                 shadow,
+                part.name == "cape",
             ),
         )
     }
@@ -506,6 +532,7 @@ private fun renderPartRecursive(
             faces = faces,
             headYaw = headYaw,
             headPitch = headPitch,
+            includeCape = includeCape,
         )
     }
 }
