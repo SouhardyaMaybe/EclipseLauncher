@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import kotlin.math.hypot
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
+import me.shadow.eclipselauncher.ui.motion.ReducedMotionStrategy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
@@ -40,6 +41,7 @@ class ThemeTransitionTest {
         val initial = lightColorScheme()
         val selected = darkColorScheme()
         var target by mutableStateOf(initial)
+        var reduction by mutableStateOf(ReducedMotionStrategy.ForceOff)
         lateinit var transition: ThemeTransitionState
         var background by mutableStateOf<Color?>(null)
         var token by mutableStateOf<Any?>(null)
@@ -51,7 +53,7 @@ class ThemeTransitionTest {
 
         try {
             composeRule.setContent {
-                MotionTheme {
+                MotionTheme(theme = MotionTheme(reduction = reduction)) {
                     transition = rememberThemeTransition(target)
                     MaterialTheme(colorScheme = transition.colorScheme) {
                         TerraformThemeContent(state = transition) {
@@ -74,7 +76,13 @@ class ThemeTransitionTest {
             composeRule.mainClock.advanceTimeByFrame()
 
             // t=0: exact selected content, old layer outside a zero-radius reveal.
-            assertEquals(0.0f, transition.progress.value, 0.0f)
+            assertEquals(
+                "progress=${transition.progress.value}, selected=${transition.colorScheme === selected}, " +
+                    "activeLayer=${transition.activeLayer}, clock=${composeRule.mainClock.currentTime}ms",
+                0.0f,
+                transition.progress.value,
+                0.0f,
+            )
             assertSame(selected, transition.colorScheme)
             assertEquals(selected.background, background)
             assertEquals(1, transition.activeLayer)
@@ -109,6 +117,7 @@ class ThemeTransitionTest {
                     Settings.Global.ANIMATOR_DURATION_SCALE,
                     0.0f,
                 )
+                reduction = ReducedMotionStrategy.System
                 target = initial
             }
             composeRule.mainClock.advanceTimeByFrame()
