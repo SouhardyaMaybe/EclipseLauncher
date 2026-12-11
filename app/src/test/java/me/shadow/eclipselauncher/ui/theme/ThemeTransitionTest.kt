@@ -54,6 +54,9 @@ class ThemeTransitionTest {
         val initialToken = token
 
         mode = ThemeMode.DYNAMIC
+        // Commit the new target, then let its LaunchedEffect start before timing.
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.advanceTimeByFrame()
         composeRule.mainClock.advanceTimeBy(375)
         val intermediateBackground = background
 
@@ -84,6 +87,9 @@ class ThemeTransitionTest {
         assertEquals(1.0f, transition.progress.value, 0.0f)
 
         target = selected
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
+            transition.activeLayer == 1 && transition.colorScheme === selected
+        }
         composeRule.mainClock.advanceTimeBy(375)
         assertTrue(transition.progress.value > 0.0f && transition.progress.value < 1.0f)
         assertSame(selected, transition.colorScheme)
@@ -110,10 +116,16 @@ class ThemeTransitionTest {
         assertEquals(0, transition.activeLayer)
 
         target = selected
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
+            transition.activeLayer == 1 && transition.colorScheme === selected
+        }
         composeRule.mainClock.advanceTimeBy(250)
         assertTrue(transition.progress.value > 0.0f && transition.progress.value < 1.0f)
         assertEquals(1, transition.activeLayer)
         target = initial
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
+            transition.activeLayer == 0 && transition.colorScheme === initial
+        }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
             transition.progress.value == 1.0f
         }
@@ -136,7 +148,9 @@ class ThemeTransitionTest {
         composeRule.waitForIdle()
 
         target = selected
-        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
+            transition.colorScheme === selected && transition.progress.value == 1.0f
+        }
         assertEquals(1.0f, transition.progress.value, 0.0f)
         assertSame(selected, transition.colorScheme)
     }
@@ -159,6 +173,9 @@ class ThemeTransitionTest {
         composeRule.waitForIdle()
 
         target = initial
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
+            transition.progress.isRunning
+        }
         composeRule.mainClock.advanceTimeBy(375)
         assertTrue(transition.progress.isRunning)
         mounted = false

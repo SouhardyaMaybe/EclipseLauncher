@@ -1,15 +1,29 @@
 /* Tests for exact Material 3 color schemes before and during circular reveal. */
 package me.shadow.eclipselauncher.ui.theme
 
-import androidx.compose.animation.core.snap
+import android.app.Application
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import kotlinx.coroutines.test.runTest
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.createComposeRule
+import me.shadow.eclipselauncher.ui.motion.MotionTheme
+import me.shadow.eclipselauncher.ui.motion.ReducedMotionStrategy
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
 class ThemeColorSchemeTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
     private val start = lightColorScheme()
     private val target = darkColorScheme()
 
@@ -21,9 +35,21 @@ class ThemeColorSchemeTest {
     }
 
     @Test
-    fun selectedSchemeIsExactForEveryRoleDuringReveal() = runTest {
-        val state = ThemeTransitionState(start)
-        state.animateTo(target, snap())
+    fun selectedSchemeIsExactForEveryRoleDuringReveal() {
+        composeRule.mainClock.autoAdvance = false
+        var selected by mutableStateOf(start)
+        lateinit var state: ThemeTransitionState
+        composeRule.setContent {
+            MotionTheme(theme = MotionTheme(reduction = ReducedMotionStrategy.ForceOn)) {
+                state = rememberThemeTransition(selected)
+            }
+        }
+        composeRule.waitForIdle()
+
+        selected = target
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 1_000) {
+            state.colorScheme === target && state.progress.value == 1.0f
+        }
         assertEquals(1.0f, state.progress.value, 0.0f)
         assertExactScheme(target, state.colorScheme)
     }

@@ -12,14 +12,16 @@ plugins {
 
 // Robolectric downloads its android-all jar with its own Maven fetcher on the
 // first test run. Resolve the same jar through Gradle instead and point the
-// test JVM at it, so tests never open a network connection. Pre-instrumented
-// build 7 is the one Robolectric 4.18 uses for API 34.
+// test JVM at them, so tests never open a network connection. These are the
+// pre-instrumented build 7 jars Robolectric 4.18 requests for API 26, 31, and 34.
 val robolectricSdk by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true
 }
 dependencies {
     add(robolectricSdk.name, "org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    add(robolectricSdk.name, "org.robolectric:android-all-instrumented:12-robolectric-7732740-i7")
+    add(robolectricSdk.name, "org.robolectric:android-all-instrumented:8.0.0_r4-robolectric-r1-i7")
 }
 val robolectricSdkDir = layout.buildDirectory.dir("robolectric-sdk")
 val prepareRobolectricSdk = tasks.register<Copy>("prepareRobolectricSdk") {
