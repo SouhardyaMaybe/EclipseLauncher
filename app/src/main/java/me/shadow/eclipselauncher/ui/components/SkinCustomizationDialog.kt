@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -175,11 +176,12 @@ fun SkinCustomizationDialog(
                     )
                 }
                 onDispose {
-                    activityWindow?.let { window ->
-                        WindowCompat.setDecorFitsSystemWindows(window, true)
-                        WindowInsetsControllerCompat(window, window.decorView).show(
+                    activityWindow?.decorView?.post {
+                        WindowCompat.setDecorFitsSystemWindows(activityWindow, false)
+                        WindowInsetsControllerCompat(activityWindow, activityWindow.decorView).show(
                             WindowInsetsCompat.Type.systemBars()
                         )
+                        ViewCompat.requestApplyInsets(activityWindow.decorView)
                     }
                 }
             }
