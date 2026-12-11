@@ -17,6 +17,8 @@ import androidx.compose.ui.test.printToString
 import me.shadow.eclipselauncher.data.SettingsStorage
 import me.shadow.eclipselauncher.data.SettingsStore
 import me.shadow.eclipselauncher.data.ThemeMode
+import me.shadow.eclipselauncher.ui.motion.MotionDuration
+import me.shadow.eclipselauncher.ui.motion.MotionEasing
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
 import me.shadow.eclipselauncher.ui.motion.ReducedMotionStrategy
 import org.junit.Assert.assertEquals
@@ -85,6 +87,7 @@ class ThemeTransitionTest {
             }
             composeRule.mainClock.advanceTimeByFrame()
             composeRule.mainClock.advanceTimeByFrame()
+            val revealStartedAt = composeRule.mainClock.currentTime
 
             // Primitive identity must arrive before any animation assertion.
             assertEquals(diagnostics(), ThemeMode.URBAN, store.themeModeFlow().value)
@@ -97,7 +100,10 @@ class ThemeTransitionTest {
 
             composeRule.mainClock.advanceTimeBy(375)
             val halfway = transition.progress.value
-            assertTrue("expected about half progress\n${diagnostics()}", halfway in 0.30f..0.70f)
+            val elapsedFraction = ((composeRule.mainClock.currentTime - revealStartedAt).toFloat() /
+                MotionDuration.THEME_SWITCH.toFloat()).coerceIn(0.0f, 1.0f)
+            val expectedHalfway = MotionEasing.standard.transform(elapsedFraction)
+            assertEquals(diagnostics(), expectedHalfway, halfway, 0.001f)
             assertEquals(diagnostics(), ThemeMode.URBAN, composedMode)
 
             composeRule.mainClock.advanceTimeBy(375)
