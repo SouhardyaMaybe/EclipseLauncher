@@ -5,6 +5,7 @@ import android.app.Application
 import android.provider.Settings
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.SideEffect
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import kotlin.math.hypot
 import me.shadow.eclipselauncher.ui.motion.MotionTheme
 import me.shadow.eclipselauncher.ui.motion.ReducedMotionStrategy
@@ -60,6 +62,7 @@ class ThemeTransitionTest {
                     transition = rememberThemeTransition(target)
                     MaterialTheme(colorScheme = transition.colorScheme) {
                         TerraformThemeContent(state = transition) {
+                            Text(text = target.background.toString())
                             val rememberedToken = remember { Any() }
                             val scheme = MaterialTheme.colorScheme
                             SideEffect {
@@ -79,6 +82,7 @@ class ThemeTransitionTest {
             composeRule.mainClock.advanceTimeByFrame()
 
             // t=0: exact selected content, old layer outside a zero-radius reveal.
+            composeRule.onNodeWithText(selected.background.toString()).assertExists()
             assertEquals(
                 "progress=${transition.progress.value}, selected=${transition.colorScheme === selected}, " +
                     "composedSelected=${composedTarget === selected}, activeLayer=${transition.activeLayer}, " +
