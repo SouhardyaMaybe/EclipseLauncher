@@ -25,8 +25,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
 
       - name: Setup JDK
         uses: actions/setup-java@v5
@@ -68,14 +66,8 @@ jobs:
         env:
           TEST_FILTER: ${{ inputs.test_filter }}
         run: |
-          FILTER="$TEST_FILTER"
-          if [ -z "$FILTER" ] && [ "${{ github.event_name }}" = "push" ]; then
-            if git diff --name-only HEAD^ HEAD | grep -q 'ThemeTransitionTest.kt$'; then
-              FILTER='*ThemeTransitionTest'
-            fi
-          fi
-          if [ -n "$FILTER" ]; then
-            read -r -a filters <<< "$FILTER"
+          if [ -n "$TEST_FILTER" ]; then
+            read -r -a filters <<< "$TEST_FILTER"
             args=()
             for filter in "${filters[@]}"; do args+=(--tests "$filter"); done
             ./gradlew :app:testDebugUnitTest "${args[@]}"
