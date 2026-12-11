@@ -51,11 +51,15 @@ internal class ThemeTransitionState(initialScheme: ColorScheme) {
     var activeLayer = 0
         private set
 
-    suspend fun animateTo(target: ColorScheme, spec: FiniteAnimationSpec<Float>) {
-        if (target == targetScheme && progress.value == 1.0f) return
+    internal fun install(target: ColorScheme) {
         targetScheme = target
         activeLayer = 1 - activeLayer
         colorScheme = target
+    }
+
+    suspend fun animateTo(target: ColorScheme, spec: FiniteAnimationSpec<Float>) {
+        if (target == targetScheme && progress.value == 1.0f) return
+        install(target)
         progress.snapTo(0.0f)
         progress.animateTo(1.0f, spec)
     }
@@ -106,7 +110,7 @@ internal fun TerraformThemeContent(
                 revealPath.rewind()
                 revealPath.addOval(
                     Rect(
-                        center = Offset(size.width / 2.0f, size.height / 2.0f),
+                        center = terraformRevealCenter(size.width, size.height),
                         radius = terraformRevealRadius(size.width, size.height, progress),
                     ),
                 )
@@ -138,7 +142,7 @@ private fun DrawScope.drawTerraformEdge(
     val fullRadius = terraformRevealRadius(size.width, size.height, 1.0f)
     val radius = fullRadius * progress
     val smallestSide = min(size.width, size.height)
-    val fade = 1.0f - progress
+    val fade = terraformEdgeAlpha(progress)
 
     for (square in squares) {
         val squareRadius = radius + square.radialOffset * fullRadius
@@ -180,5 +184,11 @@ internal fun terraformEdgeSquares(
     }
 }
 
+internal fun terraformRevealCenter(width: Float, height: Float): Offset =
+    Offset(width / 2.0f, height / 2.0f)
+
 internal fun terraformRevealRadius(width: Float, height: Float, progress: Float): Float =
     hypot(width, height) * 0.5f * progress.coerceIn(0.0f, 1.0f)
+
+internal fun terraformEdgeAlpha(progress: Float): Float =
+    (1.0f - progress).coerceIn(0.0f, 1.0f)

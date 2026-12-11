@@ -1,5 +1,6 @@
 package me.shadow.eclipselauncher.ui.theme
 
+import androidx.compose.ui.geometry.Offset
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -18,6 +19,16 @@ class TerraformGeometryTest {
             hypot(1080.0f, 2400.0f) / 4.0f,
             terraformRevealRadius(1080.0f, 2400.0f, 0.5f),
         )
+    }
+
+    @Test
+    fun centerAndEdgeFadeArePureAndBounded() {
+        assertEquals(Offset(540.0f, 1200.0f), terraformRevealCenter(1080.0f, 2400.0f))
+        assertEquals(1.0f, terraformEdgeAlpha(0.0f))
+        assertEquals(0.5f, terraformEdgeAlpha(0.5f))
+        assertEquals(0.0f, terraformEdgeAlpha(1.0f))
+        assertEquals(1.0f, terraformEdgeAlpha(-1.0f))
+        assertEquals(0.0f, terraformEdgeAlpha(2.0f))
     }
 
     @Test

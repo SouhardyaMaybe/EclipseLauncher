@@ -27,6 +27,16 @@ val robolectricSdkDir = layout.buildDirectory.dir("robolectric-sdk")
 val prepareRobolectricSdk = tasks.register<Copy>("prepareRobolectricSdk") {
     from(robolectricSdk)
     into(robolectricSdkDir)
+    doFirst {
+        println("R5 Robolectric configuration: ${robolectricSdk.name}")
+        robolectricSdk.files.forEach { println("R5 resolved artifact: ${it.name}") }
+    }
+    doLast {
+        println("R5 produced directory: ${robolectricSdkDir.get().asFile}")
+        robolectricSdkDir.get().asFile.listFiles()
+            ?.sortedBy { it.name }
+            ?.forEach { println("R5 produced artifact: ${it.name}") }
+    }
 }
 
 tasks.withType<Test>().configureEach {
