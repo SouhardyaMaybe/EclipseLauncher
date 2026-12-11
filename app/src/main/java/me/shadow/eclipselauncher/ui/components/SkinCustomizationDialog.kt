@@ -4,6 +4,7 @@ package me.shadow.eclipselauncher.ui.components
 import android.net.Uri
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -161,34 +162,22 @@ fun SkinCustomizationDialog(
                 decorFitsSystemWindows = false,
             ),
         ) {
-            val context = LocalContext.current
-            DisposableEffect(context) {
-                var window: android.view.Window? = null
-                var ctx: android.content.Context? = context
-                while (ctx != null) {
-                    val currentWindow = when {
-                        (ctx as? android.app.Activity)?.window != null -> (ctx as android.app.Activity).window
-                        (ctx as? android.app.Dialog)?.window != null -> (ctx as android.app.Dialog).window
-                        else -> null
-                    }
-                    window = currentWindow
-                    if (currentWindow != null) {
-                        currentWindow.setLayout(
-                            WindowManager.LayoutParams.MATCH_PARENT,
-                            WindowManager.LayoutParams.MATCH_PARENT
-                        )
-                        WindowCompat.setDecorFitsSystemWindows(currentWindow, false)
-                        WindowInsetsControllerCompat(currentWindow, currentWindow.decorView).hide(
-                            WindowInsetsCompat.Type.systemBars()
-                        )
-                        break
-                    }
-                    ctx = if (ctx is android.content.ContextWrapper) ctx.baseContext else null
+            val activityWindow = LocalActivity.current?.window
+            DisposableEffect(activityWindow) {
+                activityWindow?.let { window ->
+                    window.setLayout(
+                        WindowManager.LayoutParams.MATCH_PARENT,
+                        WindowManager.LayoutParams.MATCH_PARENT
+                    )
+                    WindowCompat.setDecorFitsSystemWindows(window, false)
+                    WindowInsetsControllerCompat(window, window.decorView).hide(
+                        WindowInsetsCompat.Type.systemBars()
+                    )
                 }
                 onDispose {
-                    window?.let {
-                        WindowCompat.setDecorFitsSystemWindows(it, true)
-                        WindowInsetsControllerCompat(it, it.decorView).show(
+                    activityWindow?.let { window ->
+                        WindowCompat.setDecorFitsSystemWindows(window, true)
+                        WindowInsetsControllerCompat(window, window.decorView).show(
                             WindowInsetsCompat.Type.systemBars()
                         )
                     }
