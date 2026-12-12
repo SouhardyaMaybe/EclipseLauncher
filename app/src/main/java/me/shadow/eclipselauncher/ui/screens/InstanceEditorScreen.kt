@@ -436,7 +436,7 @@ fun InstanceEditorScreen(
                     .fillMaxWidth()
                     .toggleable(
                         value = sharedData,
-                        role = Role.Checkbox,
+                        role = Role.Switch,
                         onValueChange = { sharedData = it },
                     )
                     .padding(horizontal = 4.dp, vertical = 4.dp),
@@ -450,7 +450,7 @@ fun InstanceEditorScreen(
                 )
                 Switch(
                     checked = sharedData,
-                    onCheckedChange = { sharedData = it },
+                    onCheckedChange = null,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = MaterialTheme.colorScheme.secondary,
                         checkedTrackColor = MaterialTheme.colorScheme.secondaryContainer,

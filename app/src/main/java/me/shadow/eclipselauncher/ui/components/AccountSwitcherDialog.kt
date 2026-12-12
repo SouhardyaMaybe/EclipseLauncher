@@ -13,6 +13,7 @@
 package me.shadow.eclipselauncher.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountKind
@@ -119,11 +121,15 @@ fun AccountSwitcherDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    // Direct switch, then close.
-                                    onSelect(account.id)
-                                    onDismiss()
-                                }
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        // Direct switch, then close.
+                                        onSelect(account.id)
+                                        onDismiss()
+                                    },
+                                )
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

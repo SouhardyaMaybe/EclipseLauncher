@@ -11,6 +11,7 @@
 - P4 CI 48942342919 is GREEN at `99bbb33`: loading indicator appears/disappears with real state, no native/custom spinner remains, and mod-loader PNG branding is untouched. P5 changes only the confirmed deprecated Modpack LinearProgressIndicator to lambda with real range-info coverage.
 - Progress CI 48943743298 failed only test compilation on a wrong SemanticsMatcher package. Corrected to `androidx.compose.ui.test.SemanticsMatcher`; production lambda migration unchanged.
 - Progress CI 48947931423 then failed on the unnecessary top-level `onNode` import. Strike 2 resolved by using the provider member directly, consistent with existing tests. No production changes.
+- P5 CI 48949141467 is GREEN at `5c1dfb5`: real 0.42 progress range and no deprecated Float overload remain. P6 whole-row toggle roles/callbacks and real click tests implemented.
 
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.

@@ -43,7 +43,7 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] P2 Dynamic theme trace/refresh/fallback complete, add configuration/wallpaper-aware color resolution and debug-only accent values with pure fallback tests.
 - [x] P3 write `.agent/analysis/M3_SCOPE_INVENTORY.md` with every loading/progress/toggle/slider site and intentional exception.
 - [x] P4 loading indicators verified as M3 with real visibility/source contracts; CI 48942342919 green; brand logos untouched.
-- [ ] P5 migrate progress indicators/lambda overloads with CI and real range-info assertions.
+- [x] P5 progress indicators use current lambda APIs and real range-info coverage; CI 48949141467 green.
 - [ ] P6 migrate toggles with whole-row semantics with CI.
 - [ ] P7 migrate SliderState live/commit behavior with CI, then AutoMirrored icons.
 - [ ] P8 final full CI, claims/evidence report, APK, and exact phone-test steps.
