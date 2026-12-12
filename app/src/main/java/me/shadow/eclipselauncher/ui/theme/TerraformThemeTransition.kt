@@ -27,11 +27,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -117,6 +119,8 @@ internal fun TerraformThemeContent(
                 clipPath(revealPath, clipOp = ClipOp.Difference) {
                     drawLayer(previousLayer)
                 }
+                // These final overlays sit above all app content, without a system-window overlay.
+                drawTerraformTransformationOverlays(progress, edgeColor)
                 drawTerraformEdge(edgeSquares, progress, edgeColor)
             },
         content = { content() },
@@ -129,6 +133,32 @@ private fun ContentDrawScope.recordThemeContent(layer: GraphicsLayer) {
     ) {
         this@recordThemeContent.drawContent()
     }
+}
+
+private fun DrawScope.drawTerraformTransformationOverlays(
+    progress: Float,
+    color: Color,
+) {
+    if (progress <= 0.0f || progress >= 1.0f) return
+    val alpha = terraformTransformationAlpha(progress)
+    val center = terraformRevealCenter(size.width, size.height)
+    val radius = terraformRevealRadius(size.width, size.height, progress)
+
+    drawRect(color = color, alpha = 0.05f * alpha)
+    drawCircle(
+        color = color,
+        radius = radius,
+        center = center,
+        alpha = 0.20f * alpha,
+        style = Stroke(width = 2.dp.toPx()),
+    )
+    drawCircle(
+        color = color,
+        radius = radius * 0.96f,
+        center = center,
+        alpha = 0.10f * alpha,
+        style = Stroke(width = 1.dp.toPx()),
+    )
 }
 
 private fun DrawScope.drawTerraformEdge(
@@ -167,7 +197,7 @@ internal data class TerraformSquare(
 )
 
 internal fun terraformEdgeSquares(
-    count: Int = 64,
+    count: Int = 128,
     seed: Int = 0xEC11E,
 ): List<TerraformSquare> {
     require(count >= 0)
@@ -192,3 +222,6 @@ internal fun terraformRevealRadius(width: Float, height: Float, progress: Float)
 
 internal fun terraformEdgeAlpha(progress: Float): Float =
     (1.0f - progress).coerceIn(0.0f, 1.0f)
+
+internal fun terraformTransformationAlpha(progress: Float): Float =
+    sin(progress.coerceIn(0.0f, 1.0f) * Math.PI.toFloat())

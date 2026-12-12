@@ -106,3 +106,140 @@ must follow the rules bruh
 
 ## 2026-12-08 — Take-over instruction
 sincerely check what was the prompt, what is expected, how to approach that correctly and how the previous agent approached and think and did about it. then take over and continue.
+
+## 2026-12-08 — Continue after report diagnosis
+continue
+
+## 2026-12-09 — Resume after server restart
+The server restarted while you were working. Continue from where you left off without repeating completed work.
+
+## 2026-12-09 — Accuracy and research reminder
+do the work sincerely. you can always check online resources
+
+## 2026-12-09 — Accuracy and research reminder (repeated)
+do the work sincerely. you can always check online resources
+
+## 2026-12-09 — Accuracy and research reminder (third)
+do the work sincerely. you can always check online resources
+
+## 2026-12-09 — Take over at M7a hold-timer failure
+take over
+
+## 2026-12-09 — Explain the failure then continue
+quickly tell me what is the issue and what were you doing when you got this issue. then continue your work
+
+## 2026-12-09 — Hold-to-hover corrective requirements
+Hold-to-hover test: stop guessing, and don't spend more CI runs probing one state at a time. Same rules as always (CI-only via `gh`, no test counts in reports, 2-strike rule, no claims about my phone).
+
+STATE: the hover activates after the 350 ms hold, but the check that the highlight clears after release times out.
+
+1. Read the running CI's failure with `gh run view <id> --log-failed` and say which state is stale (hold or highlight).
+2. Put ALL the state in the failure message so one run tells everything: held, hovered (interaction source), highlight alpha/progress, running animations, mainClock.autoAdvance and the test time. Use waitUntil with a conditionDescription, or an assertion with a message (verify the signatures in the docs). Keep BOTH assertions.
+3. Hypotheses to TEST, ranked:
+   a. TEST CLOCK: advanceEventTime(350) only moves the input event time, not the Compose clock. The hold timer and the clear animation need mainClock.advanceTimeBy or advanceTimeUntil. If autoAdvance is false, waitUntil never advances time and always times out.
+   b. INFINITE ANIMATION: a pulse or glow (rememberInfiniteTransition or a loop) that never stops keeps the test from going idle. The highlight must stop all infinite work on release, cancel and dispose.
+   c. RELEASE NOT HANDLED ON EVERY PATH: state cleared only on the happy path. The up event consumed by the button's own click handling or a parent, a pointer cancel, a recomposition restarting the pointer input. Always reset in finally/cancel; use the result of tryAwaitRelease(); test up, cancel (the finger moves out or scrolling starts) and removal from composition.
+   d. If you emit a synthetic HoverInteraction through a MutableInteractionSource: Exit must be emitted with the SAME Enter instance on release, cancel and dispose, otherwise collectIsHoveredAsState stays true.
+   e. A stale lambda or state captured by a pointerInput key (use rememberUpdatedState).
+4. Fix the CAUSE. Don't lengthen timeouts, don't weaken or remove an assertion.
+5. Make it testable in seconds: extract the hold/hover logic (timer, held, hovered, release, cancel) into a pure Kotlin state machine driven by an explicit clock, and unit-test it on the JVM: hold 350 ms activates; release clears; cancel clears; release before 350 ms never activates; re-press while the clear animation runs; dispose. Keep one thin Compose test for the wiring only.
+6. State your decisions on these edge cases and test them, then tell me: an early release (under 350 ms) is a normal click and never highlights; what a release after a hold does (click or not, and never both a click and a long-click); scrolling that starts while held cancels the highlight; a second finger.
+7. One shared modifier for every button. With reduced motion there is no highlight animation (instant state). Report: CI link (green only), the APK link, and phone-test steps listing as "expected" only what you implemented and tested.
+
+## 2026-12-09 — Continue implementation
+continue
+
+## 2026-12-09 — Phone feedback: tab glitch, visibility, cape research
+1. the tab changing animtion thingy glitches out. like the overlay goes very left or very right everytime.        2. idk what u did but i dont see a noticable difference.           3. learn about the cape thingy for skinwalker
+
+## 2026-12-09 — Progress estimate request
+% of the work done.
+
+## 2026-12-09 — Resume after second restart
+The server restarted while you were working. Continue from where you left off without repeating completed work.
+
+## 2026-12-09 — Progress estimate request (later)
+% of the work done.
+
+## 2026-12-09 — Expanded interaction motion and icon-source audit
+add animations to every single thing. every button, button hover effect(on mobile holding tap over button does the hover thingy), success toasts or animations, lively feel, transition animations etc. also tell me where did you got the icons like in the instance version selection page a modpack browser button in top-right etc. and the newer ones you added.
+
+## 2026-12-10 — Plan/progress request and continue
+can you quickly tell me your plan and % of the work done? then continue
+
+## 2026-12-10 — Continue final verification
+continue
+
+## 2026-12-10 — Rollback, cape rendering, immersive motion, splash, and theme transition
+1. rollback to the previous main branch's content manager tab changing on tap thingy. only for content manager buttons rollback. not for anything else.            2. make the pick cape button and make the cape appear behind the model sincerely where it is supposed to be.         3. i want some immersive animations, smooth and lagless. You can look Zalith Launcher 2 codebase for their animations and approaches and then check out xiaomi animation tech. thats some serious animations or motion skillset.           4. add a splash screen, modern, non-sloppy or ai-slop, clean.        5. add cool animation to the change of theme. it should feel like u terraformed it. take 0.75s for the animation. must be cool.
+
+## 2026-12-10 — Approved plan with clarified theme visual
+the theme change animation can be like a circle within which will be the new selected theme and outer side will be the old theme and the circle expands to the fullest and done. and then it looks flat so around the circles edges or the outline make random squares texture pattern.
+
+## 2026-12-10 — Continue implementation
+continue
+
+## 2026-12-11 — Continue implementation
+continue
+
+## 2026-12-11 — Resume after server restart
+The server restarted while you were working. Continue from where you left off without repeating completed work.
+
+## 2026-12-11 — Continue R5 and fix the two harness problems
+Continue R5 and fix the two harness problems from your brief. Same rules as always (CI-only via `gh`, no test counts in reports, 2-strike rule, max 4 CI runs for this step, no APK until the CI is green). If I say STOP, make no more tool calls and reply with a status report.
+
+1. COMPOSE TEST STATE: you found that the passing tests change state with composeRule.runOnIdle while the new theme tests mutate it directly. Make the new tests follow the same pattern, then advance the clock explicitly: set the state inside runOnIdle, then use mainClock to move time. For the 750 ms circular theme animation set mainClock.autoAdvance = false, advance by fixed steps, and assert at 0 ms, about half, and 750 ms (progress, radius and final state). Never use real-time waits for animations. Extract the reveal math (center, radius from progress, easing) into pure functions with plain JVM tests, and keep ONE thin Compose test for the wiring. Test the reduced-motion path too (animation scale 0 jumps straight to the final state).
+2. ROBOLECTRIC JARS: evidence first, not edits. In CI print (a) the dependency configuration the copy task reads and its resolved artifacts, and (b) the directory listing the task produces. Hypotheses to TEST: the new declarations went into a different configuration than the one the copy task reads; the task is up to date from an old cache and didn't rerun (check inputs); the Robolectric version doesn't publish an android-all artifact for the API levels you added (check Maven Central for the exact versions); a filter in the task selects one jar. A test only needs the SDK levels it runs with. Pin the tests to the highest level that Robolectric really supports (robolectric.properties or @Config), not to the compileSdk. Remove unneeded declarations and any dead copy-task configuration.
+3. FASTER LOOP: add one dispatch/path-filtered CI job (or --tests filter) that runs only the new theme tests plus the Compose tests that touch the same state, so each iteration takes minutes instead of a full run. Remove it afterwards or keep it if it's cheap.
+4. When CI is green, report: the run link, the root cause of each harness problem in one line, and which tests now cover the animation. Then hand over the APK with phone-test steps listing as "expected" only what is implemented and tested.
+
+## 2026-12-11 — R5 data-flow diagnostic and primitive theme id
+R5: the selected ColorScheme never reaches composition in the new test. Stop trial and error (4 CI runs used). Same rules as always (CI-only via `gh`, no test counts in reports, 2-strike rule, no claims about my phone). If I say STOP, make no more tool calls and reply with a status report.
+
+1. Re-read DEBUG_BRIEF.md, the failing test and the production path. Trace with file:line: who WRITES the selected scheme (UI action, store or ViewModel), where it LIVES, which object the composable READS (state holder, Flow or CompositionLocal), and who PROVIDES the theme above the content.
+2. Hypotheses to TEST, ranked:
+   a. Different instances: the test mutates a state or store other than the one the composable reads (a DI/EntryPoint singleton vs a locally created holder). Print identityHashCode at the write site, inside composition at the read site, and of the holder the test created.
+   b. The write bypasses the observable: the store updates its flows only in its own setter; the test or a helper writes the backing preferences or calls another method.
+   c. Read once: remember { mutableStateOf(...) } without keys, a value captured in a lambda, or something not collected as state.
+   d. A fixed MaterialTheme or CompositionLocalProvider in the test wrapper, or in the reveal wrapper, shadows the real provider.
+   e. The reveal wrapper keeps showing or capturing OLD content until the animation ends (two layers or a snapshot of the old screen), or the clock is paused with autoAdvance = false so no frame is produced after the state change. Verify what produces a recomposition (mainClock.advanceTimeByFrame or similar); runOnIdle alone may not.
+   f. Flows collected on a dispatcher the test doesn't control (stateIn on Default/IO, Eagerly): inject a test dispatcher or an immediate one.
+3. ONE diagnostic run that answers all of it. In the failing test, put into the failure message: the semantics tree (printToString of the root, merged and unmerged), the store value, the value seen inside composition (a tiny test-only probe composable that records a primitive theme id or enum), the identity hashes, mainClock.autoAdvance and the test time. Assert on the PRIMITIVE id first. Never assert on the ColorScheme instance or on rendered colors.
+4. Design for testability: carry a primitive theme id or enum in state; derive the ColorScheme in a pure function schemeFor(id) (JVM tests: each id gives the expected colors); keep the circular reveal math pure (progress to radius, easing, center). The Compose test then proves only two things: the id reaches composition, and the 750 ms reveal runs and ends in the final state.
+5. Run ONLY the failing class (a --tests filter or a path-filtered job) so each run is short. Max 4 CI runs. If you're still stuck, update DEBUG_BRIEF.md with what the diagnostic printed and STOP.
+6. Hand over a debug APK from the latest run whose assemble job succeeds, clearly labeled "THEME TEST RED, FEATURE UNVERIFIED", so I can try the theme switch on my phone while the test is fixed. Everything else in CI must be green.
+
+## 2026-12-11 — Resume after server restart during six-item follow-up
+The server restarted while you were working. Continue from where you left off without repeating completed work.
+
+## 2026-12-12 — Preserve work, system bars, dynamic theme, and confirmed M3 scope
+Same rules as always (AGENTS.md, CI-only via `gh`, no test counts in reports, 2-strike rule, no claims about my phone). If I say STOP, make no more tool calls and reply with a status report.
+
+1. SAVE THE WORK FIRST: commit everything local (the splash, the layered theme change, the badge and cape work, the diagnostics, docs/M3_ELEMENT_AUDIT.md) to a branch `wip/system-bars` and push it, so nothing exists only on this machine. Main stays green; never merge red. The durations (450 ms, 1000 ms) are named tokens in one place.
+
+2. SYSTEM BARS: sometimes the app starts or stays in a state where the status bar is hidden, and it only returns after I swipe once. Find EVERY place that hides or changes the bars (`hide(`, `systemBars`, FLAG_FULLSCREEN, systemUiVisibility, window-fullscreen theme items, the splash exit listener, the full-screen model dialog) and every path where the restore can be skipped. Hypotheses to TEST by reasoning and logging, not conclusions: no re-apply when the window regains focus (onWindowFocusChanged), a Dialog window with its own flags, show() running after the window is gone (dispose order), configuration change or process restore, the splash screen leaving the bars hidden, systemBarsBehavior set to transient-by-swipe.
+   - DESIGN: ONE owner of the bar state: a pure policy visible = f(app state) and a small SystemBarsController interface (hide/show) with a production adapter over WindowInsetsControllerCompat. The owner re-applies the desired state on resume, on window focus gain, on config change, after any dialog dismissal and on dispose. Don't scatter hide/show calls around.
+   - TESTS: a fake controller and the pure policy. Assert hide on entering, show on exit, on dismiss, on dispose, on config change, on pause/resume, and re-apply on focus gain. Don't assert platform bar visibility in Robolectric (it can't be trusted); the real check is mine on the phone: give me exact steps (cold start, rotate, background and foreground, open and dismiss the model dialog quickly, return from the login WebView).
+   - Max 2 CI runs. If the CI is still red, keep the diagnostic, update DEBUG_BRIEF.md, and move on to step 3.
+
+3. DYNAMIC (MATERIAL YOU) THEME DOESN'T FOLLOW MY WALLPAPER: if I change my wallpaper or anything else, the theme looks fixed and never changes, not even slightly.
+   - Report what exists today: which options the theme has, what "dynamic" resolves to, and whether any scheme comes from a hard-coded seed. Trace with file:line from the setting to the scheme that reaches composition.
+   - Hypotheses to TEST: dynamic color isn't used (a fixed or seed scheme instead); it is computed once and cached (remember without keys, saved in settings, stateIn without updates); the scheme doesn't depend on the current configuration, so a system colors change doesn't recompose (check android:configChanges and whether the activity is recreated on a wallpaper change); the setting is off by default; the theme parent or splash overrides it; THE PHONE MAKER ISN'T UPDATING THE SYSTEM ACCENT COLORS when the wallpaper changes (some skins don't).
+   - Use the system dynamic color APIs on Android 12+ (verify the exact APIs in the resolved Material3 artifact), re-evaluated whenever the configuration changes.
+   - DEBUG-ONLY DIAGNOSTIC (copyable, in the existing debug area, never on a screen the user normally sees): the current values of the system accent resources (for example accent1_500, accent2_500, accent3_500, neutral1_500). I'll change my wallpaper and paste the values before and after. If they don't change, the maker's skin isn't updating them and the fix must be a FALLBACK: read the wallpaper colors with WallpaperManager (WallpaperColors with its change listener; verify the API level and whether any permission is needed) and build the scheme from the primary color with the existing seed-scheme generator.
+   - TESTS (JVM): a pure function (setting, API level, system colors or wallpaper colors) to a scheme; the fallback chain; recomposition when the input changes (through a test-controlled provider).
+
+4. M3 REPLACEMENT, CONFIRMED SCOPE ONLY. Four categories, nothing else:
+   - LOADING INDICATORS ("loader icons"): every spinner or custom loading animation becomes an M3 loading indicator (verify in the resolved artifact what exists: the M3 Expressive LoadingIndicator family and the classic CircularProgressIndicator). NOT the mod-loader brand logos (Fabric, Forge, NeoForge, Quilt, OptiFine PNGs): keep those. If a site is unclear, list it and ask me.
+   - PROGRESS BARS: linear and circular, determinate and indeterminate. Show REAL progress only (never fake values). Use the lambda overloads (this fixes the deprecated LinearProgressIndicator at ModpackBrowserScreen.kt:579); wavy variants only where verified and fitting. Keep any numeric text.
+   - TOGGLES: switches, checkboxes, radio buttons and any custom toggle-like control become M3 components inside a row where the WHOLE row is toggleable with the correct role.
+   - SLIDERS: M3 Slider/RangeSlider. Keep the live position while dragging and the commit on release, steps, ranges, labels and content descriptions. For the Slider at Preferences.kt:209 first cite the deprecation from the resolved artifact; change it only if it is really deprecated.
+   - PROCESS: first write `.agent/analysis/M3_SCOPE_INVENTORY.md`: every site by category with file:line, the current implementation, and the M3 replacement. Then one batch per category, each with CI. Preserve callbacks, state, semantics and accessibility labels (code-level parity before vs after). Don't leak experimental opt-ins to callers where avoidable. Tell me, per category, the visual changes to expect (sizes, shapes, track thickness, thumb icons).
+   - TESTS (JVM, through the real wiring): toggles flip and expose the right role; sliders change live and commit once on release; progress nodes carry the REAL value (assert the progress range info); loading indicators appear while loading and disappear when done; and a code search proving no custom widget of these four categories remains (list intentional exceptions).
+   - ALSO SAFE NOW: AutoMirrored icons for ArrowBack, ListAlt, Article and RotateRight.
+   - NOT CONFIRMED, DO NOT TOUCH: native Toasts, generic Dialog containers, hand-built clickable control shells.
+
+5. Report: CI link (green only), the APK link, the claims table, and phone-test steps listing as "expected" only what you implemented and tested.
+
+## 2026-12-11 — Download badges, cape sizes/style, splash, richer theme, system bars, M3 audit
+1. in content manager, if a content(mod or rp or dp or anything) is downloaded, once downloading finishes, it goes directly to the installed tab automatically. instead make badges with the downloaded content summed up over installed tab button and once clicked on the installed tab button, the badges disappear. ex: user goes to browse tab then downloads 1st mod and it takes the user out of the versions page and also a badge 1 shows over installed tab button. user downloads 3 more mods and the badge becomes 4. user switches the content type to rp downloads 2 then dp and downloads 1 and the badge sums up and shows 7. at last user taps on installed tab button to switch the tab and the badge over the installed tab button disappears.              2. the pick skin button is coloured but the pick cape button isnt. everything else works fine. but you need to check about the sizes of capes can be. not only 64x32.        3. for the splash screen make it 0.45 sec and add a material 3 progress bar beneath it to make it asthetic.          4. for the theme thingy, make the animation a bit more slower and add more particles or whatever that is. add overlays to show that its a transformation animation playing. and the animation plays in the toppest layer.           5. check out the whole codebase because after doing somethings or after going through some screens and pressing back or going back to previous screen sometimes making the status bar disappear. fix that.            6. check the whole codebase for the elements that are used but arent from the material 3 version we are using. like the loader icons, progress bars, toggles, sliders etc. and tell me those.

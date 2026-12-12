@@ -29,6 +29,9 @@ class TerraformGeometryTest {
         assertEquals(0.0f, terraformEdgeAlpha(1.0f))
         assertEquals(1.0f, terraformEdgeAlpha(-1.0f))
         assertEquals(0.0f, terraformEdgeAlpha(2.0f))
+        assertEquals(0.0f, terraformTransformationAlpha(0.0f), 0.0001f)
+        assertEquals(1.0f, terraformTransformationAlpha(0.5f), 0.0001f)
+        assertEquals(0.0f, terraformTransformationAlpha(1.0f), 0.0001f)
     }
 
     @Test

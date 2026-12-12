@@ -98,7 +98,7 @@ class ThemeTransitionTest {
             )
             assertEquals(diagnostics(), 0.0f, transition.progress.value, 0.0f)
 
-            composeRule.mainClock.advanceTimeBy(375)
+            composeRule.mainClock.advanceTimeBy(500)
             val halfway = transition.progress.value
             val elapsedFraction = ((composeRule.mainClock.currentTime - revealStartedAt).toFloat() /
                 MotionDuration.THEME_SWITCH.toFloat()).coerceIn(0.0f, 1.0f)
@@ -106,7 +106,7 @@ class ThemeTransitionTest {
             assertEquals(diagnostics(), expectedHalfway, halfway, 0.001f)
             assertEquals(diagnostics(), ThemeMode.URBAN, composedMode)
 
-            composeRule.mainClock.advanceTimeBy(375)
+            composeRule.mainClock.advanceTimeBy(500)
             assertEquals(diagnostics(), 1.0f, transition.progress.value, 0.0f)
             assertEquals(diagnostics(), ThemeMode.URBAN, composedMode)
 

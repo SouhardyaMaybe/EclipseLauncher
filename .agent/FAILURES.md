@@ -83,3 +83,220 @@
 - Why failed: press emission through `MutableInteractionSource` requires another state propagation before the target/effect updates; a fixed frame count still does not prove the animation started.
 - Approaches considered: (1) add more fixed frames, rejected as another timing guess; (2) wait for the actual animated value to cross the press/open threshold and then the reverse threshold; (3) add production test hooks, rejected because tests should observe real public state.
 - Chosen: approach 2, using the same `advanceTimeUntil` state-driven model that passed the reduced/disposal/visibility cases. No production change.
+
+## 2026-12-08 — Motion CI 48049332957 (second setContent)
+- Error signature: `ComponentActivity ... has already set content` in `disclosureCanReverseAndSnapsWhenReduced`.
+- Tried: reuse one Compose test for both the full-motion reversal and reduced-motion scenarios by calling `composeRule.setContent` twice.
+- Why failed: `createComposeRule` permits one activity content installation per test. Press reversal and the full disclosure reversal had already passed before this setup error.
+- Result: keep one `setContent` per test and move reduced disclosure into its own test method. No production or animation-timing change.
+- Artifact transport note: `gh run download` hit one network `unexpected EOF`; direct `gh api .../artifacts/<id>/zip` succeeded. This was not a code failure.
+
+## 2026-12-08 — Motion CI 48116151055 (Scene generic bound)
+- Error signature: `Type argument is not within its bounds` for `Scene<T>` in both navigation transform helpers.
+- Tried: generic route type `<T>` on `AnimatedContentTransitionScope<Scene<T>>`.
+- Why failed: Navigation3's `Scene<T : Any>` requires a non-null upper bound.
+- Result: change both helpers to `<T : Any>`. This is the exact bound in the resolved interface; transition code is unchanged.
+
+## 2026-12-08 — Motion CI 48128772715 (animateItem receivers)
+- Error signature: `Modifier.animateItem ... receiver type mismatch` in `MotionLists.kt`, plus `LazyItemScope.motionListItem ... receiver type mismatch` at call sites.
+- Tried: a `LazyItemScope.motionListItem` helper calling bare `animateItem`, then invoking it as `Modifier.motionListItem()` in chains.
+- Why failed: the actual call is `Modifier.animateItem` scoped by `LazyItemScope`; the helper must return `Modifier.animateItem(...)` and be called bare at the start of a modifier chain.
+- Result: use `Modifier.animateItem` with explicit `Float`/`IntOffset` spec types, and call `motionListItem()` bare at all three call sites. No behavior change.
+
+## 2026-12-09 — Motion CI 48229268913 (touch slop assumptions)
+- Error signature: `ComposeTimeoutException` waiting for exactly 60 px drag offset and for the reduced release target.
+- Tried: assert that a 60 px `moveBy` produces exactly 60 px `MotionSwipeState.offset`, and that it exceeds a 50 px release threshold.
+- Why failed: `Modifier.draggable` waits for touch slop by default; only the amount beyond slop is delivered in the first drag delta. Cancellation/disposal tests passed.
+- Result: inject 120 px, assert a positive bounded post-slop offset, and keep the semantic release target assertion. Production behavior is unchanged.
+- Source: https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/gestures/DragGestureDetector.kt
+
+## 2026-12-09 — Motion CI 48244082996 (zero-height accordion entry)
+- Error signature: `assertIsDisplayed` failed immediately after the accordion node first existed.
+- Tried: treat node presence during `expandVertically` as proof the content was displayable.
+- Why failed: `expandVertically` defaults `initialHeight` to zero, so the first composed frame has a node but no visible height.
+- Result: wait for nonzero unclipped height before asserting display; retain the removal assertion. Production code unchanged.
+- Source: https://developer.android.com/reference/kotlin/androidx/compose/animation/package-summary#expandVertically(androidx.compose.animation.core.FiniteAnimationSpec,androidx.compose.ui.Alignment,androidx.compose.ui.unit.IntSize)
+
+## 2026-12-09 — Motion CI 48246790632 (DpRect height)
+- Error signature: `Unresolved reference 'height' on receiver of type 'DpRect'` in test compilation.
+- Tried: read `.height` from `getUnclippedBoundsInRoot()`.
+- Why failed: `DpRect` exposes `top` and `bottom` edges, not a `height` property.
+- Result: compute `bottom - top`; the zero-height visibility check is unchanged.
+
+## 2026-12-09 — Motion CI 48250260389 (accordion strike 2)
+- Error signature: `assertIsDisplayed` still failed after waiting for nonzero unclipped bounds.
+- Tried: node presence, then nonzero `DpRect` height after fixing the rect API.
+- Why failed: unclipped layout bounds do not prove that AnimatedVisibility's clip transition has revealed the node. A nonzero layout can still be clipped from display.
+- New approaches considered: (1) poll the actual Compose `assertIsDisplayed` condition with `advanceTimeUntil`, then retain the final assertion; (2) wait an arbitrary duration, rejected as another timing guess; (3) remove/change the production accordion transition, rejected because the defect is the test's visibility proxy.
+- Chosen: approach 1, a genuinely different semantic-visibility condition rather than a geometry proxy. VERIFIED by green CI 48252077705; no debug brief was needed.
+
+## 2026-12-09 — Motion CI 48259713611 (modern indication API)
+- Error signatures: unresolved constructor-state references and error-level deprecation of `IndicationInstance`/`rememberUpdatedInstance`.
+- Tried: a custom legacy `Indication` with state-backed instance drawing.
+- Why failed: constructor parameters needed explicit properties, and the resolved Compose version requires `IndicationNodeFactory`/`Modifier.Node` for custom indication.
+- Result: make interaction-state fields explicit and replace the legacy implementation with a themed `IndicationNodeFactory` and `DrawModifierNode`. The node owns interaction collection, hold timers, animation lifecycle, and drawing; no deprecation suppression.
+
+## 2026-12-09 — Motion CI 48271824836 (release/highlight-clear)
+- Error signature: `ComposeTimeoutException` in `longPressShowsHoverAndReleaseClearsIt` after `pressed = false`.
+- Tried: previous agent repeatedly changed startup timing and assumed the hold itself was broken; latest report actually fails at the release/clear condition, not at hold startup.
+- Why failed: hold startup now passes, but the combined `!isHolding && highlight == 0` condition does not reveal which side is stale.
+- Result: split release and highlight-clear into separate `advanceTimeUntil` conditions. This is a diagnostic state-driven change, not a production timing change or an accepted flake. M7a remains in progress until green.
+
+## 2026-12-09 — Hold-to-hover state machine replacement
+- Latest CI evidence: run 48277199282 fails at `LivelyInteractionTest.kt:81`, the `!state.isHolding` condition after release. Therefore held is stale; alpha alone is not the diagnosed cause.
+- New approach (not another timing probe): replace the delay-based timer with pure `HoldHoverStateMachine`, driven explicitly by `withFrameMillis`. It defines early click, completed hover, cancel, scroll, second-finger, re-press, and disposal semantics.
+- Compose wiring uses one shared `IndicationNodeFactory` node with `PointerInputModifierNode` cancel/up/out-of-bounds handling, matching hover/focus exit instances, and finite animations only. No infinite pulse/loop exists.
+- Tests: pure JVM coverage for all transitions plus one thin Compose test with full state in every timeout (held, hovered, focused, alpha, running, autoAdvance, currentTime). Both clear assertions are retained. Reduced motion uses the existing SnapSpec path.
+
+## 2026-12-09 — Motion CI 48290916184 (pointer event names)
+- Error signature: unresolved `PointerEventType.Down` and `PointerEventType.Up` at `LivelyInteraction.kt:303-304`.
+- Tried: used Android MotionEvent-style names in the Compose pointer-node handler.
+- Why failed: the resolved Compose `PointerEventType` exposes `Press` and `Release` (verified with `javap` against the cached 1.12.1 UI artifact).
+- Result: change only those two branches. No behavior change.
+
+## 2026-12-09 — Motion CI 48293545303 (pointer cancel channel)
+- Error signature: unresolved `PointerEventType.Cancel` at `LivelyInteraction.kt:305`.
+- Tried: model cancellation as a `PointerEventType` branch.
+- Why failed: `javap` on the resolved `PointerEventType$Companion` confirms there is no Cancel type; cancellation is delivered through `onCancelPointerInput` instead.
+- Result: remove the invalid branch and keep the dedicated `onCancelPointerInput` implementation. No behavior change.
+
+## 2026-12-09 — Motion CI 48295966293 (synthetic release delivery)
+- Error signature: full diagnostic `held=true, hovered=false, focused=false, highlight=1.0, running=false, autoAdvance=false, testTime=2560ms` after release.
+- Tried: a synthetic `LaunchedEffect(pressed)` to emit `PressInteraction.Release`.
+- Why failed: the release was not delivered to the state machine through that composition-driven path; both real state and alpha remained active. This is a test-emission issue, not an animation loop.
+- Result: emit Press/Release explicitly through the same real `MutableInteractionSource` and `rememberCoroutineScope`, retaining every assertion and full diagnostic. No production behavior or timeout changes. VERIFIED by green CI 48299141816; M7a is complete.
+
+## 2026-12-09 — Motion CI 48314745364 (Crossfade spec type)
+- Error signature: `MotionComponents.kt:134` expected `FiniteAnimationSpec<Float>` but received `FiniteAnimationSpec<T>`.
+- Tried: used the content type parameter as the Crossfade animation-spec type.
+- Why failed: Crossfade animates alpha, so its spec is always Float regardless of the content state type.
+- Result: use `motionSpec<Float>(MotionRole.COLOR)`. No state or layout changes.
+
+## 2026-12-09 — Motion CI 48319860449 (disposal frame before timeout)
+- Error signature: `MotionFeedbackTest.kt:95` reports `dismissed = true` after unmounting.
+- Tried: set `mounted = false`, then advance 3000 ms without producing the disposal frame first.
+- Why failed: with a paused clock, the pending state change had not removed the toast before the 2400 ms auto-dismiss effect resumed. The test was advancing past the timeout before committing disposal.
+- Result: advance one frame immediately after `mounted = false`, then advance past the timeout. This tests actual disposal instead of allowing the timeout to win the race; production behavior and assertions unchanged.
+
+## 2026-12-09 — Motion CI 48328813194 (shared success state)
+- Error signature: `MotionFeedbackTest.kt:96` reports `state.isRunning = true` after disposal.
+- Tried: verify disposal using a separately created `rememberMotionSuccessState` while `MotionSuccessToast` created another internally.
+- Why failed: the test and toast were observing different `Animatable` instances. Auto-dismiss was already fixed, but the observed animation was not necessarily the toast's actual one.
+- Result: add an optional `state` parameter defaulting to `rememberMotionSuccessState(visible)` and inject that same state in tests. Production call sites are unchanged; tests now observe the real toast animation.
+
+## 2026-12-09 — Motion CI 48335465653 (disposal progress)
+- Error signature: `MotionFeedbackTest.kt:99` still reports `isRunning = true` after the shared-state fix.
+- Tried: use `Animatable.isRunning` as the sole proof that work stopped after disposal.
+- Why failed: auto-dismiss is now correctly canceled, but the flag alone does not demonstrate whether the check animation advanced after disposal.
+- Result: capture `state.progress` at the disposal frame and assert it is unchanged after advancing 3000 ms, while retaining the no-auto-dismiss assertion. This is a stronger behavioral check, not a removed/weakened assertion. VERIFIED by green CI 48346039847 after making disposal deterministic with `waitForIdle` and asserting the toast is removed before advancing past timeout.
+
+## 2026-12-10 — Motion CI 48383333472 (segmented indicator)
+- Error signature: `selected=1, indicatorLeft=0.0.dp` after tap and advancing the controlled clock; the regression assertion remains intact.
+- Tried: independent selected-position and drag animations, then removed the animation spec from the `LaunchedEffect` restart keys.
+- Why failed: restart keys were not proven to be the cause. Source inspection now also shows the public `dragState` parameter is shadowed by another remembered state, invalidating test observation and production injection.
+- Result: constraints-based sizing plus a single injected gesture state is the next targeted implementation. The tap/swipe and bounds assertions are not weakened.
+
+## 2026-12-10 — Motion CI 48509977708 (incomplete constraints edit)
+- Error signature: unresolved `segmentWidth` at the drag modifier and unresolved `Box` after replacing the root with `BoxWithConstraints`.
+- Tried: derive segment width in the constraints content scope while retaining the drag modifier on the outer layout.
+- Why failed: content-scope `constraints` are unavailable in the outer modifier argument, and the `Box` import was accidentally replaced instead of adding `BoxWithConstraints`.
+- Result: restore `Box`, place a full-size gesture/layout child inside the constraints scope, and use its locally derived width. This is a compile correction, not a new indicator behavior theory.
+
+## 2026-12-10 — Motion CI 48515657621 (constraints/state approach failed; escalation)
+- Error signature: unchanged `java.lang.AssertionError: selected=1, indicatorLeft=0.0.dp` at `MotionSegmentedControlTest.kt:55`; compilation succeeded.
+- Tried: a genuinely different implementation using direct constraints sizing and a single non-shadowed injected gesture state.
+- Why failed: neither sizing nor gesture-state ownership was sufficient for selected-position animation. The exact animation value/running state is still unobserved, so the root cause remains unconfirmed.
+- Result: STOP further code edits under the anti-loop rule. Full failure and environment are in `.agent/DEBUG_BRIEF.md`; the regression assertions remain unchanged.
+- Future approaches, not attempted: (1) observe the real indicator animation state via an internal injectable state holder, preserving production behavior and all assertions; (2) after diagnosis, use declarative `animateFloatAsState` to remove manual effect lifecycle; (3) only if event/effect ownership is proven faulty, use an explicit internal selection state holder with external-state reconciliation. Option 1 is recommended because it produces evidence rather than another speculative rewrite.
+
+## 2026-12-10 — Motion CI 48521840327 (diagnostic identifies bounds observer)
+- Error signature: `selected=1, composedSelected=1, indicatorLeft=0.0.dp, indicatorPosition=1.0, indicatorRunning=false, dragOffset=0.0, dragRunning=false, dragging=false, autoAdvance=false, testTime=2208ms`.
+- Result: the selection effect and animation are proven to complete. The stale zero is the test's semantics bounds, not an unstarted/stuck animation.
+- Actual cause: `indicatorModifier` (containing `testTag`) is applied before `offset`; Compose's `SemanticsNode` reports bounds from that outer semantics coordinator, excluding later offset modifiers. Move `indicatorModifier` after `offset` so the identical position/bounds assertions observe the moved surface. No animation timing or assertion is changed.
+- Evidence: AndroidX `SemanticsNode.findCoordinatorToGetBounds` source linked in RESEARCH.md.
+- Resolution: CI 48525789274 is green at `08769ea` with the original tap/swipe/bounds expectations intact. No further fix is needed.
+
+## 2026-12-11 — Cape CI 48722941873 (nullable paint, strike 1)
+- Error signature: `PlayerModel3DKt.kt:287 Argument type mismatch: actual type is 'Paint?', but 'Paint' was expected`.
+- Tried: select the nullable cape paint inline after skipping cape faces when no paint exists.
+- Why failed: the compiler cannot infer the runtime guard's non-null invariant through the inline conditional.
+- Result: use `requireNotNull(capePaint)` only for the already-guarded cape branch. This is the exact type fix; no rendering or test behavior changes.
+
+## 2026-12-11 — Theme CI 48726678327 (obsolete interpolation test, strike 1)
+- Error signature: `ThemeColorSchemeTest.kt:26 Unresolved reference 'lerpColorScheme'` plus cascading inference errors.
+- Tried: removed the old per-frame interpolation helper while migrating to exact old/new circular reveal, but missed its existing all-role test.
+- Why failed: the production code compiled, but the test still referenced the deleted helper and expected fractional color schemes that intentionally no longer exist.
+- Result: migrate the test to real `ThemeTransitionState` with `snap()`. Preserve all 48 role assertions, now requiring exact initial/selected schemes rather than deleting the test or restoring an unused production helper.
+
+## 2026-12-11 — Theme CI 48727563096 (test clocks and offline SDKs, strike 2)
+- Error signatures: `MonotonicFrameClock is not available`; theme progress/selected scheme not installed after assumed frames; splash API 26/31 `Path is not a file` for Robolectric jars.
+- Tried: a plain `runTest` around `Animatable.animateTo(snap())` and fixed frame advances after target changes. Splash test requested two SDKs while the offline directory contained only API 34.
+- Why failed: even snap animation requires a frame clock; paused Compose tests need effect startup observed before timing. `robolectric.dependency.dir` disables downloading and therefore needs every requested jar explicitly.
+- New approaches considered: (1) use the real Compose test clock with state-driven effect-start conditions and declare the exact API 26/31 jars; (2) write a custom `MonotonicFrameClock` and allow network fetching, rejected as unnecessary new infrastructure; (3) change production effects to snapshotFlow and test only API 34, rejected because it changes production without evidence and weakens splash coverage.
+- Chosen: approach 1. It fixes harness lifecycle and hermetic dependency inputs, not production timing or assertions. Sources: official MainTestClock docs already in RESEARCH.md and Robolectric dependency-dir guidance https://robolectric.org/blog/2023/11/11/improving-android-all-downloading/.
+
+## 2026-12-11 — Theme CI 48729505390 (escalation)
+- Error signatures: state-driven Compose waits still time out; API 26/31 jars remain absent after declaration.
+- Tried: real Compose clock + `advanceTimeUntil` effect conditions and adding exact SDK dependencies to the existing Copy configuration.
+- Why failed: new tests still mutate target state directly, unlike all existing passing interaction tests that use `composeRule.runOnIdle`. The Copy task executes but its output directory contains only API 34; configuration vs stale output is not yet distinguished.
+- Result: STOP further edits. `.agent/DEBUG_BRIEF.md` records the exact evidence and next test-only/run-build diagnostic. Next resume should use `runOnIdle` for all target/mode/mounted mutations and print the resolved configuration filenames once in CI before changing the SDK task kind.
+
+## 2026-12-11 — R5 resume run 1/4, CI 48733734125 (strike 1)
+- Error signatures: theme t=0 expected progress 0 but was 1; splash API 26/31 jars still absent.
+- Evidence: CI printed configuration `robolectricSdk`, resolved only API 34, and produced only API 34. Maven Central publishes both added artifacts. No task filter exists. Gradle officially resolves multiple versions of one module in one configuration to the highest version: https://docs.gradle.org/current/userguide/graph_resolution.html.
+- Result: jar root cause is highest-version conflict plus unnecessary multi-SDK test coverage. Per instruction, pin splash test to API 34, remove API 26/31 declarations and diagnostics, retain the working single-SDK configuration.
+- Theme result: `runOnIdle` is applied, but the full-motion test can still inherit host scale/spec behavior. Isolate full motion with `ForceOff`, use `System` only for the actual scale-0 section, and retain full t=0 diagnostics for the next run. This is run 2/4, not another production animation change.
+
+## 2026-12-11 — R5 resume run 2/4, CI 48735347293 (strike 2)
+- Error signature: `progress=1.0, selected=false, activeLayer=0, clock=32ms`; splash SDK failure is gone.
+- Tried: `runOnIdle` for Compose mutations plus ForceOff full-motion/System scale-0 isolation and API34-only Robolectric coverage.
+- Why failed: this proves the transition never receives the selected scheme; it is not host scale or a 375 ms timing issue. The remaining ambiguity is recomposition vs effect restart.
+- New approaches: (1) add `composedTarget` to the existing failure and distinguish no-recomposition from effect failure without production edits; (2) if composed target updates, use a Flow/effect-lifecycle approach after research; (3) if it does not, make the test's state observation match passing Compose tests instead of changing production. Choose approach 1 for run 3/4; it produces decisive evidence in one run.
+
+## 2026-12-11 — R5 resume run 3/4, CI 48736722508 (no recomposition)
+- Error signature: `selected=false, composedSelected=false, activeLayer=0`.
+- Result: the effect is not the primary failure; the test composition never observes the selected target. Unlike passing project tests, the thin test had no real UI read of that target.
+- Final allowed approach for run 4/4: read the target through real Material `Text`, assert the selected text exists after the two startup frames, then keep every progress/radius/content assertion. This is a genuinely different test-scope correction, not a delay or production change. If this fails, stop and report rather than exceeding four runs.
+
+## 2026-12-11 — R5 resume run 4/4, CI 48738640478 (budget exhausted)
+- Error signature: `Failed: assertExists` for selected target text, before any progress assertion.
+- Tried: a real Material UI read of `target.background` after `runOnIdle` mutation and two startup frames.
+- Why failed: even direct UI text does not recompose, so the selected ColorScheme never reaches composition. This rules out the theory that merely adding a UI node would fix state observation.
+- Result: STOP. No fifth run, no further code edit, and no APK. Robolectric is fixed via highest-version conflict diagnosis + API34-only coverage. Compose root cause remains unconfirmed; DEBUG_BRIEF records a primitive/enum-state diagnostic for a future budget.
+
+## 2026-12-11 — R5 data-flow run 1/4, CI 48745617511 (compile only)
+- Error signature: unresolved `identityHashCode` at four test call sites.
+- Tried: use Kotlin's unqualified identity hash helper for the requested store identity diagnostic.
+- Why failed: on this JVM/Kotlin stack the function is `System.identityHashCode`, not a resolved top-level Kotlin function. The test did not execute, so no data-flow hypothesis was answered.
+- Result: replace only those calls with `System.identityHashCode`. Also set debug assemble `if: always()` per new user instruction so a red focused test can still produce an explicitly UNVERIFIED APK; release job behavior is unchanged.
+
+## 2026-12-11 — R5 data-flow run 2/4, CI 48746670518 (wrong easing expectation)
+- Error signature: `expected about half progress`, actual `progress=0.79027116`, `testTime=416ms`.
+- Diagnostic answer: store and composed IDs are both URBAN; holder/write/read identity hashes are identical; merged and unmerged semantics both show `theme-probe:URBAN`; activeLayer=1 and autoAdvance=false. This rules out different instances, bypassed observable, read-once/provider shadow, old-content-only display, and uncontrolled Flow dispatcher as causes of the composition failure.
+- Why failed: the test expected 0.30..0.70 at 384 elapsed ms, but the actual standard-eased value is 0.79027116. Time halfway is not eased-progress halfway.
+- Result: compute expected progress with `MotionEasing.standard.transform(elapsed/750)` and assert it to 0.001. Production animation is correct and unchanged. Debug APK assembled successfully as artifact 16500998669 for the explicitly unverified handoff if needed.
+- Resolution: focused CI 48748678296 green, then full CI 48749882150 green at `5319ea2` with final APK artifact 16503305908. R5 harness problems resolved; no remaining failure.
+
+## 2026-12-11 — Six-item batch CI 48765554883 (test rule receiver, strike 1)
+- Error signature: `SkinCustomizationDialogTest.kt:138 Unresolved reference 'activity' on receiver of type 'ComposeContentTestRule'`.
+- Tried: read the host window through the generic ComposeContentTestRule.
+- Why failed: that interface does not expose an Activity; production compiled and no test executed.
+- Result: use `createAndroidComposeRule<ComponentActivity>()` for the dialog suite, exposing the actual host Activity for root-insets assertions. No production or assertion change.
+
+## 2026-12-11 — Six-item CI 48767196738 (window ownership)
+- Error signature: `leaving fullscreen must restore system bars` fails; hidden-during-fullscreen assertion and other batch tests pass.
+- Tried: restore through a ContextWrapper walk during DisposableEffect disposal.
+- Why failed: that walk can select the dialog window being destroyed rather than the activity window, leaving the host's bars hidden.
+- Result: use `LocalActivity.current?.window` for both hide and restore. This is a window-ownership correction, not another test-rule or timing change.
+
+## 2026-12-11 — Six-item CI 48769002331 (strike 2; insets teardown ordering)
+- Error signature: restored root insets remain hidden despite LocalActivity ownership.
+- Tried: immediate `show(systemBars)` and `decorFitsSystemWindows=true` in DisposableEffect.
+- Why failed: restoration can run before the fullscreen dialog finishes teardown, and forcing `true` also contradicts MainActivity's edge-to-edge configuration.
+- New approaches considered: (1) post activity restoration after teardown, preserve edge-to-edge, and requestApplyInsets; (2) abandon the insets regression and assert only implementation calls, rejected because it would not prove visible bars; (3) add more production state callbacks, rejected without evidence they are needed.
+- Chosen: approach 1, a teardown/insets-dispatch correction. If it fails, stop rather than repeat window edits.
+
+## 2026-12-11 — Six-item CI 48770807641 (escalation)
+- Error signature: restored root insets still fail `isVisible(systemBars())` after posted LocalActivity restore and requestApplyInsets.
+- Tried: two different production approaches—activity-window ownership and post-teardown insets dispatch.
+- Result: STOP further production edits. DEBUG_BRIEF documents all attempts and recommends observing actual insets delivery/dispose calls before another approach. F3/F4 and M3 audit remain local/uncommitted; no green integrated APK is claimed.

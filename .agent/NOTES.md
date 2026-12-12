@@ -52,3 +52,4 @@
 - `browseVersionOptions` lists every cached Minecraft version in a 220dp scroll panel; there is no type-ahead inside the panel.
 - Import local still only shows a "started" toast (pre-existing unimplemented path).
 - `.agent/` changes remain uncommitted per operating rules.
+- Unrelated untracked `.agent/icons-task/` and `.icon-work/` directories appeared during motion work; not read for implementation and not staged or modified.

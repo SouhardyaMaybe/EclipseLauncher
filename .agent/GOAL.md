@@ -11,7 +11,49 @@ Implement a coherent, purposeful Material 3 motion system throughout EclipseLaun
 
 ## OUT OF SCOPE
 - A separate library repository or new dependency.
-- Advanced decorative effects without a product use case, sensor parallax, Lottie/Rive, screenshots, or claims about the user's phone.
+- Sensor parallax, Lottie/Rive, screenshots, or claims about the user's phone.
 - Layout, feature, navigation-structure, data, signing, or unrelated bug-fix changes.
 - Local Gradle builds/tests. All verification runs in GitHub Actions through `gh`.
-- Implementing every technique named in the brief where it would be arbitrary or distracting.
+- Expensive continuous decoration or motion that obscures content, blocks actions, or ignores reduced-motion settings.
+
+## 2026-12-09 expansion
+- Cover every default Material/raw clickable with press and hold-to-hover feedback through the shared indication system.
+- Add mobile long-press hover visuals, success toast/check animations, and crossfades for settings/tab state.
+- Audit and report exact existing and newly used icon sources.
+
+## 2026-12-10 phone-feedback continuation
+- Fix segmented-indicator continuity without weakening tap/swipe/bounds regression coverage.
+- Verify the stronger press/hold feedback in CI.
+- Document the verified SkinWalker cape path; do not implement cape rendering without a separately scoped decision.
+
+## 2026-12-10 new approved scope (supersedes the cape-only-audit limitation)
+- Restore only Content Manager tab-button behavior from `origin/main`; do not roll back other motion work.
+- Add local-account Pick/Clear Cape controls and render stored/Microsoft capes behind the player with correct geometry, UVs, posing, and lifecycle.
+- Research Zalith Launcher 2 and Xiaomi motion approaches; apply only purposeful, performant techniques compatible with the existing app-local motion system.
+- Add a clean, fast Android splash experience without an artificial loading delay.
+- Replace the theme change with a polished 750 ms terraform-inspired transition, with reduced-motion behavior and controlled-clock tests.
+
+### New OUT OF SCOPE
+- Rolling back unrelated screens, shared motion, accessibility, or feedback.
+- Copying GPL implementation code, adding decorative continuous work, promising literal zero dropped frames, screenshots, or local Gradle execution.
+- Artificial splash delays or blocking startup on network/data work.
+
+## 2026-12-11 follow-up scope (new user instructions supersede earlier duration constraints)
+- Replace Content Manager auto-switch-to-installed behavior with a cumulative new-download badge on Installed; clear it when Installed is tapped.
+- Match Pick Cape styling to Pick Skin and verify/report all accepted legacy/HD cape dimensions and rendering rules.
+- Use a 450 ms splash exit with a real Material 3 determinate progress indicator beneath the crescent; the requested duration now overrides the earlier no-delay preference.
+- Slow the theme reveal from 750 ms to 1000 ms, add more deterministic square particles and obvious transformation overlays at the top of the app content layer.
+- Restore system bars correctly after fullscreen/back/dispose and audit other system-bar hiding paths.
+- Produce a sourced M3 element audit covering icons, indicators, toggles, sliders, deprecated overloads, and custom/native elements.
+
+### New OUT OF SCOPE
+- System-window overlay permissions or claiming to animate above Android system bars.
+- Unrelated M3 rewrites unless required by these six items; the audit reports rather than automatically migrates other components.
+- Local Gradle, screenshots, phone-performance claims, or test-count reporting.
+
+## 2026-12-12 preservation and confirmed follow-up scope
+- Preserve all current local work on `wip/system-bars`; do not merge red work or change `main`.
+- Centralize system-bar policy and controller with reapplication on resume/focus/config/dialog/dispose; use fake-controller tests, max 2 CI runs, then move on if red.
+- Trace and fix Dynamic Material You refresh/fallback using dynamic APIs, configuration changes, debug-only accent diagnostics, and WallpaperManager fallback only if system accents do not update.
+- First inventory, then migrate only loading indicators, progress bars, toggles, and sliders in separate CI batches. Keep mod-loader brand PNGs and unconfirmed native/generic/custom shells untouched.
+- Migrate only the confirmed directional icons to AutoMirrored variants.

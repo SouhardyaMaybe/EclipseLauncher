@@ -20,7 +20,7 @@ The implementation is app-local under `app/src/main/java/me/shadow/eclipselaunch
 | `ICON_MORPH` | Caret/icon state changes |
 | `PROGRESS` | Accurate progress changes |
 | `GESTURE_RELEASE` | Settling after direct manipulation |
-| `THEME` | The 750 ms circular old/new theme reveal |
+| `THEME` | The 1000 ms circular old/new theme reveal |
 
 Call sites use `motionSpec<T>(role)` or higher-level primitives; they do not create raw `tween`, `spring`, `keyframes`, or `infiniteRepeatable` specs. A genuinely exceptional value requires a nearby `@MotionOverride(reason = "...")`. CI enforces this with `:app:checkMotionSpecs`.
 
@@ -44,7 +44,7 @@ The system animator duration scale is honored. At zero scale—or when reduced m
 - `MotionNavigation`: forward cover from the right, back restore from the left, plus predictive-back handling.
 - `motionListItem`: keyed instance/account insertion, removal, and placement. Do not use it without stable keys.
 - `motionHorizontalDrag`: direct horizontal input with bounds, cancellation, release targets, and disposal. The shared segmented primitive retains tap alternatives; Content Manager intentionally uses the original simple tap-only buttons.
-- Theme changes: a 750 ms expanding circle reveals the selected theme inside while the previous recorded theme remains outside. Alternating `GraphicsLayer` display lists avoid two live app compositions, and a cached deterministic square pattern textures the edge. Content identity is preserved.
+- Theme changes: a 1000 ms expanding circle reveals the selected theme inside while the previous recorded theme remains outside. Alternating `GraphicsLayer` display lists avoid two live app compositions. A cached deterministic square pattern, low-alpha wash, and expanding rings texture the top content layer. Content identity is preserved.
 - Task status colors: role-based interpolation without replacing component identity.
 - `rememberLivelyIndication`: one shared indication node for default Material/raw clickables. It supplies a touch-point press bloom plus pointer-hover, keyboard-focus, and mobile hold-to-hover visuals. `HoldHoverStateMachine` owns timer, release, scroll, second-finger, re-press, and cancellation semantics; it is pure Kotlin and driven by `withFrameMillis`.
 - `MotionSuccessToast`: a polite text toast with a drawn checkmark. Its check animation and auto-dismiss timer stop on disposal. Reduced motion resolves the check immediately.

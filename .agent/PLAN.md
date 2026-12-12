@@ -2,12 +2,48 @@
 
 - [x] Create the `motion-library` branch and inventory the approved design/map.
 - [x] Review the failed implementation and identify the incorrect APIs and process violations.
-- [ ] M1 verified foundation: real Material specs, roles, overrides, reduced motion, press/disclosure primitives, controlled-clock tests, green CI.
-- [ ] M2 shared feedback: integrate foundation with theme and reusable controls; preserve structure/behavior; green CI and APK.
-- [ ] M3 navigation and overlays: Navigation 3 directional transitions, dialogs/dropdowns/disclosure; green CI and APK.
-- [ ] M4 lists and meaningful state changes: item appearance/reorder where justified, accurate progress, no decorative stagger everywhere; green CI and APK.
-- [ ] M5 direct manipulation only where it improves existing workflows; cancellation, velocity, bounds, alternatives; green CI and APK.
-- [ ] M6 final motion audit: raw-spec consistency check, corrected motion notes/docs, accessibility/performance review, final green CI/APK and phone-test steps.
+- [x] M1 verified foundation: real Material specs, roles, overrides, reduced motion, press/disclosure primitives, controlled-clock tests. CI 48053838871 green; APK artifact 16164212147.
+- [x] M2 shared feedback: theme, primary controls, emote expansion. CI 48079360201 green; APK artifact 16176279237.
+- [x] M3 navigation and overlays: directional transitions, tasks/account dialogs, disclosure. CI 48120281586 green; APK artifact 16194599464.
+- [x] M4 lists and state changes: keyed instance/account motion and task status color. CI 48132101004 green; APK artifact 16200636311.
+- [x] M5 direct manipulation: segmented-control drag, cancellation, velocity/bounds, tap alternatives. CI 48235652451 green; APK artifact 16251359451.
+- [x] M6 final motion audit: raw-spec CI gate, corrected notes, `docs/MOTION.md`, accessibility/performance review. CI 48252077705 green; APK artifact 16259441666.
+
+- [x] M7a interaction-wide feedback: shared lively indication, mobile hold-to-hover, focus/hover, controlled-clock tests. CI 48299141816 green; APK artifact 16282062279.
+- [x] M7b success and state motion: success toast/check, settings/tab crossfades, controlled-clock tests. CI 48346039847 green; APK artifact 16305788216.
+- [x] M7c final expanded audit and exact icon-source report. CI 48350305479 green; APK artifact 16306474154; `docs/ICON_AUDIT.md` complete.
+
+- [x] M8a fix Content Manager tab indicator continuity: independent selected/drag positions, constraints sizing, one gesture state, and post-offset semantics/bounds. CI 48531774792 green with tap/swipe/bounds assertions intact.
+- [x] M8b stronger press/hold feedback: press scale 0.94, bloom alpha 0.22, highlight fill 0.14, border alpha 0.70; CI 48531774792 green. Phone-perceived visibility remains for user verification.
+- [x] M8c SkinWalker cape audit: download/storage/decode support exists, but no cape bitmap reaches the renderer and no cape geometry/render path exists. No motion-only fix is justified; rendering requires a separately scoped feature.
 
 ## Current phase
-M1. Do not expand to screens until the verified foundation is green.
+M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400285586; M1-M7c remain complete.
+
+## 2026-12-10 follow-up plan
+- [x] R1 restored `origin/main` Content Manager buttons exactly; no other rollback. CI 48544409568 green; APK artifact pending final integrated build.
+- [x] R2 cape controls/rendering complete: body-attached six-face geometry, exact UVs, separate texture, legacy/HD handling, async loading and tests. CI 48723786716 green.
+- [x] R3 researched ZL2/Xiaomi and applied centralized physics, draw-phase work, cached geometry, finite animations, and reusable renderer buffers without claiming zero dropped frames.
+- [x] R4 native crescent splash complete with no artificial delay, reduced-motion exit and API 26/31 configuration tests. CI 48724353922 green.
+- [x] R5 exact 750 ms circular old/new theme reveal, deterministic square edge, pure scheme/math tests, real Store/Flow wiring and scale-0 behavior. Full CI 48749882150 green.
+- [x] R6 final scope/performance/accessibility audit complete. Full CI 48749882150 and debug APK artifact 16503305908; `main` unchanged and no source changes uncommitted.
+
+## 2026-12-11 six-item follow-up
+- [ ] F1 trace install completion/tab state; add cumulative badge and Installed-tap clearing with UI tests.
+- [ ] F2 match Pick Cape color; verify legacy/HD dimensions, validation, UV mapping, and tests.
+- [ ] F3 implement a 450 ms splash with an M3 progress indicator and reduced-motion handling.
+- [ ] F4 use a 1000 ms reveal with more deterministic particles and top-content transformation overlays; update pure/wiring tests.
+- [ ] F5 audit system-bar hiding and restore bars on fullscreen exit/back/dispose; add regression coverage.
+- [ ] F6 inventory M3 and non-M3/deprecated/custom elements with file:line evidence; report without unrelated migrations.
+- [ ] F7 final full CI audit and debug APK.
+
+## 2026-12-12 preservation and follow-up plan
+- [ ] P0 commit and push all current local work on `wip/system-bars` (unrelated icon-work directories excluded).
+- [ ] P1 audit every system-bar mutation and centralize policy/controller with fake-controller lifecycle tests; max 2 CI runs, then proceed with diagnostics if red.
+- [ ] P2 trace Dynamic theme end-to-end, add configuration/wallpaper-aware color resolution and debug-only accent values with pure fallback tests.
+- [ ] P3 write `.agent/analysis/M3_SCOPE_INVENTORY.md` with every loading/progress/toggle/slider site and intentional exception.
+- [ ] P4 migrate loading indicators with CI; preserve real loading state and brand logos.
+- [ ] P5 migrate progress indicators/lambda overloads with CI and real range-info assertions.
+- [ ] P6 migrate toggles with whole-row semantics with CI.
+- [ ] P7 migrate SliderState live/commit behavior with CI, then AutoMirrored icons.
+- [ ] P8 final full CI, claims/evidence report, APK, and exact phone-test steps.
