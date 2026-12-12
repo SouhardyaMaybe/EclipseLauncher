@@ -12,6 +12,7 @@
 - Progress CI 48943743298 failed only test compilation on a wrong SemanticsMatcher package. Corrected to `androidx.compose.ui.test.SemanticsMatcher`; production lambda migration unchanged.
 - Progress CI 48947931423 then failed on the unnecessary top-level `onNode` import. Strike 2 resolved by using the provider member directly, consistent with existing tests. No production changes.
 - P5 CI 48949141467 is GREEN at `5c1dfb5`: real 0.42 progress range and no deprecated Float overload remain. P6 whole-row toggle roles/callbacks and real click tests implemented.
+- P6 CI 48950011457 is GREEN at `b673977`: switch/radio rows flip/select once with correct roles, and source contracts cover all confirmed toggle paths. P7 SliderState live/commit implementation and drag test ready.
 
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.

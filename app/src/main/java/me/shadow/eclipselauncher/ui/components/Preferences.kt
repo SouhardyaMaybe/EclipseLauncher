@@ -32,7 +32,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import androidx.compose.material3.SliderState
+import androidx.compose.runtime.LaunchedEffectimport androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -180,9 +181,21 @@ fun SliderPreference(
     step: Int,
     suffix: String,
     onValueChange: (Int) -> Unit,
+    onValueChangeFinished: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val current = value.coerceIn(valueRange.first, valueRange.last)
+    val sliderState = remember(valueRange) {
+        SliderState(
+            value = current.toFloat(),
+            steps = 0,
+            trackRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
+        )
+    }
+    LaunchedEffect(current) {
+        sliderState.value = current.toFloat()
+    }
+    val liveCurrent = (sliderState.value / step).toInt() * step
     Column(
         modifier = modifier
             .then(cardModifier())
@@ -203,19 +216,22 @@ fun SliderPreference(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "$summary · $current$suffix",
+                    text = "$summary · $liveCurrent$suffix",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         Slider(
-            value = current.toFloat(),
-            onValueChange = { onValueChange((it / step).toInt() * step) },
-            valueRange = valueRange.first.toFloat()..valueRange.last.toFloat(),
+            state = sliderState,
+            onValueChange = { newValue ->
+                val snapped = (newValue / step).toInt() * step
+                sliderState.value = snapped.toFloat()
+                onValueChange(snapped)
+            },
+            onValueChangeFinished = onValueChangeFinished,
             // steps = 0 draws a continuous track with no step dots / notches;
             // values still snap to [step] via onValueChange above.
-            steps = 0,
             modifier = Modifier.fillMaxWidth(),
         )
     }
