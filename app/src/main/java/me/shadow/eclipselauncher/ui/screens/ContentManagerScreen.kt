@@ -106,6 +106,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -878,7 +879,7 @@ private fun PaginationPill(
 /** Full-list loading state: M3 expressive indicator over the result area. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ListLoadingOverlay() {
+internal fun ListLoadingOverlay() {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -886,11 +887,13 @@ private fun ListLoadingOverlay() {
         contentAlignment = Alignment.Center,
     ) {
         LoadingIndicator(
-            modifier = Modifier.size(56.dp),
+            modifier = Modifier.size(56.dp).testTag(CONTENT_LOADING_TAG),
             color = MaterialTheme.colorScheme.secondary,
         )
     }
 }
+
+internal const val CONTENT_LOADING_TAG = "content-loading-indicator"
 
 private const val BROWSE_PAGE_SIZE = 25
 
