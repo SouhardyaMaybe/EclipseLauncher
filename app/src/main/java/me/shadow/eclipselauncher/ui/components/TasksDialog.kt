@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -260,15 +261,17 @@ private fun TaskRow(
     }
 }
 
+internal fun taskStatusColor(status: TaskStatus, scheme: ColorScheme): Color = when (status) {
+    TaskStatus.RUNNING -> scheme.primary
+    TaskStatus.PAUSED -> scheme.tertiary
+    TaskStatus.DONE -> scheme.secondary
+    TaskStatus.FAILED -> scheme.error
+    TaskStatus.CANCELLED -> scheme.onSurfaceVariant
+}
+
 @Composable
 private fun StatusDot(status: TaskStatus) {
-    val color = when (status) {
-        TaskStatus.RUNNING -> Color(0xFF8FE875)
-        TaskStatus.PAUSED -> Color(0xFFF0C674)
-        TaskStatus.DONE -> Color(0xFF6BCf4F)
-        TaskStatus.FAILED -> Color(0xFFFF8A80)
-        TaskStatus.CANCELLED -> Color(0xFF9E9E9E)
-    }
+    val color = taskStatusColor(status, MaterialTheme.colorScheme)
     val animatedColor by animateColorAsState(
         targetValue = color,
         animationSpec = motionSpec<Color>(MotionRole.COLOR),

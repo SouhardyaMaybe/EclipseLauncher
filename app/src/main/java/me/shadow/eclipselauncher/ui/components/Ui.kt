@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -35,7 +36,7 @@ import me.shadow.eclipselauncher.data.MediaStorage
 import android.graphics.BitmapFactory
 
 /** Deterministic per-name tint so tiles are recognisable at a glance. */
-private val tilePalette = listOf(
+internal val tilePalette = listOf(
     Color(0xFF3B8526),
     Color(0xFF2F6B1E),
     Color(0xFF47484A),
@@ -71,6 +72,16 @@ fun loaderNameString(loader: LoaderKind): String = when (loader) {
     LoaderKind.OPTIFINE -> "OptiFine"
 }
 
+/** Pick the readable option instead of insisting every tile wants white text. */
+internal fun tileTextColor(background: Color): Color {
+    fun contrastWith(other: Color): Float {
+        val lighter = maxOf(background.luminance(), other.luminance())
+        val darker = minOf(background.luminance(), other.luminance())
+        return (lighter + 0.05f) / (darker + 0.05f)
+    }
+    return if (contrastWith(Color.Black) >= contrastWith(Color.White)) Color.Black else Color.White
+}
+
 /** A rounded single-letter tile: the default icon for accounts/instances. */
 @Composable
 fun LetterTile(
@@ -89,7 +100,7 @@ fun LetterTile(
     ) {
         Text(
             text = initial,
-            color = Color.White,
+            color = tileTextColor(color),
             fontSize = (size.value * 0.42f).sp,
             fontWeight = FontWeight.SemiBold,
         )
