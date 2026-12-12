@@ -53,8 +53,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.ListAlt
-import androidx.compose.material.icons.filled.Article
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.DropdownMenu
@@ -172,7 +172,7 @@ fun HomeScreen(
                 // Tasks button: only visible when a task is queued or running
                 if (hasActiveTasks) {
                     HeaderButton(
-                        icon = Icons.Filled.ListAlt,
+                        icon = Icons.AutoMirrored.Filled.ListAlt,
                         contentDescription = stringResource(R.string.cd_tasks),
                         onClick = onOpenTasks,
                     )
@@ -190,7 +190,7 @@ fun HomeScreen(
                 )
                 // Logs: placeholder — does nothing
                 HeaderButton(
-                    icon = Icons.Filled.Article,
+                    icon = Icons.AutoMirrored.Filled.Article,
                     contentDescription = stringResource(R.string.utils_manage_logs),
                     onClick = { /* TODO: wire in logs step */ },
                 )

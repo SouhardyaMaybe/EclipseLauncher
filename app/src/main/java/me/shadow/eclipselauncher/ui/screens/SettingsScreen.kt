@@ -69,7 +69,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.RotateRight
+import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Security
@@ -577,7 +577,7 @@ private fun ControlSettings(settings: SettingsStore) {
         if (gyroAvailable) {
             SectionHeader(text = stringResource(R.string.settings_gyro_header))
             PreferenceSwitch(
-                icon = Icons.Filled.RotateRight,
+                icon = Icons.AutoMirrored.Filled.RotateRight,
                 title = stringResource(R.string.settings_enable_gyro),
                 summary = stringResource(R.string.settings_enable_gyro_summary),
                 checked = enableGyro,

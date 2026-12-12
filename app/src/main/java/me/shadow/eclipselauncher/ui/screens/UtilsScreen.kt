@@ -35,7 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Javascript
@@ -195,7 +195,7 @@ private fun UtilsRoot(
         onClick = onOpenContent,
     )
     PreferenceRow(
-        icon = Icons.Outlined.Article,
+        icon = Icons.AutoMirrored.Outlined.Article,
         title = stringResource(R.string.utils_manage_logs),
         summary = stringResource(R.string.utils_manage_logs_summary),
         onClick = onOpenLogs,
@@ -493,7 +493,7 @@ private fun LogsPage(logs: Logs) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Article,
+                    imageVector = Icons.AutoMirrored.Outlined.Article,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(20.dp),

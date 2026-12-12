@@ -68,7 +68,7 @@ class SliderPreferenceTest {
         assertEquals(value.toFloat(), range.current, 0.001f)
 
         val source = File("src/main/java/me/shadow/eclipselauncher/ui/components/Preferences.kt").readText()
-        assertFalse("deprecated Slider(value = ...) overload remains", source.contains("value = current.toFloat()"))
+        assertFalse("deprecated Slider(value = ...) overload remains", Regex("Slider\\(\\s*value\\s*=").containsMatchIn(source))
         assertTrue(source.contains("SliderState"))
         assertTrue(source.contains("onValueChangeFinished = onValueChangeFinished"))
     }

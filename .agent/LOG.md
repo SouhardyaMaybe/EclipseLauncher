@@ -14,6 +14,7 @@
 - P5 CI 48949141467 is GREEN at `5c1dfb5`: real 0.42 progress range and no deprecated Float overload remain. P6 whole-row toggle roles/callbacks and real click tests implemented.
 - P6 CI 48950011457 is GREEN at `b673977`: switch/radio rows flip/select once with correct roles, and source contracts cover all confirmed toggle paths. P7 SliderState live/commit implementation and drag test ready.
 - Slider CI 48951124110 failed compilation only on a joined LaunchedEffect/Switch import line. Restored separate imports before rerunning; no SliderState behavior change.
+- Slider CI 48954518430 passed the actual drag/live/completion checks but failed only an over-broad source guard that also matched SliderState construction. Narrowed guard to the deprecated Slider call shape and included confirmed AutoMirrored icons in the final batch.
 
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.

@@ -331,3 +331,9 @@
 - Tried: add LaunchedEffect immediately before the existing Switch import.
 - Why failed: the replacement joined the two imports into one invalid line; production did not compile.
 - Result: restore separate `LaunchedEffect` and `Switch` imports. SliderState implementation unchanged.
+
+## 2026-12-12 — Slider CI 48954518430 (source guard false positive)
+- Error signature: source guard flags `value = current.toFloat()` after the real drag/release test already passed.
+- Tried: reject that raw string to prove the deprecated Slider overload was gone.
+- Why failed: the same text is valid in the new SliderState constructor, so the guard was a false positive, not a production defect.
+- Result: narrow the guard to `Slider(value = ...)` call syntax. Keep the real live-value, completion-once, and final-range assertions unchanged.
