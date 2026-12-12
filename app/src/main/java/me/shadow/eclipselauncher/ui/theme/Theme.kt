@@ -49,74 +49,61 @@ private val EclipseFontFamily: FontFamily by lazy {
 }
 
 /**
- * Eclipse dark palette — pure black canvas with deep blue primary. Neither
- * violet nor purple.
- */
-internal val EclipseDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF1565C0),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF0D47A1),
-    onPrimaryContainer = Color(0xFFFFFFFF),
-    secondary = Color(0xFF64B5F6),
-    onSecondary = Color(0xFF000000),
-    secondaryContainer = Color(0xFF121212),
-    onSecondaryContainer = Color(0xFFBBBBBB),
-    tertiary = Color(0xFF64B5F6),
-    onTertiary = Color(0xFF000000),
-    tertiaryContainer = Color(0xFF121212),
-    onTertiaryContainer = Color(0xFF64B5F6),
-    background = Color(0xFF000000),
-    onBackground = Color(0xFFFFFFFF),
-    surface = Color(0xFF121212),
-    onSurface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFF1E1E1E),
-    onSurfaceVariant = Color(0xFFBBBBBB),
-    surfaceTint = Color(0xFF1565C0),
-    outline = Color(0xFF2C2C2C),
-    outlineVariant = Color(0xFF3A3A3A),
-    error = Color(0xFFFF8A80),
-    onError = Color(0xFF000000),
-    errorContainer = Color(0xFFC93636),
-    onErrorContainer = Color(0xFFFFFFFF),
-    scrim = Color.Black,
-)
-
-/**
- * Eclipse light palette — white canvas with deep blue primary.
+ * Light is Urban ash in daylight: warm porcelain surfaces, graphite accents,
+ * and explicit roles for every M3 container. Not a photo-negative dark theme.
  */
 internal val EclipseLightColorScheme = lightColorScheme(
-    primary = Color(0xFF1565C0),
+    primary = Color(0xFF5E5E5F),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE3F2FD),
-    onPrimaryContainer = Color(0xFF003366),
-    secondary = Color(0xFF64B5F6),
-    onSecondary = Color(0xFF000000),
-    secondaryContainer = Color(0xFFE3F2FD),
-    onSecondaryContainer = Color(0xFF000000),
-    tertiary = Color(0xFF64B5F6),
-    onTertiary = Color(0xFF000000),
-    tertiaryContainer = Color(0xFFE3F2FD),
-    onTertiaryContainer = Color(0xFF000000),
-    background = Color(0xFFFFFFFF),
-    onBackground = Color(0xFF000000),
-    surface = Color(0xFFF5F5F5),
-    onSurface = Color(0xFF000000),
-    surfaceVariant = Color(0xFFE0E0E0),
-    onSurfaceVariant = Color(0xFF424242),
-    surfaceTint = Color(0xFF1565C0),
-    outline = Color(0xFFBDBDBD),
-    outlineVariant = Color(0xFFCFD8DC),
-    error = Color(0xFFB3261E),
+    primaryContainer = Color(0xFFAEAEAE),
+    onPrimaryContainer = Color(0xFF222324),
+    secondary = Color(0xFF5F5E5E),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFE8E6E5),
+    onSecondaryContainer = Color(0xFF4A4A4A),
+    tertiary = Color(0xFF615D5F),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFB2ADAF),
+    onTertiaryContainer = Color(0xFF252324),
+    background = Color(0xFFFCF8F8),
+    onBackground = Color(0xFF1C1B1B),
+    surface = Color(0xFFFCF8F8),
+    onSurface = Color(0xFF1C1B1B),
+    surfaceVariant = Color(0xFFE0E3E3),
+    onSurfaceVariant = Color(0xFF444748),
+    surfaceTint = Color(0xFF5E5E5F),
+    inverseSurface = Color(0xFF313030),
+    inverseOnSurface = Color(0xFFF4EFEF),
+    inversePrimary = Color(0xFFC7C6C6),
+    error = Color(0xFFBA1A1A),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFFB3261E),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    outline = Color(0xFF747878),
+    outlineVariant = Color(0xFFC4C7C7),
     scrim = Color.Black,
+    surfaceBright = Color(0xFFFCF8F8),
+    surfaceDim = Color(0xFFDCD8D8),
+    surfaceContainer = Color(0xFFF0ECEC),
+    surfaceContainerHigh = Color(0xFFEBE7E7),
+    surfaceContainerHighest = Color(0xFFE5E1E1),
+    surfaceContainerLow = Color(0xFFF6F2F2),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    primaryFixed = Color(0xFFE5E2E1),
+    primaryFixedDim = Color(0xFFC7C6C6),
+    onPrimaryFixed = Color(0xFF1C1B1B),
+    onPrimaryFixedVariant = Color(0xFF3B3B3C),
+    secondaryFixed = Color(0xFFE8E6E5),
+    secondaryFixedDim = Color(0xFFC8C6C6),
+    onSecondaryFixed = Color(0xFF1C1B1B),
+    onSecondaryFixedVariant = Color(0xFF403F40),
+    tertiaryFixed = Color(0xFFEAE2E6),
+    tertiaryFixedDim = Color(0xFFCBC5C7),
+    onTertiaryFixed = Color(0xFF252324),
+    onTertiaryFixedVariant = Color(0xFF403A3E),
 )
 
-/**
- * Urban theme — copied from Zalith Launcher 2's urbanAsh palette.
- * Dark variant uses dark gray surfaces; light variant uses light gray surfaces.
- */
+/** Urban is the fixed dark theme, based on Zalith Launcher 2's urbanAsh palette. */
 internal val UrbanDarkColorScheme = darkColorScheme(
     primary = Color(0xFFC7C6C6),
     onPrimary = Color(0xFF2F3131),
@@ -137,42 +124,35 @@ internal val UrbanDarkColorScheme = darkColorScheme(
     surfaceVariant = Color(0xFF444748),
     onSurfaceVariant = Color(0xFFC4C7C7),
     surfaceTint = Color(0xFFC7C6C6),
-    outline = Color(0xFF8E9192),
-    outlineVariant = Color(0xFF444748),
+    inverseSurface = Color(0xFFE5E2E1),
+    inverseOnSurface = Color(0xFF323030),
+    inversePrimary = Color(0xFF5E5E5F),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
+    outline = Color(0xFF8E9192),
+    outlineVariant = Color(0xFF444748),
     scrim = Color.Black,
-)
-
-internal val UrbanLightColorScheme = lightColorScheme(
-    primary = Color(0xFF5E5E5F),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFAEAEAE),
-    onPrimaryContainer = Color(0xFF222324),
-    secondary = Color(0xFF5F5E5E),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE8E6E5),
-    onSecondaryContainer = Color(0xFF4A4A4A),
-    tertiary = Color(0xFF615D5F),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFB2ADAF),
-    onTertiaryContainer = Color(0xFF252324),
-    background = Color(0xFFFCF8F8),
-    onBackground = Color(0xFF1C1B1B),
-    surface = Color(0xFFFCF8F8),
-    onSurface = Color(0xFF1C1B1B),
-    surfaceVariant = Color(0xFFE0E3E3),
-    onSurfaceVariant = Color(0xFF444748),
-    surfaceTint = Color(0xFF5E5E5F),
-    outline = Color(0xFF747878),
-    outlineVariant = Color(0xFFC4C7C7),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    scrim = Color.Black,
+    surfaceBright = Color(0xFF3A3838),
+    surfaceDim = Color(0xFF141313),
+    surfaceContainer = Color(0xFF201F1F),
+    surfaceContainerHigh = Color(0xFF2B2929),
+    surfaceContainerHighest = Color(0xFF363434),
+    surfaceContainerLow = Color(0xFF1C1B1B),
+    surfaceContainerLowest = Color(0xFF0E0D0D),
+    primaryFixed = Color(0xFFE5E2E1),
+    primaryFixedDim = Color(0xFFC7C6C6),
+    onPrimaryFixed = Color(0xFF1C1B1B),
+    onPrimaryFixedVariant = Color(0xFF3B3B3C),
+    secondaryFixed = Color(0xFFE8E6E5),
+    secondaryFixedDim = Color(0xFFC8C6C6),
+    onSecondaryFixed = Color(0xFF1C1B1B),
+    onSecondaryFixedVariant = Color(0xFF403F40),
+    tertiaryFixed = Color(0xFFEAE2E6),
+    tertiaryFixedDim = Color(0xFFCBC5C7),
+    onTertiaryFixed = Color(0xFF252324),
+    onTertiaryFixedVariant = Color(0xFF403A3E),
 )
 
 /** Returns true when the system is currently in dark mode. */
@@ -181,14 +161,14 @@ internal fun isSystemDarkMode(context: Context): Boolean {
     return (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
-/** Resolves one of the three supported schemes from the current system night mode. */
+/** Explicit choices stay put; only System default consults the phone's night mode. */
 internal fun schemeFor(
     themeMode: ThemeMode,
     systemDark: Boolean,
 ): ColorScheme = when (themeMode) {
-    ThemeMode.SYSTEM_DEFAULT -> if (systemDark) EclipseDarkColorScheme else EclipseLightColorScheme
+    ThemeMode.SYSTEM_DEFAULT -> if (systemDark) UrbanDarkColorScheme else EclipseLightColorScheme
     ThemeMode.LIGHT -> EclipseLightColorScheme
-    ThemeMode.URBAN -> if (systemDark) UrbanDarkColorScheme else UrbanLightColorScheme
+    ThemeMode.URBAN -> UrbanDarkColorScheme
 }
 
 /**
