@@ -300,3 +300,9 @@
 - Error signature: restored root insets still fail `isVisible(systemBars())` after posted LocalActivity restore and requestApplyInsets.
 - Tried: two different production approaches—activity-window ownership and post-teardown insets dispatch.
 - Result: STOP further production edits. DEBUG_BRIEF documents all attempts and recommends observing actual insets delivery/dispose calls before another approach. F3/F4 and M3 audit remain local/uncommitted; no green integrated APK is claimed.
+
+## 2026-12-12 — Dynamic color CI 48937016065 (compile-only, strike 1)
+- Error signatures: unresolved `BuildConfig`; null passed as non-null Handler to `addOnColorsChangedListener`.
+- Tried: use generated BuildConfig for debug-only diagnostics and a null Handler based on docs' main-thread default.
+- Why failed: this project does not generate BuildConfig; the resolved Kotlin listener signature requires a Handler instance.
+- Result: use `ApplicationInfo.FLAG_DEBUGGABLE` and `Handler(Looper.getMainLooper())`. No theme/fallback behavior changes.

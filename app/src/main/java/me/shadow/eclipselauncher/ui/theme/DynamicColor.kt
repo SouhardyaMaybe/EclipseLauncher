@@ -3,6 +3,9 @@ package me.shadow.eclipselauncher.ui.theme
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
@@ -20,7 +23,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.shadow.eclipselauncher.BuildConfig
 import me.shadow.eclipselauncher.data.ThemeMode
 
 internal data class DynamicThemeInputs(
@@ -42,7 +44,7 @@ internal fun readSystemAccentSnapshot(context: Context): SystemAccentSnapshot {
 
 /** Copyable logcat-only diagnostic; never creates user-facing debug UI. */
 internal fun logSystemAccents(context: Context, reason: String) {
-    if (!BuildConfig.DEBUG) return
+    if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
     val snapshot = readSystemAccentSnapshot(context)
     val values = ACCENT_NAMES.joinToString { name ->
         snapshot.values[name]?.let { "$name=#%08X".format(it) } ?: "$name=unavailable"
@@ -86,7 +88,7 @@ internal fun rememberDynamicThemeInputs(themeMode: ThemeMode): DynamicThemeInput
                 if (which and WallpaperManager.FLAG_SYSTEM != 0) updateColors(colors)
             }
             listener = currentListener
-            currentManager.addOnColorsChangedListener(currentListener, null)
+            currentManager.addOnColorsChangedListener(currentListener, Handler(Looper.getMainLooper()))
             refreshWallpaper = {
                 scope.launch(Dispatchers.IO) {
                     val colors = currentManager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
