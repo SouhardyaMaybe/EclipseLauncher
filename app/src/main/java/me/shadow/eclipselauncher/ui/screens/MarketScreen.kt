@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +57,7 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.MetaResult
 import me.shadow.eclipselauncher.data.ModrinthClient
 import me.shadow.eclipselauncher.data.ModrinthHit
+import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 
 @Composable
 fun MarketPage(client: ModrinthClient) {
@@ -150,7 +150,7 @@ fun MarketPage(client: ModrinthClient) {
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                    EclipseLoadingIndicator(color = MaterialTheme.colorScheme.secondary)
                 }
 
                 error != null -> Box(

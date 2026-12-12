@@ -72,7 +72,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -81,7 +80,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -134,6 +132,7 @@ import me.shadow.eclipselauncher.data.ModrinthHit
 import me.shadow.eclipselauncher.data.ModrinthVersion
 import me.shadow.eclipselauncher.data.ModrinthVersionFile
 import me.shadow.eclipselauncher.data.VersionRepository
+import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.components.FilterOption
 import me.shadow.eclipselauncher.ui.components.ContentFilter
 import me.shadow.eclipselauncher.ui.components.InstanceIcon
@@ -902,7 +901,6 @@ private fun PaginationPill(
 }
 
 /** Full-list loading state: M3 expressive indicator over the result area. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ListLoadingOverlay() {
     Box(
@@ -911,7 +909,7 @@ internal fun ListLoadingOverlay() {
             .background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f)),
         contentAlignment = Alignment.Center,
     ) {
-        LoadingIndicator(
+        EclipseLoadingIndicator(
             modifier = Modifier.size(56.dp).testTag(CONTENT_LOADING_TAG),
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -1494,7 +1492,6 @@ fun ContentManagerScreen(
 }
 
 /** Full-screen version chooser + installer for one Modrinth project. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VersionInstallDialog(
     target: ContentInstallTarget,
@@ -1800,7 +1797,7 @@ private fun VersionInstallDialog(
 
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when {
-                        loading -> LoadingIndicator(
+                        loading -> EclipseLoadingIndicator(
                             modifier = Modifier.align(Alignment.Center).size(56.dp),
                             color = MaterialTheme.colorScheme.secondary,
                         )

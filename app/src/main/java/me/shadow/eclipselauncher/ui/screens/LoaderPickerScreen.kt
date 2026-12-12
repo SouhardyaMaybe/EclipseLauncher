@@ -45,7 +45,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,6 +77,7 @@ import me.shadow.eclipselauncher.data.LoaderPickerData
 import me.shadow.eclipselauncher.data.MetaResult
 import me.shadow.eclipselauncher.data.VersionOption
 import me.shadow.eclipselauncher.data.VersionRepository
+import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
 import me.shadow.eclipselauncher.ui.motion.EnterExitRole
@@ -176,7 +176,7 @@ fun LoaderPickerScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                    EclipseLoadingIndicator(color = MaterialTheme.colorScheme.secondary)
                     Text(
                         text = stringResource(R.string.loader_checking),
                         style = MaterialTheme.typography.bodyMedium,

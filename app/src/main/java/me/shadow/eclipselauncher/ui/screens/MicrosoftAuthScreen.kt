@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +61,7 @@ import me.shadow.eclipselauncher.data.MsAuthException
 import me.shadow.eclipselauncher.data.MsAuthStage
 import me.shadow.eclipselauncher.data.RedirectResult
 import me.shadow.eclipselauncher.data.newId
+import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 
 private sealed interface AuthUi {
     data object Browser : AuthUi
@@ -158,7 +158,7 @@ fun MicrosoftAuthScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    CircularProgressIndicator()
+                    EclipseLoadingIndicator()
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(
                         text = stringResource(

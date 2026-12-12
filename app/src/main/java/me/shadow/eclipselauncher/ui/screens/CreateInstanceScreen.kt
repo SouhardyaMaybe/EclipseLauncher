@@ -50,7 +50,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -88,6 +87,7 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.McVersion
 import me.shadow.eclipselauncher.data.MetaResult
 import me.shadow.eclipselauncher.data.VersionRepository
+import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
 
@@ -189,7 +189,7 @@ fun CreateInstanceScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                    EclipseLoadingIndicator(color = MaterialTheme.colorScheme.secondary)
                 }
 
                 error != null && allVersions.isEmpty() -> Box(
