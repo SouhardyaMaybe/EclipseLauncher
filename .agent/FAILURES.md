@@ -318,3 +318,10 @@
 - Tried: import SemanticsMatcher from `androidx.compose.ui.semantics`.
 - Why failed: matcher is in `androidx.compose.ui.test`; production compiled and no test executed.
 - Result: use `androidx.compose.ui.test.SemanticsMatcher`; existing `onNode` import was already correct. No production or range assertion changes.
+
+## 2026-12-12 — Progress CI 48947931423 (provider import, strike 2)
+- Error signature: unresolved `onNode` even after correcting SemanticsMatcher.
+- Tried: import `androidx.compose.ui.test.onNode` as a top-level function.
+- Why failed: `onNode` is a member of SemanticsNodeInteractionsProvider, so no such top-level symbol exists.
+- New approaches considered: (1) remove the import and call `composeRule.onNode` as a provider member, matching existing tests; (2) use onAllNodes with the same matcher, unnecessary API churn; (3) add a production testTag, rejected as an unneeded test hook.
+- Chosen: approach 1, supported by existing provider usage. Production and assertions unchanged.
