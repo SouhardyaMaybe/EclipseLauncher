@@ -215,6 +215,12 @@ The server restarted while you were working. Continue from where you left off wi
 ## 2026-12-12 — Resume after server restart during dynamic/M3 work
 The server restarted while you were working. Continue from where you left off without repeating completed work.
 
+## 2026-12-12 — Continue slider and final M3 work
+continue
+
+## 2026-12-12 — Continue final audit
+continue
+
 ## 2026-12-12 — Preserve work, system bars, dynamic theme, and confirmed M3 scope
 Same rules as always (AGENTS.md, CI-only via `gh`, no test counts in reports, 2-strike rule, no claims about my phone). If I say STOP, make no more tool calls and reply with a status report.
 

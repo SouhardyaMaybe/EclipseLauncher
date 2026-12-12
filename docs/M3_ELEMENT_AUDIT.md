@@ -17,26 +17,18 @@ Resolved UI stack: `androidx.compose.material3:material3:1.5.0-beta02` (`gradle/
 | Hand-built segmented control | `ui/screens/ContentManagerScreen.kt:236` builds Installed/Browse from `Row`, `Box`, `clickable`, and backgrounds | Intentional custom control, not M3 `SingleChoiceSegmentedButtonRow` |
 | Hand-built action shells | `ui/screens/HomeScreen.kt:352-356` nametag caret, `:423-445` empty-instance action, `:722-752` Play action | Custom clickable surfaces, not M3 Button variants |
 
-## B — Deprecated M3/component APIs
+## B — Deprecated APIs resolved in this follow-up
 
-| API | Evidence | Required migration when scheduled |
-|---|---|---|
-| `LinearProgressIndicator(progress: Float)` | `ui/screens/ModpackBrowserScreen.kt:579` passes the `downloadProgress` Float | Use `LinearProgressIndicator(progress = { downloadProgress }, ...)`, as already used by `TasksDialog.kt:228`, `ContentManagerScreen.kt:1727,2140`, and `EclipseSplash.kt:44` |
-| `Slider(value: Float, ...)` | `ui/components/Preferences.kt:209-217` | Migrate to the `SliderState` overload with `onValueChange` / `onValueChangeFinished` |
+| API | Current implementation |
+|---|---|
+| `LinearProgressIndicator(progress: Float)` | Migrated to the lambda overload in `ui/screens/ModpackBrowserScreen.kt:510-516` (`RealDownloadProgress`), preserving real progress, width, colors, and numeric text |
+| `Slider(value: Float, ...)` | Migrated to `SliderState` in `ui/components/Preferences.kt:190-199,218-225`, preserving live values, ranges, steps, callbacks, and release completion |
+| `Icons.Filled.ArrowBack` | Replaced with `Icons.AutoMirrored.Filled.ArrowBack` in Modpack Browser and Content Manager |
+| `Icons.Filled.ListAlt` | Replaced with the AutoMirrored equivalent in Home |
+| `Icons.Filled.Article` | Replaced with the AutoMirrored equivalent in Home and Utils |
+| `Icons.Filled.RotateRight` | Replaced with the AutoMirrored equivalent in Settings |
 
-These are M3 components, but their call signatures are deprecated in the resolved stack.
-
-## B — Deprecated Material Icon properties
-
-The host M3 `Icon` composable remains current; these specific icon properties are deprecated in the resolved icon library:
-
-| Deprecated property | Current usage | Replacement |
-|---|---|---|
-| `Icons.Filled.ArrowBack` | `ui/screens/ModpackBrowserScreen.kt:358,734`; `ui/screens/ContentManagerScreen.kt:1115,1642` | `Icons.AutoMirrored.Filled.ArrowBack` |
-| `Icons.Filled.ListAlt` | `ui/screens/HomeScreen.kt:175` | AutoMirrored equivalent |
-| `Icons.Filled.Article` | `ui/screens/HomeScreen.kt:193` | AutoMirrored equivalent |
-| `Icons.Filled.RotateRight` | `ui/screens/SettingsScreen.kt:580` | AutoMirrored equivalent |
-| `Icons.Outlined.Article` | `ui/screens/UtilsScreen.kt:198,496` | AutoMirrored equivalent |
+These were M3 components or icon properties whose signatures/properties were deprecated in the resolved stack; the confirmed migrations are complete. No other unscheduled M3 migration is implied.
 
 ## C — Current M3 already in use
 

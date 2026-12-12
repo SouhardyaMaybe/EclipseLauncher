@@ -29,12 +29,12 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] R6 final scope/performance/accessibility audit complete. Full CI 48749882150 and debug APK artifact 16503305908; `main` unchanged and no source changes uncommitted.
 
 ## 2026-12-11 six-item follow-up
-- [ ] F1 trace install completion/tab state; add cumulative badge and Installed-tap clearing with UI tests.
-- [ ] F2 match Pick Cape color; verify legacy/HD dimensions, validation, UV mapping, and tests.
-- [ ] F3 implement a 450 ms splash with an M3 progress indicator and reduced-motion handling.
-- [ ] F4 use a 1000 ms reveal with more deterministic particles and top-content transformation overlays; update pure/wiring tests.
-- [ ] F5 audit system-bar hiding and restore bars on fullscreen exit/back/dispose; add regression coverage.
-- [ ] F6 inventory M3 and non-M3/deprecated/custom elements with file:line evidence; report without unrelated migrations.
+- [x] F1 cumulative download badge and Installed-tap clearing implemented and tested.
+- [x] F2 Pick Cape primary styling and legacy/HD validation verified.
+- [x] F3 450 ms M3-progress splash implemented with reduced-motion handling.
+- [x] F4 1000 ms layered theme reveal with more particles and top-content overlays implemented and tested.
+- [x] F5 system-bar ownership centralized with lifecycle reapplication and fake-controller regression coverage.
+- [x] F6 M3/native/custom/deprecated element inventory documented without unrelated migrations.
 - [ ] F7 final full CI audit and debug APK.
 
 ## 2026-12-12 preservation and follow-up plan
@@ -45,5 +45,5 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] P4 loading indicators verified as M3 with real visibility/source contracts; CI 48942342919 green; brand logos untouched.
 - [x] P5 progress indicators use current lambda APIs and real range-info coverage; CI 48949141467 green.
 - [x] P6 whole-row M3 toggle semantics and single callbacks verified; CI 48950011457 green.
-- [ ] P7 migrate SliderState live/commit behavior with CI, then AutoMirrored icons.
+- [x] P7 SliderState live/release behavior and AutoMirrored icons complete; CI 48955456159 green.
 - [ ] P8 final full CI, claims/evidence report, APK, and exact phone-test steps.
