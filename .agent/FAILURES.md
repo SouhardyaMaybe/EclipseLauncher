@@ -325,3 +325,9 @@
 - Why failed: `onNode` is a member of SemanticsNodeInteractionsProvider, so no such top-level symbol exists.
 - New approaches considered: (1) remove the import and call `composeRule.onNode` as a provider member, matching existing tests; (2) use onAllNodes with the same matcher, unnecessary API churn; (3) add a production testTag, rejected as an unneeded test hook.
 - Chosen: approach 1, supported by existing provider usage. Production and assertions unchanged.
+
+## 2026-12-12 — Slider CI 48951124110 (import newline, strike 1)
+- Error signature: `LaunchedEffectimport` plus cascading top-level declaration/Switch errors.
+- Tried: add LaunchedEffect immediately before the existing Switch import.
+- Why failed: the replacement joined the two imports into one invalid line; production did not compile.
+- Result: restore separate `LaunchedEffect` and `Switch` imports. SliderState implementation unchanged.
