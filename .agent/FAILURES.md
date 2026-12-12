@@ -306,3 +306,9 @@
 - Tried: use generated BuildConfig for debug-only diagnostics and a null Handler based on docs' main-thread default.
 - Why failed: this project does not generate BuildConfig; the resolved Kotlin listener signature requires a Handler instance.
 - Result: use `ApplicationInfo.FLAG_DEBUGGABLE` and `Handler(Looper.getMainLooper())`. No theme/fallback behavior changes.
+
+## 2026-12-12 — Dynamic color CI 48938662342 (plain JVM API level)
+- Error signature: `dynamicOverrideUsesSuppliedWallpaperScheme` expected supplied primary but got Eclipse static primary.
+- Tried: rely on `Build.VERSION.SDK_INT` as the default in a plain JVM test.
+- Why failed: plain JVM reports SDK 0, so the new API 31 branch is skipped. This is test input, not a production fallback bug.
+- Result: pass `apiLevel = 31` explicitly for the system-dynamic test. Other tests already exercise API 26/30/31 fallback paths explicitly.

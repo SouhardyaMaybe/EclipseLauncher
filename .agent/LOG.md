@@ -6,6 +6,7 @@
 - P1 implemented `SystemBarsOwner`, pure `visible=!isFullscreenModel`, Android adapter, CompositionLocal provider, MainActivity resume/pause/focus/config/splash hooks, and dialog enter/exit/dispose reporting. Removed scattered window hide/show code. Added fake lifecycle tests and real dialog wiring without platform visibility assertions. This is the second and final system-bars CI attempt allowed by the user.
 - P1 CI 48934262528 is GREEN at `40bd03f`, including full tests/motion checks and debug assemble. System-bar controller work complete. P2 started: Dynamic theme data flow, configuration/wallpaper refresh, debug-only accent diagnostics and pure fallback tests.
 - Dynamic CI 48937016065 failed compilation only: BuildConfig is not generated and listener requires non-null Handler. Replaced with ApplicationInfo.FLAG_DEBUGGABLE and main Handler. No dynamic/fallback behavior changed.
+- Dynamic CI 48938662342 then failed only dynamicOverride test because plain JVM SDK_INT=0 bypassed the supplied scheme. Passed apiLevel=31 explicitly; production gating unchanged. Debug assemble succeeded but was not a green test handoff.
 
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.

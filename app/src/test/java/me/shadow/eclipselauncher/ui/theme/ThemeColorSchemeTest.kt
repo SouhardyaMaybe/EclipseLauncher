@@ -33,7 +33,10 @@ class ThemeColorSchemeTest {
     @Test
     fun dynamicOverrideUsesSuppliedWallpaperScheme() {
         val dynamic = lightColorScheme()
-        assertExactScheme(dynamic, schemeFor(ThemeMode.DYNAMIC, systemDark = true, dynamicScheme = dynamic))
+        assertExactScheme(
+            dynamic,
+            schemeFor(ThemeMode.DYNAMIC, systemDark = true, dynamicScheme = dynamic, apiLevel = 31),
+        )
     }
 
     @Test
