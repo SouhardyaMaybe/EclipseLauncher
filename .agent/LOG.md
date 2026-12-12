@@ -8,6 +8,7 @@
 - Dynamic CI 48937016065 failed compilation only: BuildConfig is not generated and listener requires non-null Handler. Replaced with ApplicationInfo.FLAG_DEBUGGABLE and main Handler. No dynamic/fallback behavior changed.
 - Dynamic CI 48938662342 then failed only dynamicOverride test because plain JVM SDK_INT=0 bypassed the supplied scheme. Passed apiLevel=31 explicitly; production gating unchanged. Debug assemble succeeded but was not a green test handoff.
 - P2 CI 48940456242 is GREEN at `53e2afd`, including dynamic scheme/fallback tests and debug assemble. P3 inventory complete. Loading audit found only existing M3 indicators, so preserve components and add real visibility/source contract coverage rather than rewrites.
+- P4 CI 48942342919 is GREEN at `99bbb33`: loading indicator appears/disappears with real state, no native/custom spinner remains, and mod-loader PNG branding is untouched. P5 changes only the confirmed deprecated Modpack LinearProgressIndicator to lambda with real range-info coverage.
 
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.

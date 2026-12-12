@@ -42,7 +42,7 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] P1 centralized system-bar owner/controller and lifecycle tests complete; CI 48934262528 green on the second allowed run.
 - [x] P2 Dynamic theme trace/refresh/fallback complete, add configuration/wallpaper-aware color resolution and debug-only accent values with pure fallback tests.
 - [x] P3 write `.agent/analysis/M3_SCOPE_INVENTORY.md` with every loading/progress/toggle/slider site and intentional exception.
-- [ ] P4 migrate loading indicators with CI; preserve real loading state and brand logos.
+- [x] P4 loading indicators verified as M3 with real visibility/source contracts; CI 48942342919 green; brand logos untouched.
 - [ ] P5 migrate progress indicators/lambda overloads with CI and real range-info assertions.
 - [ ] P6 migrate toggles with whole-row semantics with CI.
 - [ ] P7 migrate SliderState live/commit behavior with CI, then AutoMirrored icons.

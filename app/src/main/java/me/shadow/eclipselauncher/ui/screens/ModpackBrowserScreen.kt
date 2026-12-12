@@ -499,6 +499,16 @@ private fun VersionGroupCard(
     }
 }
 
+@Composable
+internal fun RealDownloadProgress(downloadProgress: Float) {
+    androidx.compose.material3.LinearProgressIndicator(
+        progress = { downloadProgress },
+        modifier = Modifier.width(80.dp),
+        color = MaterialTheme.colorScheme.secondary,
+        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+    )
+}
+
 /** One version row inside a group card. */
 @Composable
 private fun VersionRow(
@@ -576,12 +586,7 @@ private fun VersionRow(
             }
 
             if (isDownloading) {
-                androidx.compose.material3.LinearProgressIndicator(
-                    progress = downloadProgress,
-                    modifier = Modifier.width(80.dp),
-                    color = MaterialTheme.colorScheme.secondary,
-                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                )
+                RealDownloadProgress(downloadProgress)
             } else {
                 Button(
                     onClick = { file?.let(onInstall) },
