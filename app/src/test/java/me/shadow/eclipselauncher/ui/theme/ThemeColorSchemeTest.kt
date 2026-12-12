@@ -2,6 +2,7 @@
 package me.shadow.eclipselauncher.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
 import me.shadow.eclipselauncher.data.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -14,8 +15,8 @@ class ThemeColorSchemeTest {
     }
 
     @Test
-    fun systemDefaultUsesEclipseDarkScheme() {
-        assertExactScheme(EclipseDarkColorScheme, schemeFor(ThemeMode.SYSTEM_DEFAULT, systemDark = true))
+    fun systemDefaultUsesUrbanDarkScheme() {
+        assertExactScheme(UrbanDarkColorScheme, schemeFor(ThemeMode.SYSTEM_DEFAULT, systemDark = true))
     }
 
     @Test
@@ -24,13 +25,19 @@ class ThemeColorSchemeTest {
     }
 
     @Test
-    fun urbanLightUsesUrbanLightScheme() {
-        assertExactScheme(UrbanLightColorScheme, schemeFor(ThemeMode.URBAN, systemDark = false))
+    fun urbanModeIsAlwaysDark() {
+        assertExactScheme(UrbanDarkColorScheme, schemeFor(ThemeMode.URBAN, systemDark = false))
+        assertExactScheme(UrbanDarkColorScheme, schemeFor(ThemeMode.URBAN, systemDark = true))
     }
 
     @Test
-    fun urbanDarkUsesUrbanDarkScheme() {
-        assertExactScheme(UrbanDarkColorScheme, schemeFor(ThemeMode.URBAN, systemDark = true))
+    fun lightPaletteUsesWarmNeutralSurfacesInsteadOfInvertedBlue() {
+        assertEquals(Color(0xFFFCF8F8), EclipseLightColorScheme.background)
+        assertEquals(Color(0xFFFCF8F8), EclipseLightColorScheme.surface)
+        assertEquals(Color(0xFF5E5E5F), EclipseLightColorScheme.primary)
+        assertEquals(Color(0xFFAEAEAE), EclipseLightColorScheme.primaryContainer)
+        assertEquals(Color(0xFFF0ECEC), EclipseLightColorScheme.surfaceContainer)
+        assertEquals(Color(0xFFE5E2E1), EclipseLightColorScheme.primaryFixed)
     }
 
     @Test
