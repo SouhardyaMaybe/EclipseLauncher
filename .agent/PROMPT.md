@@ -221,6 +221,12 @@ continue
 ## 2026-12-12 — Continue final audit
 continue
 
+## 2026-12-12 — Continue follow-up implementation
+continue
+
+## 2026-12-12 — Splash/back blank, instance icons, theme options, download toast
+1. fix the splash screen, first launch splash screen.        2. when i open the app, all the time, it first shows a splash screen with only the logo and then starts the screen i told you to make like the logo with a progress bar. fix these. no delays, no extra thingys like that.       3. sometimes if i stay a bit longer in one screen for like 15-20 seconds or more, going back shows a blank screen for sometime then loads the actual screen. fix that. its absolutely lagless but the delays, unnecessary thingys like these are gross.       4. the instances spinner shows a instance icon with the first letter of the instance's name and just beside it the loader icon or the selected icon is placed. instead i wanted that loader icon to be there rather the first letter logo.        5. remove the dynamic theme completely. not even a trace should be there. add system default, light and urban.            6. when a content is downloaded, a toast shows installed to instance_name instead show Dowloaded content_name(if too big name, make some words ...).
+
 ## 2026-12-12 — Preserve work, system bars, dynamic theme, and confirmed M3 scope
 Same rules as always (AGENTS.md, CI-only via `gh`, no test counts in reports, 2-strike rule, no claims about my phone). If I say STOP, make no more tool calls and reply with a status report.
 

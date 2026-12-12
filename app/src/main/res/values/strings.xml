@@ -202,7 +202,7 @@
     <string name="manage_content_no_stable_versions">No stable versions</string>
     <string name="manage_content_versions_error">Could not load versions</string>
     <string name="manage_content_versions_count">%1$d versions</string>
-    <string name="manage_content_installed_toast">Installed to %1$s</string>
+    <string name="manage_content_installed_toast">Downloaded %1$s</string>
     <string name="manage_content_installing">Installing… %1$d%%</string>
     <string name="manage_content_install_failed">Install failed</string>
     <string name="manage_content_toggle_failed">Could not change the enabled state</string>
@@ -292,7 +292,8 @@
     <string name="settings_category_experimental">Experimental Stuff</string>
     <string name="settings_category_experimental_summary">Risky options — expect rough edges</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_theme_dynamic">Dynamic (Material You)</string>
+    <string name="settings_theme_system_default">System default</string>
+    <string name="settings_theme_light">Light</string>
     <string name="settings_theme_urban">Urban</string>
     <string name="settings_microphone">Microphone</string>
     <string name="settings_mic_granted">Microphone permission granted</string>

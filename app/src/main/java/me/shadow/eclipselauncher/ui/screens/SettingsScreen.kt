@@ -225,7 +225,7 @@ private fun SettingsRoot(
     onOpenPage: (SettingsPage) -> Unit,
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
-    val themeModes = listOf(ThemeMode.DYNAMIC, ThemeMode.URBAN)
+    val themeModes = listOf(ThemeMode.SYSTEM_DEFAULT, ThemeMode.LIGHT, ThemeMode.URBAN)
     val themeMode by settings.themeModeFlow().collectAsState()
     val selectedThemeIndex = themeModes.indexOf(themeMode)
 
@@ -301,9 +301,10 @@ private fun SettingsRoot(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when (mode) {
-                                    ThemeMode.DYNAMIC -> stringResource(R.string.settings_theme_dynamic)
+                                    ThemeMode.SYSTEM_DEFAULT -> stringResource(R.string.settings_theme_system_default)
+                                    ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
                                     ThemeMode.URBAN -> stringResource(R.string.settings_theme_urban)
-                                    else -> stringResource(R.string.settings_theme_dynamic)
+                                    else -> stringResource(R.string.settings_theme_system_default)
                                 },
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,

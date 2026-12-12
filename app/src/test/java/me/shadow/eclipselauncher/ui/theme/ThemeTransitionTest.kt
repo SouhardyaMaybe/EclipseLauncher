@@ -79,7 +79,7 @@ class ThemeTransitionTest {
                 }
             }
             composeRule.waitForIdle()
-            assertEquals(diagnostics(), ThemeMode.DYNAMIC, composedMode)
+            assertEquals(diagnostics(), ThemeMode.SYSTEM_DEFAULT, composedMode)
 
             composeRule.runOnIdle {
                 writeHash = System.identityHashCode(store)
@@ -115,11 +115,11 @@ class ThemeTransitionTest {
                 Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0.0f)
                 reduction = ReducedMotionStrategy.System
                 writeHash = System.identityHashCode(store)
-                store.setThemeMode(ThemeMode.DYNAMIC)
+                store.setThemeMode(ThemeMode.SYSTEM_DEFAULT)
             }
             composeRule.mainClock.advanceTimeByFrame()
             composeRule.mainClock.advanceTimeByFrame()
-            assertEquals(diagnostics(), ThemeMode.DYNAMIC, composedMode)
+            assertEquals(diagnostics(), ThemeMode.SYSTEM_DEFAULT, composedMode)
             assertEquals(diagnostics(), 1.0f, transition.progress.value, 0.0f)
         } finally {
             Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f)

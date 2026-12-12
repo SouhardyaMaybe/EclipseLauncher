@@ -23,7 +23,7 @@ class SettingsStoreThemeTest {
     fun selectionEmitsImmediatelyAndPersists() = runTest {
         val storage = InMemorySettingsStorage()
         val store = SettingsStore(context, storage)
-        store.setThemeMode(ThemeMode.DYNAMIC)
+        store.setThemeMode(ThemeMode.SYSTEM_DEFAULT)
         val nextEmission = async(start = CoroutineStart.UNDISPATCHED) {
             store.themeModeFlow().drop(1).first()
         }
@@ -36,6 +36,14 @@ class SettingsStoreThemeTest {
     }
 
     @Test
+    fun legacyDynamicSelectionMigratesToSystemDefault() {
+        val storage = InMemorySettingsStorage()
+        storage.put("theme_mode", "DYNAMIC")
+        val store = SettingsStore(context, storage)
+        assertEquals(ThemeMode.SYSTEM_DEFAULT, store.themeMode())
+    }
+
+    @Test
     fun aNewStoreReadsThePersistedSelection() = runTest {
         val storage = InMemorySettingsStorage()
         val store = SettingsStore(context, storage)
@@ -45,7 +53,7 @@ class SettingsStoreThemeTest {
 
         assertEquals(ThemeMode.URBAN, restored.themeMode())
         assertEquals(ThemeMode.URBAN, restored.themeModeFlow().value)
-        store.setThemeMode(ThemeMode.DYNAMIC)
+        store.setThemeMode(ThemeMode.SYSTEM_DEFAULT)
     }
 
     private class InMemorySettingsStorage : SettingsStorage {

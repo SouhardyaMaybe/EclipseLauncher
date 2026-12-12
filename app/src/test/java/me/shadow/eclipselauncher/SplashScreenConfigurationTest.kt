@@ -13,14 +13,16 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], application = Application::class)
 class SplashScreenConfigurationTest {
     @Test
-    fun launcherActivityUsesSplashThemeAndReturnsToAppTheme() {
+    fun launcherActivityUsesOnlyTheAppTheme() {
         val context = RuntimeEnvironment.getApplication()
         val activity = context.packageManager.getActivityInfo(
             ComponentName(context, MainActivity::class.java),
             0,
         )
 
-        assertEquals(R.style.Theme_Eclipse_Starting, activity.theme)
+        assertEquals(R.style.Theme_Eclipse, activity.theme)
         assertEquals(R.style.Theme_Eclipse, context.applicationInfo.theme)
+        val source = java.io.File("src/main/java/me/shadow/eclipselauncher/MainActivity.kt").readText()
+        assert(!source.contains("installSplashScreen"))
     }
 }

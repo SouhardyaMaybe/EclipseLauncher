@@ -8,20 +8,16 @@ package me.shadow.eclipselauncher.ui.theme
 
 import android.content.Context
 import android.content.res.Configuration
-import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -185,42 +181,14 @@ internal fun isSystemDarkMode(context: Context): Boolean {
     return (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
-/**
- * Resolves the active color scheme for [themeMode].
- *
- * - DYNAMIC: Material You wallpaper-derived colors on Android 12+, falling back
- *   to the matching static scheme on older versions.
- * - URBAN: the fixed dark/gray palette copied from Zalith Launcher 2.
- */
+/** Resolves one of the three supported schemes from the current system night mode. */
 internal fun schemeFor(
     themeMode: ThemeMode,
     systemDark: Boolean,
-    dynamicScheme: ColorScheme? = null,
-    wallpaperScheme: ColorScheme? = null,
-    apiLevel: Int = Build.VERSION.SDK_INT,
 ): ColorScheme = when (themeMode) {
-    ThemeMode.DYNAMIC -> when {
-        apiLevel >= Build.VERSION_CODES.S && dynamicScheme != null -> dynamicScheme
-        apiLevel >= Build.VERSION_CODES.O_MR1 && wallpaperScheme != null -> wallpaperScheme
-        else -> if (systemDark) EclipseDarkColorScheme else EclipseLightColorScheme
-    }
+    ThemeMode.SYSTEM_DEFAULT -> if (systemDark) EclipseDarkColorScheme else EclipseLightColorScheme
+    ThemeMode.LIGHT -> EclipseLightColorScheme
     ThemeMode.URBAN -> if (systemDark) UrbanDarkColorScheme else UrbanLightColorScheme
-}
-
-/** Builds a readable fallback from WallpaperManager's primary seed color. */
-internal fun schemeFromSeed(seed: Color, systemDark: Boolean): ColorScheme {
-    val onAccent = if (seed.luminance() > 0.45f) Color.Black else Color.White
-    return schemeFor(ThemeMode.DYNAMIC, systemDark).copy(
-        primary = seed,
-        onPrimary = onAccent,
-        primaryContainer = seed,
-        onPrimaryContainer = onAccent,
-        surfaceTint = seed,
-        secondary = seed,
-        onSecondary = onAccent,
-        secondaryContainer = seed,
-        onSecondaryContainer = onAccent,
-    )
 }
 
 /**
@@ -253,30 +221,13 @@ private val EclipseTypography: Typography by lazy {
 
 @Composable
 fun EclipseTheme(
-    themeMode: ThemeMode = ThemeMode.DYNAMIC,
+    themeMode: ThemeMode = ThemeMode.SYSTEM_DEFAULT,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val dynamicInputs = rememberDynamicThemeInputs(themeMode)
-    val targetScheme = remember(
-        themeMode,
-        configuration,
-        dynamicInputs.refreshVersion,
-        dynamicInputs.wallpaperScheme,
-    ) {
-        val systemScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (isSystemDarkMode(context)) dynamicDarkColorScheme(context)
-            else dynamicLightColorScheme(context)
-        } else {
-            null
-        }
-        schemeFor(
-            themeMode = themeMode,
-            systemDark = isSystemDarkMode(context),
-            dynamicScheme = systemScheme,
-            wallpaperScheme = dynamicInputs.wallpaperScheme,
-        )
+    val targetScheme = remember(themeMode, configuration) {
+        schemeFor(themeMode, isSystemDarkMode(context))
     }
     val motionTheme = MotionTheme()
     val systemReducedMotion = rememberReducedMotion()

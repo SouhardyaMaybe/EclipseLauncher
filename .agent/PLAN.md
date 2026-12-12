@@ -35,7 +35,7 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] F4 1000 ms layered theme reveal with more particles and top-content overlays implemented and tested.
 - [x] F5 system-bar ownership centralized with lifecycle reapplication and fake-controller regression coverage.
 - [x] F6 M3/native/custom/deprecated element inventory documented without unrelated migrations.
-- [ ] F7 final full CI audit and debug APK.
+- [x] F7 final full CI audit and debug APK complete: CI 48959779220, artifact 16610583327.
 
 ## 2026-12-12 preservation and follow-up plan
 - [x] P0 preserved and pushed all current local work on `wip/system-bars` at `e0c6a77` (unrelated icon-work directories excluded).
@@ -46,4 +46,12 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] P5 progress indicators use current lambda APIs and real range-info coverage; CI 48949141467 green.
 - [x] P6 whole-row M3 toggle semantics and single callbacks verified; CI 48950011457 green.
 - [x] P7 SliderState live/release behavior and AutoMirrored icons complete; CI 48955456159 green.
-- [ ] P8 final full CI, claims/evidence report, APK, and exact phone-test steps.
+- [x] P8 final full CI 48959779220 green; debug APK artifact 16610583327; claims/evidence and exact phone steps ready.
+
+## 2026-12-12 follow-up plan
+- [ ] Q1 remove native logo-only splash phase; one immediate Compose-only 450 ms exit with lifecycle cancellation and updated tests.
+- [ ] Q2 trace navigation/theme layers and add a 20-second-idle back regression with no blank intermediate/final content.
+- [ ] Q3 use loader icons for instance-switcher fallback, preserving custom bitmap icons and semantics.
+- [ ] Q4 remove Dynamic runtime/diagnostics, migrate legacy settings, add System Default/Light/Urban tests.
+- [ ] Q5 replace Installed-to-instance toast with truncated Downloaded content title and pure truncation tests.
+- [ ] Q6 final full CI, APK and claims/phone steps.

@@ -65,6 +65,35 @@ class MotionNavigationTest {
     }
 
     @Test
+    fun idleBeforePopNeverProducesBlankIntermediateContent() {
+        val backStack = NavBackStack<NavKey>(NavigationHome)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            TestNavigationHost(backStack)
+        }
+
+        composeRule.runOnIdle { backStack.add(NavigationDetail) }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("nav-home") == 0
+        }
+        composeRule.mainClock.advanceTimeBy(20_000)
+
+        composeRule.runOnIdle { backStack.removeLastOrNull() }
+        repeat(8) {
+            composeRule.mainClock.advanceTimeByFrame()
+            assertEquals(
+                "blank screen during idle back transition",
+                true,
+                nodeCount("nav-home") + nodeCount("nav-detail") > 0,
+            )
+        }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("nav-detail") == 0
+        }
+        composeRule.onNodeWithTag("nav-home").assertIsDisplayed()
+    }
+
+    @Test
     fun reducedNavigationCompletesWithoutRetainingOutgoingContent() {
         val backStack = NavBackStack<NavKey>(NavigationHome)
         composeRule.mainClock.autoAdvance = false

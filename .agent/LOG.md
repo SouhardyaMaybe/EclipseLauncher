@@ -1,5 +1,12 @@
 # LOG
 
+## 2026-12-12 — Splash/back/icon/theme/toast follow-up
+- Q1 removed AndroidX SplashScreen dependency/theme/provider entirely. MainActivity immediately composes one crescent+M3 progress view, drives 450 ms ValueAnimator, exits once, saves completed state and finishes on pause to avoid replay/delay. App content composes only after exit.
+- Q2 added a 20-second-idle back transition regression asserting nonblank intermediate and final content. Removed Dynamic resume-driven recompute path as an additional unnecessary transition source.
+- Q3 InstanceIcon fallback now uses official loader branding instead of LetterTile; imported custom bitmaps and off-thread decode remain.
+- Q4 removed ThemeMode.DYNAMIC, DynamicColor.kt, wallpaper diagnostics and dynamic APIs. Added SYSTEM_DEFAULT/LIGHT/URBAN with legacy DYNAMIC -> SYSTEM_DEFAULT migration and pure option/scheme tests.
+- Q5 install toast now uses `Downloaded <target.title>` with word-aware truncation tests instead of `Installed to <instance>`.
+
 ## 2026-12-12 — Preservation and new scoped work
 - P0 complete: created `wip/system-bars`, committed/pushed `e0c6a77` with splash, 1000 ms layered theme, diagnostics, and M3 audit. `.agent/icons-task/` and `.icon-work/` excluded as unrelated work. `main` untouched; no merge.
 - P1 started: audit all bar mutations and centralize desired visibility policy/controller with lifecycle reapplication and fake tests. Preservation CI may retain the known Robolectric failure; it is not a green handoff.
@@ -16,6 +23,7 @@
 - Slider CI 48951124110 failed compilation only on a joined LaunchedEffect/Switch import line. Restored separate imports before rerunning; no SliderState behavior change.
 - Slider CI 48954518430 passed the actual drag/live/completion checks but failed only an over-broad source guard that also matched SliderState construction. Narrowed guard to the deprecated Slider call shape and included confirmed AutoMirrored icons in the final batch.
 - Final M3 batch CI 48955456159 is GREEN at `0f9a04c`: SliderState live/release behavior and AutoMirrored icon contracts pass. Updated M3 audit to mark confirmed deprecations resolved; final full CI/artifact next.
+- FINAL CI 48959779220 is GREEN at `05f866c`: full tests, motion-spec check, and debug assemble succeeded. APK artifact 16610583327; test reports 16611085024. Precise source contracts pass for deprecated slider/progress/icon/native-loading patterns. `origin/main` remains `a4c6eadd`; wip/system-bars matches remote and source tree is clean except unrelated untracked icon-work directories.
 
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.

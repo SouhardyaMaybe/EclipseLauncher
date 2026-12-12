@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -27,7 +28,14 @@ const val SPLASH_PROGRESS_TAG = "splash-progress"
 @Composable
 fun EclipseSplash(progress: Float) {
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = 1.0f - progress
+                val scale = 1.0f + progress * 0.03f
+                scaleX = scale
+                scaleY = scale
+            },
         color = colorResource(R.color.eclipse_background),
     ) {
         Box(

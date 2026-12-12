@@ -57,3 +57,11 @@ Implement a coherent, purposeful Material 3 motion system throughout EclipseLaun
 - Trace and fix Dynamic Material You refresh/fallback using dynamic APIs, configuration changes, debug-only accent diagnostics, and WallpaperManager fallback only if system accents do not update.
 - First inventory, then migrate only loading indicators, progress bars, toggles, and sliders in separate CI batches. Keep mod-loader brand PNGs and unconfirmed native/generic/custom shells untouched.
 - Migrate only the confirmed directional icons to AutoMirrored variants.
+
+## 2026-12-12 follow-up scope
+- Replace the two-stage native+Compose splash with one immediate Compose-only 450 ms crescent/progress exit; no artificial delay or replay on rotation/background return.
+- Audit and eliminate idle/back blank frames without hiding unresolved navigation behavior behind delays; add idle-back regression coverage.
+- Use loader icons instead of first-letter fallback in the instance switcher while preserving real custom instance bitmaps.
+- Remove Dynamic/Material You from runtime options and diagnostics; provide System Default, Light, and Urban with legacy-setting migration.
+- Show `Downloaded <content title>` with deterministic long-name truncation instead of `Installed to <instance>`.
+- Preserve system bars, badges, cape rendering, M3 controls, and CI-only verification.

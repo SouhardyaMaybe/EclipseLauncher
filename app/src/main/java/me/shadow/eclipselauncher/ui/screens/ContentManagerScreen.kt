@@ -337,6 +337,16 @@ internal fun nextDownloadBadgeCount(current: Int, isUpdate: Boolean): Int =
 
 internal fun clearDownloadBadge(): Int = 0
 
+internal fun downloadToastTitle(title: String, maxChars: Int = 36): String {
+    require(maxChars > 1)
+    val clean = title.trim()
+    if (clean.length <= maxChars) return clean
+    val prefix = clean.take(maxChars - 1)
+    if (clean[maxChars - 1] == ' ') return prefix.trimEnd() + "…"
+    val wordEnd = prefix.lastIndexOf(' ')
+    return (if (wordEnd > 0) prefix.substring(0, wordEnd) else prefix).trimEnd() + "…"
+}
+
 /** Content type chip: labeled FilterChip with icon + text, count badge on Installed tab. */
 @Composable
 private fun ContentTypeChip(
@@ -1580,7 +1590,7 @@ private fun VersionInstallDialog(
                 onSuccess = {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.manage_content_installed_toast, targetInstance.name),
+                        context.getString(R.string.manage_content_installed_toast, downloadToastTitle(target.title)),
                         Toast.LENGTH_SHORT,
                     ).show()
                     onInstalled(version, targetInstance)

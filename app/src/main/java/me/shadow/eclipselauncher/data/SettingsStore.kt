@@ -23,9 +23,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * StateFlow are updated.
  */
 
-/** UI theme: DYNAMIC follows Material You wallpaper colors, URBAN is the fixed
- *  dark/gray palette copied from Zalith Launcher 2. */
-enum class ThemeMode { DYNAMIC, URBAN }
+/** UI theme: system default follows system dark mode, LIGHT is forced light,
+ *  and URBAN is the fixed gray palette copied from Zalith Launcher 2. */
+enum class ThemeMode { SYSTEM_DEFAULT, LIGHT, URBAN }
 
 class SettingsStore(
     context: Context,
@@ -157,9 +157,12 @@ class SettingsStore(
         const val DEFAULT_RENDERER = "opengles2"
     }
 
-    /** Reads the persisted theme mode; defaults to dynamic (Material You). */
-    fun themeMode(): ThemeMode =
-        ThemeMode.valueOf(storage.getString(THEME_MODE, ThemeMode.DYNAMIC.name))
+    /** Reads the persisted theme mode, migrating legacy dynamic selections. */
+    fun themeMode(): ThemeMode {
+        val stored = storage.getString(THEME_MODE, ThemeMode.SYSTEM_DEFAULT.name)
+        if (stored == "DYNAMIC") return ThemeMode.SYSTEM_DEFAULT
+        return runCatching { ThemeMode.valueOf(stored) }.getOrDefault(ThemeMode.SYSTEM_DEFAULT)
+    }
 
     /** Observes the active theme without requiring an app restart. */
     fun themeModeFlow(): StateFlow<ThemeMode> = themeModeState.asStateFlow()

@@ -97,8 +97,8 @@ fun LetterTile(
 }
 
 /**
- * The instance icon: the imported image when present, otherwise a letter
- * tile. Decoding happens off the main thread, keyed by file name.
+ * The instance icon: the imported image when present, otherwise the loader's
+ * official brand icon. Decoding happens off the main thread, keyed by file name.
  */
 @Composable
 fun InstanceIcon(
@@ -130,6 +130,6 @@ fun InstanceIcon(
             contentScale = ContentScale.Crop,
         )
     } else {
-        LetterTile(label = instance.name, size = size, modifier = modifier)
+        LoaderIcon(loader = instance.loader, size = size, modifier = modifier)
     }
 }
