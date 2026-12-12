@@ -38,7 +38,7 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [ ] F7 final full CI audit and debug APK.
 
 ## 2026-12-12 preservation and follow-up plan
-- [ ] P0 commit and push all current local work on `wip/system-bars` (unrelated icon-work directories excluded).
+- [x] P0 preserved and pushed all current local work on `wip/system-bars` at `e0c6a77` (unrelated icon-work directories excluded).
 - [ ] P1 audit every system-bar mutation and centralize policy/controller with fake-controller lifecycle tests; max 2 CI runs, then proceed with diagnostics if red.
 - [ ] P2 trace Dynamic theme end-to-end, add configuration/wallpaper-aware color resolution and debug-only accent values with pure fallback tests.
 - [ ] P3 write `.agent/analysis/M3_SCOPE_INVENTORY.md` with every loading/progress/toggle/slider site and intentional exception.

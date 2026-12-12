@@ -2,9 +2,7 @@
 package me.shadow.eclipselauncher.ui.components
 
 import android.net.Uri
-import android.view.WindowManager
 import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -65,10 +63,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.animateContentSize
@@ -95,6 +89,7 @@ import me.shadow.eclipselauncher.ui.character.loadCape
 import androidx.compose.material3.BasicAlertDialog
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.ui.system.LocalSystemBarsOwner
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
 internal const val NORMAL_MODEL_HEIGHT_FRACTION = 0.72f
@@ -154,6 +149,17 @@ fun SkinCustomizationDialog(
 
     var showEmotes by remember { mutableStateOf(false) }
     var selectedEmote by remember { mutableStateOf(Player3DAnimation.IDLE) }
+    val systemBarsOwner = LocalSystemBarsOwner.current
+    LaunchedEffect(isFullscreen) {
+        if (isFullscreen) {
+            systemBarsOwner?.enterFullscreenModel()
+        } else {
+            systemBarsOwner?.exitFullscreenModel()
+        }
+    }
+    DisposableEffect(systemBarsOwner) {
+        onDispose { systemBarsOwner?.onDialogDisposed() }
+    }
 
     if (isFullscreen) {
         Dialog(
@@ -163,28 +169,6 @@ fun SkinCustomizationDialog(
                 decorFitsSystemWindows = false,
             ),
         ) {
-            val activityWindow = LocalActivity.current?.window
-            DisposableEffect(activityWindow) {
-                activityWindow?.let { window ->
-                    window.setLayout(
-                        WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.MATCH_PARENT
-                    )
-                    WindowCompat.setDecorFitsSystemWindows(window, false)
-                    WindowInsetsControllerCompat(window, window.decorView).hide(
-                        WindowInsetsCompat.Type.systemBars()
-                    )
-                }
-                onDispose {
-                    activityWindow?.decorView?.post {
-                        WindowCompat.setDecorFitsSystemWindows(activityWindow, false)
-                        WindowInsetsControllerCompat(activityWindow, activityWindow.decorView).show(
-                            WindowInsetsCompat.Type.systemBars()
-                        )
-                        ViewCompat.requestApplyInsets(activityWindow.decorView)
-                    }
-                }
-            }
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.surface,

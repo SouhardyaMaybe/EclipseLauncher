@@ -1,5 +1,10 @@
 # LOG
 
+## 2026-12-12 — Preservation and new scoped work
+- P0 complete: created `wip/system-bars`, committed/pushed `e0c6a77` with splash, 1000 ms layered theme, diagnostics, and M3 audit. `.agent/icons-task/` and `.icon-work/` excluded as unrelated work. `main` untouched; no merge.
+- P1 started: audit all bar mutations and centralize desired visibility policy/controller with lifecycle reapplication and fake tests. Preservation CI may retain the known Robolectric failure; it is not a green handoff.
+- P1 implemented `SystemBarsOwner`, pure `visible=!isFullscreenModel`, Android adapter, CompositionLocal provider, MainActivity resume/pause/focus/config/splash hooks, and dialog enter/exit/dispose reporting. Removed scattered window hide/show code. Added fake lifecycle tests and real dialog wiring without platform visibility assertions. This is the second and final system-bars CI attempt allowed by the user.
+
 ## 2026-12-11 — Six-item follow-up implementation
 - F1 traced `onInstalled`: removed new-install `mainTab=0`; one badge count accumulates across all types, updates excluded, Installed tap clears. M3 Badge/plural accessibility added; ContentSegmentedControl made internal only for direct UI tests. Helper + Compose tests added.
 - F2 Pick Cape now uses primary styling like Pick Skin. Verified validator accepts 64x32, legacy 22x17, and every integer scale 1..16 (64x32 through 1024x512), not just powers of two. Error text corrected; added 3x/16x/fractional/oversize import tests and 3x UV mapping.

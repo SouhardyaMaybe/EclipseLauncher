@@ -1,6 +1,7 @@
 package me.shadow.eclipselauncher
 
 import android.animation.ValueAnimator
+import android.content.res.Configuration
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -9,6 +10,7 @@ import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.animation.doOnCancel
@@ -17,17 +19,22 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
 import me.shadow.eclipselauncher.ui.EclipseApp
 import me.shadow.eclipselauncher.ui.components.EclipseSplash
+import me.shadow.eclipselauncher.ui.system.LocalSystemBarsOwner
+import me.shadow.eclipselauncher.ui.system.SystemBarsOwner
+import me.shadow.eclipselauncher.ui.system.WindowSystemBarsController
 
 internal const val SPLASH_EXIT_DURATION_MS = 450L
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private var splashExitAnimator: ValueAnimator? = null
+    private lateinit var systemBarsOwner: SystemBarsOwner
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        systemBarsOwner = SystemBarsOwner(WindowSystemBarsController(window))
         splashScreen.setOnExitAnimationListener { provider ->
             val animatorScale = Settings.Global.getFloat(
                 contentResolver,
@@ -36,6 +43,7 @@ class MainActivity : ComponentActivity() {
             )
             if (animatorScale == 0.0f) {
                 provider.remove()
+                systemBarsOwner.onSplashExit()
                 return@setOnExitAnimationListener
             }
 
@@ -64,17 +72,41 @@ class MainActivity : ComponentActivity() {
                 doOnEnd {
                     splashExitAnimator = null
                     provider.remove()
+                    systemBarsOwner.onSplashExit()
                 }
                 doOnCancel {
                     splashExitAnimator = null
                     provider.remove()
+                    systemBarsOwner.onSplashExit()
                 }
             }
             splashExitAnimator?.start()
         }
         setContent {
-            EclipseApp()
+            CompositionLocalProvider(LocalSystemBarsOwner provides systemBarsOwner) {
+                EclipseApp()
+            }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        systemBarsOwner.onResume()
+    }
+
+    override fun onPause() {
+        systemBarsOwner.onPause()
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        systemBarsOwner.onWindowFocusChanged(hasFocus)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        systemBarsOwner.onConfigurationChanged()
     }
 
     override fun onDestroy() {

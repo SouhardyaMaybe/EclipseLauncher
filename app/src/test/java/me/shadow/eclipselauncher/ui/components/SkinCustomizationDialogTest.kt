@@ -4,6 +4,7 @@ package me.shadow.eclipselauncher.ui.components
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -24,8 +25,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import me.shadow.eclipselauncher.ui.system.LocalSystemBarsOwner
+import me.shadow.eclipselauncher.ui.system.SystemBarsController
+import me.shadow.eclipselauncher.ui.system.SystemBarsOwner
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
@@ -134,26 +136,33 @@ class SkinCustomizationDialogTest {
     }
 
     @Test
-    fun exitingFullscreenRestoresSystemBars() {
-        showDialog(AccountKind.LOCAL)
-        val decorView = composeRule.activity.window.decorView
+    fun fullscreenLifecycleUsesSingleBarOwner() {
+        val controller = RecordingSystemBarsController()
+        val owner = SystemBarsOwner(controller)
+        owner.onResume()
+        controller.calls.clear()
+        composeRule.setContent {
+            CompositionLocalProvider(LocalSystemBarsOwner provides owner) {
+                EclipseTheme(themeMode = ThemeMode.URBAN) {
+                    SkinCustomizationDialog(
+                        account = localAccount("local-system-bars"),
+                        media = media,
+                        onUpdate = {},
+                        onDismiss = {},
+                        canCustomize = true,
+                    )
+                }
+            }
+        }
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
         composeRule.waitForIdle()
-        val hiddenInsets = ViewCompat.getRootWindowInsets(decorView)
-        assertTrue(
-            "fullscreen must hide system bars",
-            hiddenInsets != null && !hiddenInsets.isVisible(WindowInsetsCompat.Type.systemBars()),
-        )
+        assertTrue("fullscreen must request hidden bars", controller.calls.lastOrNull() == false)
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .performClick()
         composeRule.waitForIdle()
-        val restoredInsets = ViewCompat.getRootWindowInsets(decorView)
-        assertTrue(
-            "leaving fullscreen must restore system bars",
-            restoredInsets != null && restoredInsets.isVisible(WindowInsetsCompat.Type.systemBars()),
-        )
+        assertTrue("exit must request visible bars", controller.calls.lastOrNull() == true)
     }
 
     @Test
@@ -358,6 +367,13 @@ class SkinCustomizationDialogTest {
             }
         }
         composeRule.waitForIdle()
+    }
+
+    private class RecordingSystemBarsController : SystemBarsController {
+        val calls = mutableListOf<Boolean>()
+        override fun setVisible(visible: Boolean) {
+            calls += visible
+        }
     }
 
     private fun localAccount(id: String) = Account(

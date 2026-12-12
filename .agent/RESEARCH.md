@@ -1,5 +1,10 @@
 # RESEARCH
 
+## 2026-12-12 — System bars and dynamic/M3 follow-up
+- Exhaustive source/resource search found direct bar hiding only in SkinCustomizationDialog before centralization. No `FLAG_FULLSCREEN`, `systemUiVisibility`, fullscreen theme items, `systemBarsBehavior`, or `android:configChanges` exist. MainActivity splash/enableEdgeToEdge and Activity resume/focus/config are additional reapply boundaries.
+- New design: pure `systemBarsVisible(isFullscreenModel)=!isFullscreenModel`; one MainActivity SystemBarsOwner and WindowSystemBarsController adapter; CompositionLocal reports dialog enter/exit/dispose. Pause skips window work; resume/focus/config/splash reapply. No transient-by-swipe behavior is configured.
+- Tests now use fake SystemBarsController and real CompositionLocal dialog wiring, not platform visibility in Robolectric. Lifecycle coverage: enter, exit, dismiss/dispose, config, pause/resume, focus gain, and splash exit.
+
 ## 2026-12-11 — Six-item API/behavior checks
 - M3 Badge accepts `modifier`, `containerColor`, `contentColor`, and short text content; it can be aligned inside the existing Installed Box without a custom badge component: https://developer.android.com/reference/kotlin/androidx/compose/material3/Badge.composable
 - M3 determinate LinearProgressIndicator takes `progress: () -> Float`; the Float overload is deprecated: https://developer.android.com/reference/kotlin/androidx/compose/material3/LinearProgressIndicator.composable
