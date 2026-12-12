@@ -312,3 +312,9 @@
 - Tried: rely on `Build.VERSION.SDK_INT` as the default in a plain JVM test.
 - Why failed: plain JVM reports SDK 0, so the new API 31 branch is skipped. This is test input, not a production fallback bug.
 - Result: pass `apiLevel = 31` explicitly for the system-dynamic test. Other tests already exercise API 26/30/31 fallback paths explicitly.
+
+## 2026-12-12 — Progress CI 48943743298 (test import only)
+- Error signature: unresolved `SemanticsMatcher` and cascading `onNode` resolution failure in ModpackProgressIndicatorTest.
+- Tried: import SemanticsMatcher from `androidx.compose.ui.semantics`.
+- Why failed: matcher is in `androidx.compose.ui.test`; production compiled and no test executed.
+- Result: use `androidx.compose.ui.test.SemanticsMatcher`; existing `onNode` import was already correct. No production or range assertion changes.
