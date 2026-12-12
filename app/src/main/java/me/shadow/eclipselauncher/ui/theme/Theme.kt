@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -179,7 +180,7 @@ internal val UrbanLightColorScheme = lightColorScheme(
 )
 
 /** Returns true when the system is currently in dark mode. */
-private fun isSystemDarkMode(context: Context): Boolean {
+internal fun isSystemDarkMode(context: Context): Boolean {
     val uiMode = context.resources.configuration.uiMode
     return (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
@@ -195,19 +196,31 @@ internal fun schemeFor(
     themeMode: ThemeMode,
     systemDark: Boolean,
     dynamicScheme: ColorScheme? = null,
+    wallpaperScheme: ColorScheme? = null,
+    apiLevel: Int = Build.VERSION.SDK_INT,
 ): ColorScheme = when (themeMode) {
-    ThemeMode.DYNAMIC -> dynamicScheme ?: if (systemDark) EclipseDarkColorScheme else EclipseLightColorScheme
+    ThemeMode.DYNAMIC -> when {
+        apiLevel >= Build.VERSION_CODES.S && dynamicScheme != null -> dynamicScheme
+        apiLevel >= Build.VERSION_CODES.O_MR1 && wallpaperScheme != null -> wallpaperScheme
+        else -> if (systemDark) EclipseDarkColorScheme else EclipseLightColorScheme
+    }
     ThemeMode.URBAN -> if (systemDark) UrbanDarkColorScheme else UrbanLightColorScheme
 }
 
-private fun eclipseColorScheme(context: Context, themeMode: ThemeMode): ColorScheme {
-    val dynamicScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (isSystemDarkMode(context)) dynamicDarkColorScheme(context)
-        else dynamicLightColorScheme(context)
-    } else {
-        null
-    }
-    return schemeFor(themeMode, isSystemDarkMode(context), dynamicScheme)
+/** Builds a readable fallback from WallpaperManager's primary seed color. */
+internal fun schemeFromSeed(seed: Color, systemDark: Boolean): ColorScheme {
+    val onAccent = if (seed.luminance() > 0.45f) Color.Black else Color.White
+    return schemeFor(ThemeMode.DYNAMIC, systemDark).copy(
+        primary = seed,
+        onPrimary = onAccent,
+        primaryContainer = seed,
+        onPrimaryContainer = onAccent,
+        surfaceTint = seed,
+        secondary = seed,
+        onSecondary = onAccent,
+        secondaryContainer = seed,
+        onSecondaryContainer = onAccent,
+    )
 }
 
 /**
@@ -245,8 +258,25 @@ fun EclipseTheme(
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val targetScheme = remember(themeMode, configuration) {
-        eclipseColorScheme(context, themeMode)
+    val dynamicInputs = rememberDynamicThemeInputs(themeMode)
+    val targetScheme = remember(
+        themeMode,
+        configuration,
+        dynamicInputs.refreshVersion,
+        dynamicInputs.wallpaperScheme,
+    ) {
+        val systemScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (isSystemDarkMode(context)) dynamicDarkColorScheme(context)
+            else dynamicLightColorScheme(context)
+        } else {
+            null
+        }
+        schemeFor(
+            themeMode = themeMode,
+            systemDark = isSystemDarkMode(context),
+            dynamicScheme = systemScheme,
+            wallpaperScheme = dynamicInputs.wallpaperScheme,
+        )
     }
     val motionTheme = MotionTheme()
     val systemReducedMotion = rememberReducedMotion()

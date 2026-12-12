@@ -39,7 +39,7 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 
 ## 2026-12-12 preservation and follow-up plan
 - [x] P0 preserved and pushed all current local work on `wip/system-bars` at `e0c6a77` (unrelated icon-work directories excluded).
-- [ ] P1 audit every system-bar mutation and centralize policy/controller with fake-controller lifecycle tests; max 2 CI runs, then proceed with diagnostics if red.
+- [x] P1 centralized system-bar owner/controller and lifecycle tests complete; CI 48934262528 green on the second allowed run.
 - [ ] P2 trace Dynamic theme end-to-end, add configuration/wallpaper-aware color resolution and debug-only accent values with pure fallback tests.
 - [ ] P3 write `.agent/analysis/M3_SCOPE_INVENTORY.md` with every loading/progress/toggle/slider site and intentional exception.
 - [ ] P4 migrate loading indicators with CI; preserve real loading state and brand logos.

@@ -3,6 +3,7 @@ package me.shadow.eclipselauncher.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
 import me.shadow.eclipselauncher.data.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -33,6 +34,40 @@ class ThemeColorSchemeTest {
     fun dynamicOverrideUsesSuppliedWallpaperScheme() {
         val dynamic = lightColorScheme()
         assertExactScheme(dynamic, schemeFor(ThemeMode.DYNAMIC, systemDark = true, dynamicScheme = dynamic))
+    }
+
+    @Test
+    fun systemDynamicSchemeWinsOverWallpaperFallback() {
+        val system = lightColorScheme()
+        val wallpaper = schemeFromSeed(Color.Red, systemDark = false)
+        assertExactScheme(
+            system,
+            schemeFor(ThemeMode.DYNAMIC, false, system, wallpaper, apiLevel = 31),
+        )
+    }
+
+    @Test
+    fun unchangedSystemAccentsUseWallpaperSeedFallback() {
+        val wallpaper = schemeFromSeed(Color.Red, systemDark = false)
+        assertExactScheme(
+            wallpaper,
+            schemeFor(ThemeMode.DYNAMIC, false, null, wallpaper, apiLevel = 30),
+        )
+    }
+
+    @Test
+    fun preWallpaperApiUsesStaticFallback() {
+        val wallpaper = schemeFromSeed(Color.Red, systemDark = false)
+        assertExactScheme(
+            EclipseLightColorScheme,
+            schemeFor(ThemeMode.DYNAMIC, false, null, wallpaper, apiLevel = 26),
+        )
+    }
+
+    @Test
+    fun seedSchemeUsesReadableAccentContrast() {
+        assertEquals(Color.Black, schemeFromSeed(Color.White, systemDark = true).onPrimary)
+        assertEquals(Color.White, schemeFromSeed(Color.Black, systemDark = false).onPrimary)
     }
 
     private fun assertExactScheme(expected: ColorScheme, actual: ColorScheme) {
