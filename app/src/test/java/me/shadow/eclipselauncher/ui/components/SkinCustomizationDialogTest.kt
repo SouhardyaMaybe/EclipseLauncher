@@ -106,7 +106,6 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun fullscreenStateSurvivesSaveRestore() {
-        composeRule.mainClock.autoAdvance = false
         val restorer = StateRestorationTester(composeRule)
         restorer.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
@@ -127,7 +126,7 @@ class SkinCustomizationDialogTest {
             .assertExists()
 
         restorer.emulateSavedInstanceStateRestore()
-        advanceFrame()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
@@ -138,7 +137,6 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun fullscreenLifecycleUsesSingleBarOwner() {
-        composeRule.mainClock.autoAdvance = false
         val controller = RecordingSystemBarsController()
         val owner = SystemBarsOwner(controller)
         owner.onResume()
@@ -156,6 +154,7 @@ class SkinCustomizationDialogTest {
                 }
             }
         }
+
         advanceFrame()
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
@@ -223,7 +222,6 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun emotePicker_isBottomLeftAndToggleStaysLeading() {
-        composeRule.mainClock.autoAdvance = false
         showDialog(AccountKind.LOCAL)
         val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
         val toggle = composeRule.onNodeWithTag(EMOTE_BUTTON_TAG)
@@ -238,6 +236,7 @@ class SkinCustomizationDialogTest {
             collapsed.top > canvas.top + canvas.height / 2,
         )
 
+        composeRule.mainClock.autoAdvance = false
         toggle.performClick()
         advanceEmoteFrame()
 
@@ -260,6 +259,8 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun emotePicker_reopenSnapsBackToSelectedEmote() {
+        showDialog(AccountKind.LOCAL)
+        composeRule.mainClock.autoAdvance = false
         composeRule.mainClock.autoAdvance = false
         showDialog(AccountKind.LOCAL)
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
@@ -284,9 +285,9 @@ class SkinCustomizationDialogTest {
         )
     }
 
-    private fun advanceEmoteFrame() {
+    private fun settleEmoteAnimation() {
         composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(16)
+        composeRule.mainClock.advanceTimeBy(1_000)
     }
 
     private fun assertIconBounds(kind: AccountKind) {
@@ -302,7 +303,6 @@ class SkinCustomizationDialogTest {
     }
 
     private fun assertFullscreenToggle(kind: AccountKind) {
-        composeRule.mainClock.autoAdvance = false
         showDialog(kind)
 
         val canvasBefore = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG)
@@ -349,78 +349,16 @@ class SkinCustomizationDialogTest {
             canvasAfter.height.value.toDouble(),
             1.0,
         )
+    }
+
+    private fun advanceEmoteFrame() {
+        composeRule.mainClock.scheduler.runCurrent()
+        composeRule.mainClock.advanceTimeBy(16)
     }
 
     private fun advanceFrame() {
         composeRule.mainClock.scheduler.runCurrent()
         composeRule.mainClock.advanceTimeBy(500)
-    }
-
-    private fun advanceEmoteFrame() {
-        composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(16)
-    }
-
-    private fun assertIconBounds(kind: AccountKind) {
-        showDialog(kind)
-        val icon = composeRule.onNodeWithContentDescription(
-            enterDescription,
-            useUnmergedTree = true,
-        )
-        icon.assertExists()
-        val bounds = icon.getUnclippedBoundsInRoot()
-        assertTrue("icon width was ${bounds.width}", bounds.width > 0.dp)
-        assertTrue("icon height was ${bounds.height}", bounds.height > 0.dp)
-    }
-
-    private fun assertFullscreenToggle(kind: AccountKind) {
-        composeRule.mainClock.autoAdvance = false
-        showDialog(kind)
-
-        val canvasBefore = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG)
-            .getUnclippedBoundsInRoot()
-        assertTrue("normal canvas width was ${canvasBefore.width}", canvasBefore.width > 0.dp)
-        assertTrue("normal canvas height was ${canvasBefore.height}", canvasBefore.height > 0.dp)
-
-        val buttonBefore = composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG)
-        buttonBefore.assertExists()
-        buttonBefore.assertWidthIsAtLeast(48.dp)
-        buttonBefore.assertHeightIsAtLeast(48.dp)
-
-        buttonBefore.performClick()
-        advanceFrame()
-
-        composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
-            .assertExists()
-        val canvasFull = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG)
-            .getUnclippedBoundsInRoot()
-        assertEquals("full-screen width", screenWidthDp.toDouble(), canvasFull.width.value.toDouble(), 1.5)
-        assertEquals("full-screen height", screenHeightDp.toDouble(), canvasFull.height.value.toDouble(), 1.5)
-
-        val buttonFull = composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG)
-        buttonFull.assertExists()
-        buttonFull.assertWidthIsAtLeast(48.dp)
-        buttonFull.assertHeightIsAtLeast(48.dp)
-
-        composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        advanceFrame()
-
-        composeRule.onNodeWithContentDescription(enterDescription, useUnmergedTree = true)
-            .assertExists()
-        val canvasAfter = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG)
-            .getUnclippedBoundsInRoot()
-        assertEquals(
-            "canvas width was not restored",
-            canvasBefore.width.value.toDouble(),
-            canvasAfter.width.value.toDouble(),
-            1.0,
-        )
-        assertEquals(
-            "canvas height was not restored",
-            canvasBefore.height.value.toDouble(),
-            canvasAfter.height.value.toDouble(),
-            1.0,
-        )
     }
 
     private fun showDialog(kind: AccountKind) {
