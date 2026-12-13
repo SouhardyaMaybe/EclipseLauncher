@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import me.shadow.eclipselauncher.R
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,8 +38,8 @@ class MotionIconTest {
 
         composeRule.runOnIdle { fullscreen = true }
         composeRule.mainClock.advanceTimeBy(50)
-        composeRule.onAllNodesWithTag(MOTION_ICON_OUTGOING_TAG).assertCountEquals(1)
-        composeRule.onAllNodesWithTag(MOTION_ICON_TARGET_TAG).assertCountEquals(1)
+        assertEquals(1, tagCount(MOTION_ICON_OUTGOING_TAG))
+        assertEquals(1, tagCount(MOTION_ICON_TARGET_TAG))
         composeRule.onNodeWithContentDescription("enter").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("exit").assertExists()
 
@@ -67,8 +68,8 @@ class MotionIconTest {
 
         composeRule.runOnIdle { fullscreen = true }
         composeRule.mainClock.advanceTimeByFrame()
-        composeRule.onAllNodesWithTag(MOTION_ICON_OUTGOING_TAG).assertCountEquals(0)
-        composeRule.onAllNodesWithTag(MOTION_ICON_TARGET_TAG).assertCountEquals(1)
+        assertEquals(0, tagCount(MOTION_ICON_OUTGOING_TAG))
+        assertEquals(1, tagCount(MOTION_ICON_TARGET_TAG))
         composeRule.onNodeWithContentDescription("enter").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("exit").assertExists()
     }

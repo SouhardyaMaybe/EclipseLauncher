@@ -35,7 +35,11 @@ class CreateInstanceContentTest {
         composeRule.onNodeWithText("1.21").assertDoesNotExist()
 
         composeRule.runOnIdle {
-            result.complete(MetaResult.Success(listOf(McVersion("1.21", "release", 123L)))
+            result.complete(
+                MetaResult.Success(
+                    listOf(McVersion("1.21", "release", 123L)),
+                ),
+            )
         }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
             runCatching { composeRule.onNodeWithText("1.21").assertExists() }.isSuccess
