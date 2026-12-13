@@ -11,7 +11,7 @@ class VersionRepositoryParsingTest {
             OptiFine_1.21_HD_U_J9.jar
         """.trimIndent()
         assertEquals(
-            listOf("K2_pre5", "J9"),
+            listOf("U_K2_pre5", "U_J9"),
             VersionRepository.parseOptiFineBuilds(html, "1.21"),
         )
     }
