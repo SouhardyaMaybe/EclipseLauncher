@@ -3,14 +3,11 @@
     <string name="app_name">Eclipse Launcher</string>
 
     <!-- Home header buttons -->
-    <string name="cd_nav_file_manager">File Manager</string>
-    <string name="cd_nav_manage_logs">Manage Logs</string>
     <string name="cd_nav_settings">Settings</string>
     <string name="cd_tasks">Tasks</string>
     <string name="cd_select_instance">Select instance</string>
 
     <!-- Home -->
-    <string name="cd_character">Account character</string>
     <string name="no_account_title">No account Here</string>
     <string name="no_account_hint">Tap here to add an account</string>
     <string name="home_no_instances">No instances</string>
@@ -39,13 +36,10 @@
     <string name="cd_clear">Clear</string>
     <string name="cd_expand">Expand</string>
     <string name="cd_collapse">Collapse</string>
-    <string name="cd_prev">Previous</string>
-    <string name="cd_next">Next</string>
     <string name="account_kind_microsoft">Microsoft</string>
     <string name="account_kind_local">Local</string>
     <string name="action_add_account">Add account</string>
     <string name="cd_switch_account">Switch account</string>
-    <string name="action_manage">Manage</string>
     <string name="action_done">Done</string>
     <string name="action_delete_account">Delete account</string>
     <string name="delete_account_title">Delete this account?</string>
@@ -55,8 +49,6 @@
     <string name="action_clear_skin">Clear skin</string>
     <string name="action_pick_cape">Pick cape</string>
     <string name="action_clear_cape">Clear cape</string>
-    <string name="cd_skin_preview">Skin preview</string>
-    <string name="cd_instance_icon">Instance icon</string>
     <string name="cd_selected_account">Selected</string>
     <string name="cd_customize_skin">Customize skin</string>
     <string name="cd_refresh_account">Refresh account</string>
@@ -65,14 +57,9 @@
     <string name="account_refresh_failed">Could not refresh the account. Try again.</string>
     <string name="cd_enter_fullscreen">Enter full screen</string>
     <string name="cd_exit_fullscreen">Exit full screen</string>
-    <string name="cd_expand_account">Expand</string>
-    <string name="cd_collapse_account">Collapse</string>
 
     <!-- Emotes -->
     <string name="emotes_section">Emotes</string>
-    <string name="emotes_show">Show emotes</string>
-    <string name="emotes_hide">Hide emotes</string>
-    <string name="emotes_choose">Choose an emote</string>
 
     <!-- Microsoft sign-in -->
     <string name="ms_auth_title">Microsoft sign in</string>
@@ -102,7 +89,6 @@
     <string name="action_create_instance">Create</string>
     <string name="cd_search">Search instances</string>
     <string name="cd_edit_instance">Edit instance</string>
-    <string name="action_duplicate">Duplicate</string>
     <string name="action_delete">Delete</string>
     <string name="action_close">Close</string>
     <string name="delete_instance_title">Delete this instance?</string>
@@ -113,10 +99,7 @@
     <string name="editor_edit_title">Edit instance</string>
     <string name="field_name">Name</string>
     <string name="hint_instance_name">Instance name</string>
-    <string name="field_version">Minecraft version</string>
-    <string name="hint_select_version">Select a version</string>
     <string name="field_loader">Loader</string>
-    <string name="field_loader_version">Loader version</string>
     <string name="field_controlmap">Default controlmap</string>
     <string name="hint_controlmap_default">(Use global default)</string>
     <string name="field_shared_data">Shared data (click to switch)</string>
@@ -125,16 +108,11 @@
     <string name="field_jvm_args">JVM arguments</string>
     <string name="hint_jvm_args_default">(Use global default)</string>
     <string name="field_runtime">Java Runtime</string>
-    <string name="hint_runtime_default">&lt;Default&gt;</string>
     <string name="field_renderer">Renderer</string>
-    <string name="hint_renderer_default">Default</string>
     <string name="hint_renderer_global">Global</string>
     <string name="hint_runtime_auto">Auto</string>
-    <string name="renderer_default">Default</string>
     <string name="action_save">Save</string>
     <string name="action_ok">OK</string>
-    <string name="action_pick_icon">Pick icon</string>
-    <string name="action_clear_icon">Clear icon</string>
     <string name="loader_vanilla">Vanilla</string>
     <string name="loader_fabric">Fabric</string>
     <string name="loader_forge">Forge</string>
@@ -144,8 +122,6 @@
     <string name="loader_available">Available</string>
     <string name="loader_unavailable">Unavailable</string>
     <string name="loader_checking">Checking which loaders support this version…</string>
-    <string name="loader_subtext_optifine">Vanilla-like version</string>
-    <string name="loader_subtext_modded">Modded Version</string>
 
     <!-- Version selector -->
     <string name="version_loading">Loading versions…</string>
@@ -153,12 +129,10 @@
     <string name="version_error_title">Could not load versions</string>
 
     <!-- Create instance -->
-    <string name="create_import_modpack">Import modpack (.zip)</string>
 
     <!-- Create flow -->
     <string name="action_install">Install</string>
     <string name="create_title">Create instance</string>
-    <string name="version_tab_all">All</string>
     <string name="version_tab_releases">Releases</string>
     <string name="version_tab_snapshots">Snapshots</string>
     <string name="version_tab_old_betas">Old Betas</string>
@@ -171,8 +145,6 @@
     <string name="cd_pick_icon">Pick custom icon</string>
     <string name="field_minecraft_version">Minecraft Version</string>
     <string name="modpack_browser_title">Modpack Browser</string>
-    <string name="modpack_filter_modrinth">Modrinth</string>
-    <string name="modpack_filter_curseforge">CurseForge</string>
     <string name="modpack_search_hint">Search modpacks</string>
     <string name="modpack_no_results">No modpacks found</string>
     <string name="modpack_use_button">Use</string>
@@ -385,22 +357,14 @@
     <string name="settings_jvm_args_summary">Extra arguments passed to the Java virtual machine</string>
     <string name="settings_memory_allocation">Memory allocation</string>
     <string name="settings_memory_allocation_summary">How much RAM the game may use</string>
-    <string name="settings_java_sandbox">Sandbox .jar execution</string>
-    <string name="settings_java_sandbox_summary">Run jars in an isolated process</string>
 
     <!-- Settings: misc -->
     <string name="settings_verify_files">Verify game files</string>
     <string name="settings_verify_files_summary">Check game files before launch</string>
     <string name="settings_fast_startup">Fast game startup</string>
     <string name="settings_fast_startup_summary">Skip optional work at launch</string>
-    <string name="settings_download_source">Game download source</string>
-    <string name="settings_source_default">Default</string>
-    <string name="settings_source_bmclapi">BMCLAPI</string>
     <string name="settings_verify_manifest">Verify game version manifest</string>
     <string name="settings_verify_manifest_summary">Check the version manifest before launch</string>
-    <string name="settings_import_data">Import data</string>
-    <string name="settings_import_data_summary">Bring settings and instances from another install</string>
-    <string name="settings_import_unavailable">Data migration is not available yet</string>
     <string name="settings_clear_metadata">Clear metadata cache</string>
     <string name="settings_clear_metadata_summary">Delete cached version lists so they reload</string>
     <string name="settings_cache_cleared">Metadata cache cleared</string>
@@ -410,17 +374,12 @@
     <string name="settings_download_cache_cleared">Download cache cleared</string>
     <string name="settings_memory_warning">Show memory warning dialog</string>
     <string name="settings_memory_warning_summary">Warn when the device is low on memory</string>
-    <string name="settings_disable_blocklist">Disable server blocklist</string>
-    <string name="settings_disable_blocklist_summary">Allow joining any multiplayer server</string>
-    <string name="settings_eclipse_header">Eclipse settings</string>
     <string name="settings_curseforge_key">CurseForge API key</string>
     <string name="settings_curseforge_key_summary">Required for CurseForge downloads</string>
     <string name="settings_key_set">Set</string>
     <string name="settings_key_not_set">Not set</string>
     <string name="settings_clear_key">Clear key</string>
     <string name="settings_save_key">Save key</string>
-    <string name="settings_auto_dependencies">Auto-install required dependencies</string>
-    <string name="settings_auto_dependencies_summary">Install mods a pack depends on automatically</string>
 
     <!-- Settings: experimental -->
     <string name="settings_experimental_header">Experimental</string>
@@ -430,10 +389,6 @@
     <string name="settings_big_core_summary">Pin rendering to the performance cores</string>
     <string name="settings_freedreno_sysmem">Force rendering into the system memory</string>
     <string name="settings_freedreno_sysmem_summary">Allocate GPU buffers in system memory</string>
-    <string name="settings_opensl_audio">Forcefully use OpenSL for audio</string>
-    <string name="settings_opensl_audio_summary">Use the OpenSL ES audio path</string>
-    <string name="settings_ubwc">Enable UBWC compression workaround</string>
-    <string name="settings_ubwc_summary">Work around broken UBWC compression on some GPUs</string>
     <plurals name="new_downloads_badge">
         <item quantity="one">%d new download</item>
         <item quantity="other">%d new downloads</item>

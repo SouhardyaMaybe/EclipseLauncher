@@ -17,8 +17,8 @@ It was **not downloaded, drawn, or added during this motion work**; it already e
 |---|---|---|
 | **Material Icons Extended** (`androidx.compose.material.icons`) | Most UI icons: `FolderZip`, `Add`, `Check`, `ArrowBack`, `ArrowDropDown`, `Dashboard`, `Folder`, `Article`, `Settings`, `Edit`, `PlayArrow`, `Search`, `Delete`, `Refresh`, `ExpandMore`, `ChevronLeft/Right`, and settings/category icons | Filled, Outlined, and AutoMirrored variants. No new icon dependency was introduced. |
 | **Bundled loader PNGs** | Vanilla, Fabric, Forge, NeoForge, OptiFine, Quilt | Loaded by `LoaderIcon.kt:27-34` from `app/src/main/res/drawable-nodpi/` (`grassblock.png`, `fabric.png`, `forge.png`, `neoforge.png`, `optifine.png`, `quilt.png`). These were already in the repository. |
-| **Bundled default skins** | Alex and Steve previews | `app/src/main/assets/skins/alex.png` and `steve.png`, plus the existing `drawable-nodpi/steve.png`. |
-| **Existing local vector XML** | Emotes and a few controls | `app/src/main/res/drawable/ic_emote_*.xml`, `ic_close_24.xml`, `ic_fullscreen_24.xml`, `ic_fullscreen_exit_24.xml`, `ic_emoji_24.xml`, and `skinwalker/src/main/res/drawable/ic_mc_emote.xml`. These are local vector assets, not Material icon-library additions. |
+| **Bundled default skins** | Alex and Steve previews | `app/src/main/assets/skins/alex.png` and `app/src/main/res/drawable-nodpi/steve.png`; Steve has one canonical copy. |
+| **Existing local vector XML** | A few controls | `ic_close_24.xml`, `ic_fullscreen_24.xml`, `ic_fullscreen_exit_24.xml`, and `skinwalker/src/main/res/drawable/ic_mc_emote.xml`. Emote poses are drawn procedurally by SkinWalker; unused placeholder vectors were removed. |
 
 ## What was added during motion work
 

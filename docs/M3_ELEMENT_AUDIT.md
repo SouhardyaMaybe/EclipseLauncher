@@ -43,11 +43,11 @@ These were M3 components or icon properties whose signatures/properties were dep
 | Loader branding | `ui/components/LoaderIcon.kt:27-40`: bundled grassblock/Fabric/Forge/NeoForge/OptiFine/Quilt PNGs rendered with Foundation `Image`. These are brand assets, not M3 icons |
 | Instance bitmaps and initial tiles | `ui/components/Ui.kt:81-95,124-131`: generated initial/fallback tile and imported bitmap artwork |
 | Remote project artwork | Coil `AsyncImage` in `ContentManagerScreen.kt:413`, `MarketScreen.kt:272`, and `ModpackBrowserScreen.kt:537,1048` |
-| Skin heads/procedural bitmap/3D model | `ui/character/SkinHeadFace.kt:57-90`, `ui/character/DefaultSkin.kt:26-49,68-69`, and `skinwalker/.../PlayerModel3DKt.kt:157-187,234-289` |
+| Skin heads/procedural bitmap/3D model | `ui/character/SkinHeadFace.kt:57-90`, `ui/character/DefaultSkin.kt:26-49,68-69`, and `skinwalker/.../PlayerModel3D.kt:157-187,234-289` |
 | Emote/pixel/vector artwork | `skinwalker/.../EmotePoseIcon.kt:115-130`; local painter resources in `SkinCustomizationDialog.kt:419-432,506-513` |
 | Motion/status drawing | `ui/motion/MotionFeedback.kt:99-134` success check, `ui/components/TasksDialog.kt:263-281` status dot, `ui/motion/LivelyInteraction.kt:319-343` interaction effects, and `ui/theme/TerraformThemeTransition.kt:91-125` theme reveal |
 
-No active Unicode/emoji symbol was found being used as a substitute icon. Punctuation such as `·`, `•`, and `…` is text content. Bundled `ic_emote_*.xml` and `ic_emoji_24.xml` resources had no current main-source rendering reference at audit time.
+No active Unicode/emoji symbol was found being used as a substitute icon. Punctuation such as `·`, `•`, and `…` is text content. Unreferenced `ic_emote_*.xml` and `ic_emoji_24.xml` placeholders were removed; active emote artwork is procedural.
 
 ## Scope of this report
 

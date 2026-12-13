@@ -78,4 +78,5 @@ secrets.gradle
 
 # Agent analysis & decompiled study artifacts (local only)
 .agent/analysis/
+skinwalker/reference/
 /tmp/Skinseed*

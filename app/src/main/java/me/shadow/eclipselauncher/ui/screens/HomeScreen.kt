@@ -89,7 +89,7 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
-import me.shadow.eclipselauncher.ui.animation.caretRotation
+import me.shadow.eclipselauncher.ui.motion.disclosureRotation
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
 import me.shadow.eclipselauncher.ui.components.AccountSwitcherDialog
 import me.shadow.eclipselauncher.ui.components.AddAccountGate
@@ -362,7 +362,7 @@ private fun NametagPlate(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(28.dp)
-                    .caretRotation(switcherOpen),
+                    .disclosureRotation(switcherOpen),
             )
         }
     }
@@ -543,7 +543,7 @@ private fun InstancePanel(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(28.dp)
-                        .caretRotation(expanded),
+                        .disclosureRotation(expanded),
                 )
             }
 
