@@ -32,7 +32,12 @@ class MediaStorage(context: Context) {
     // the resolver is what the import paths need off the main thread.
     private val resolver = context.contentResolver
 
-    fun file(name: String): File = File(root, name)
+    fun file(name: String): File {
+        require(name.isNotBlank() && name != "." && name != ".." && File(name).name == name) {
+            "Invalid media file name"
+        }
+        return File(root, name)
+    }
 
     /** The media root directory, for the content manager page. */
     fun rootDir(): File = root

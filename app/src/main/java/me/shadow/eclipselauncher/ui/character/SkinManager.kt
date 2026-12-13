@@ -64,20 +64,17 @@ object SkinManager {
         sx: Int, sy: Int, sw: Int, sh: Int,
         dx: Int, dy: Int,
     ) {
-        try {
-            val cropped = Bitmap.createBitmap(src, sx, sy, sw, sh)
-            val matrix = Matrix().apply { preScale(-1f, 1f) }
-            val mirrored = Bitmap.createBitmap(cropped, 0, 0, sw, sh, matrix, false)
-            val canvas = Canvas(dst)
-            val paint = Paint().apply {
-                isFilterBitmap = false
-                isAntiAlias = false
-            }
-            canvas.drawBitmap(mirrored, dx.toFloat(), dy.toFloat(), paint)
-            cropped.recycle()
-            mirrored.recycle()
-        } catch (e: Exception) {
-            // Ignore
+        // Callers pass fixed rectangles from the validated 64x32/64x64 layouts.
+        val cropped = Bitmap.createBitmap(src, sx, sy, sw, sh)
+        val matrix = Matrix().apply { preScale(-1f, 1f) }
+        val mirrored = Bitmap.createBitmap(cropped, 0, 0, sw, sh, matrix, false)
+        val canvas = Canvas(dst)
+        val paint = Paint().apply {
+            isFilterBitmap = false
+            isAntiAlias = false
         }
+        canvas.drawBitmap(mirrored, dx.toFloat(), dy.toFloat(), paint)
+        cropped.recycle()
+        mirrored.recycle()
     }
 }

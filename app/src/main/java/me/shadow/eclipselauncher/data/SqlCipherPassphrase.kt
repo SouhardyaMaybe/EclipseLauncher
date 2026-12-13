@@ -32,7 +32,10 @@ class SqlCipherPassphrase @Inject constructor(@ApplicationContext context: Conte
             return unwrap(wrapped)
         }
         val generated = ByteArray(KEY_SIZE_BYTES).also { SecureRandom().nextBytes(it) }
-        prefs.edit().putString(KEY_WRAPPED, wrap(generated)).apply()
+        val wrapped = wrap(generated)
+        check(prefs.edit().putString(KEY_WRAPPED, wrapped).commit()) {
+            "Could not persist the database key"
+        }
         return generated
     }
 
@@ -65,6 +68,7 @@ class SqlCipherPassphrase @Inject constructor(@ApplicationContext context: Conte
 
     private fun unwrap(encoded: String): ByteArray {
         val payload = Base64.decode(encoded, Base64.NO_WRAP)
+        require(payload.isNotEmpty()) { "Invalid database key" }
         val ivSize = payload.first().toInt() and 0xFF
         require(ivSize in 1..payload.size - 2) { "Invalid database key" }
         val iv = payload.copyOfRange(1, 1 + ivSize)

@@ -21,6 +21,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 /** Result of a metadata fetch: either a value or a user-facing error. */
 sealed interface MetaResult<out T> {
@@ -267,7 +268,7 @@ class VersionRepository(
         }
         val entries = try {
             json.decodeFromString<List<GameVersionEntry>>(text)
-        } catch (_: Exception) {
+        } catch (_: SerializationException) {
             return MetaResult.Error("The supported-game list could not be read.")
         }
         val ids = entries.map { it.version }.filter { it.isNotBlank() }.toSet()
@@ -337,7 +338,7 @@ class VersionRepository(
         }
         val parsed = try {
             json.decodeFromString<VersionManifest>(text)
-        } catch (_: Exception) {
+        } catch (_: SerializationException) {
             return MetaResult.Error("The version metadata could not be read.")
         }
         if (parsed.versions.isEmpty()) {
@@ -354,7 +355,7 @@ class VersionRepository(
         }
         val entries = try {
             json.decodeFromString<List<FabricLoaderEntry>>(text)
-        } catch (_: Exception) {
+        } catch (_: SerializationException) {
             return MetaResult.Error("The loader version list could not be read.")
         }
         val options = entries

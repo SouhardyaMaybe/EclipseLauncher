@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
@@ -144,6 +145,8 @@ fun MicrosoftAuthScreen(
                                     skinFileName,
                                     capeFileName,
                                 )
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
                             } catch (e: MsAuthException) {
                                 ui = AuthUi.Failed(e.error, e.message)
                             } catch (e: Exception) {

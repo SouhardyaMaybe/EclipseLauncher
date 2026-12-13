@@ -16,12 +16,14 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readAvailable
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 @Serializable
 data class ModrinthHit(
@@ -188,8 +190,18 @@ class ModrinthClient @Inject constructor(
             parsed.toResult(limit, offset)
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
-            // Return empty result on error; callers check hits.isEmpty()
+        } catch (_: IOException) {
+            ModrinthSearchResult(
+                hits = emptyList(),
+                totalHits = 0,
+                offset = 0,
+                limit = limit,
+                totalPages = 0,
+                pageNumber = 1,
+                isLastPage = true,
+                failed = true,
+            )
+        } catch (_: SerializationException) {
             ModrinthSearchResult(
                 hits = emptyList(),
                 totalHits = 0,
@@ -218,7 +230,9 @@ class ModrinthClient @Inject constructor(
                 ModrinthVersionsResult(versions = versions)
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (_: IOException) {
+                ModrinthVersionsResult(failed = true)
+            } catch (_: SerializationException) {
                 ModrinthVersionsResult(failed = true)
             }
         }
@@ -232,7 +246,9 @@ class ModrinthClient @Inject constructor(
             network.http.get("$VERSION_URL/$versionId").body()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (_: IOException) {
+            null
+        } catch (_: SerializationException) {
             null
         }
     }
@@ -243,7 +259,9 @@ class ModrinthClient @Inject constructor(
             network.http.get("$PROJECT_URL/$projectId").body()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (_: IOException) {
+            null
+        } catch (_: SerializationException) {
             null
         }
     }
@@ -282,7 +300,7 @@ class ModrinthClient @Inject constructor(
             true
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (_: IOException) {
             false
         }
     }

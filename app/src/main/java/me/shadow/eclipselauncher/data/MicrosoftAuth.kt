@@ -18,6 +18,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -413,7 +414,7 @@ class MicrosoftAuth @Inject constructor(
             throw cancelled
         } catch (auth: MsAuthException) {
             throw auth
-        } catch (error: Exception) {
+        } catch (error: IOException) {
             throw MsAuthException(MsAuthError.NETWORK, error.message ?: "Network error")
         }
     }

@@ -2,7 +2,9 @@ package me.shadow.eclipselauncher.skinwalker
 
 import android.content.Context
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
+import java.io.IOException
 import java.io.InputStreamReader
 
 object Minecraft3DModelLoader {
@@ -40,7 +42,9 @@ object Minecraft3DModelLoader {
                 val variantObj = root.getJSONObject(variantKey)
                 parsePart("root", variantObj, false)
             }
-        } catch (e: Exception) {
+        } catch (_: IOException) {
+            buildFallbackModel()
+        } catch (_: JSONException) {
             buildFallbackModel()
         }
     }
@@ -81,7 +85,7 @@ object Minecraft3DModelLoader {
         return ModelPart3D(name, px, py, pz, quads, children, isOverlay)
     }
 
-    private fun parseVertex(arr: org.json.JSONArray): Vertex3D {
+    private fun parseVertex(arr: JSONArray): Vertex3D {
         return Vertex3D(
             x = arr.optDouble(0, 0.0).toFloat(),
             y = arr.optDouble(1, 0.0).toFloat(),
