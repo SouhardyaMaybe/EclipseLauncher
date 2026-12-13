@@ -65,3 +65,24 @@ Implement a coherent, purposeful Material 3 motion system throughout EclipseLaun
 - Remove Dynamic/Material You from runtime options and diagnostics; provide System Default, Light, and Urban with legacy-setting migration.
 - Show `Downloaded <content title>` with deterministic long-name truncation instead of `Installed to <instance>`.
 - Preserve system bars, badges, cape rendering, M3 controls, and CI-only verification.
+
+## 2026-12-12 theme, branch, and full-cleanup goal
+This section supersedes the earlier instruction to keep `main` unchanged. Deliver a coherent two-theme application and a sincerely audited, maintainable project from a new `wsp` branch after safely consolidating the existing green work into `main`.
+
+### IN SCOPE
+- Merge the green `wip/system-bars` work into `main`, verify `main` through GitHub Actions, remove the other Git branches only after explicit confirmation of exactly which branches, then create and use `wsp`.
+- Make Urban the fixed dark theme and Light the fixed light theme. System default must select Urban in system dark mode and Light in system light mode.
+- Redesign Light as an intentional Material 3 palette with coherent brand, surface, container, outline, and foreground roles rather than a color inversion.
+- Audit dialogs, menus, spinners, loading states, and all other UI color pairings for invisible/low-contrast content; correct the actual semantic color causes and add focused tests.
+- Find every loading/progress implementation, specifically instance-creation Minecraft-version and mod-loader loading, and replace remaining non-M3 indicators while preserving mod-loader brand artwork and real loading state.
+- Review every tracked source/config/resource/documentation file, including all Kotlin/Java lines, for unused imports, untidiness, proven dead or duplicate code, inconsistent naming, misplaced environment configuration, error handling, state ownership, and reusable component boundaries.
+- Organize folders/packages and modularize only where the audit supports it; use small behavior-preserving batches with regression coverage rather than a big-bang rewrite.
+- Add concise, useful, lightly humorous documentation; no verbose joke essays.
+- Verify every integrated batch through GitHub Actions with `gh`; keep a final green CI and debug APK.
+
+### OUT OF SCOPE
+- Deleting project files or branches merely to satisfy an ambiguous phrase; destructive branch removal requires confirmation of the exact refs.
+- Committing `.agent/`, unrelated untracked `.agent/icons-task/` or `.icon-work/`, secrets, tokens, local machine configuration, screenshots, emulator work, local Gradle execution, test-count reporting, or claims about the user's phone.
+- Blanket `catch`/`runCatching` error suppression, arbitrary renames, cosmetic churn without a naming/structure rule, speculative dependency upgrades, or deleting code without reference/generated-entry-point/DI/reflection evidence.
+- Migrating native Toasts, generic Dialog containers, hand-built clickable shells, or replacing mod-loader brand icons unless required for a specifically reported contrast/loading defect; prior behavior and feature guarantees remain unless this request changes them.
+- Artificial delays, fake progress, reduced-motion regressions, or weakening tests to obtain green CI.

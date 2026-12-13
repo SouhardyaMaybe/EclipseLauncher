@@ -1,5 +1,24 @@
 # RESEARCH
 
+## 2026-12-13 — Compose test v2 migration
+- Official guide maps `androidx.compose.ui.test.junit4.createComposeRule` and `createAndroidComposeRule` to the same functions under `junit4.v2`. StandardTestDispatcher queues work, while `waitForIdle`/`runOnIdle` handles synchronization; controlled clocks can use `mainClock.scheduler.runCurrent()` when needed: https://developer.android.com/develop/ui/compose/testing/migrate-v2.
+- Migrated imports only as the first test-only step. All existing manual clocks, loading assertions, and behavioral expectations remain unchanged; CI must confirm no v1 timing assumptions were hidden.
+
+## 2026-12-13 — Environment configuration sources
+- Android officially supports generated custom `BuildConfig` fields via `buildConfigField`: https://developer.android.com/build/gradle-tips#share-custom-fields.
+- Gradle `ProviderFactory.environmentVariable`, `gradleProperty`, and `provider` support the planned precedence environment → `-P` Gradle property → checked-in public defaults without printing values: https://docs.gradle.org/current/javadoc/org/gradle/api/provider/ProviderFactory.html.
+
+## 2026-12-13 — Cleanup API verification
+- Compose `HoverInteraction.Exit` exposes `enter`, and `FocusInteraction.Unfocus` exposes `focus`; exit events must be matched to those source interactions rather than compared to the stored Enter/Focus object itself. Verified AndroidX source: https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/interaction/HoverInteraction.kt and https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/interaction/FocusInteraction.kt.
+- `java.time.OffsetDateTime` is available at the project's minSdk 26 and parses the Mojang ISO timestamps without nullable SimpleDateFormat/Date platform-type warnings. Existing VersionRepository tests remain the behavior check.
+
+## 2026-12-12 — WSP theme and loading evidence
+- Official Compose M3 theming guidance: derive schemes from brand colors, pair each container with its matching `on*` role, and choose light/dark from system theme. Mismatched container/content roles are explicitly the poor-contrast example: https://developer.android.com/develop/ui/compose/designsystems/material3 and https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary.
+- Existing `ContentManagerScreen.kt` and `ModpackBrowserScreen.kt` already use M3 Expressive `LoadingIndicator`; the two user-reported instance-creation screens and several other screens still use classic `CircularProgressIndicator`. Direct tracked-source inventory replaces failed subagent audits.
+- `Theme.kt:185-192` currently maps System dark to EclipseDark and Urban light to UrbanLight, contradicting the new fixed Urban-dark/System selection requirement. `EclipseLightColorScheme` is the generic blue/white palette; the existing UrbanLight neutral palette is the coherent starting point for the redesign.
+- Verified M3 Expressive indeterminate `LoadingIndicator(modifier, color, polygons)` signature, `progressSemantics()`, and `ExperimentalMaterial3ExpressiveApi` from AndroidX source: https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt. Existing project call sites prove the same modifier/color API resolves in the app's M3 version.
+- CI compiler-output cleanup leads for W6: redundant null assertions/safe calls in AccountStore, MediaStorage, MicrosoftAuthScreen, ModpackBrowserScreen; always-left Elvis in VersionRepository; nullable SimpleDateFormat/Date warnings in VersionRepository; Room Migration parameter naming; data-class copy visibility and interaction-type comparisons in LivelyInteraction; unchecked MetaResult casts in instance creation; deprecated String.capitalize and redundant when else in SettingsScreen. These are recorded for their module audits, not fixed blindly in the theme batch.
+
 ## 2026-12-12 — System bars and dynamic/M3 follow-up
 - Exhaustive source/resource search found direct bar hiding only in SkinCustomizationDialog before centralization. No `FLAG_FULLSCREEN`, `systemUiVisibility`, fullscreen theme items, `systemBarsBehavior`, or `android:configChanges` exist. MainActivity splash/enableEdgeToEdge and Activity resume/focus/config are additional reapply boundaries.
 - New design: pure `systemBarsVisible(isFullscreenModel)=!isFullscreenModel`; one MainActivity SystemBarsOwner and WindowSystemBarsController adapter; CompositionLocal reports dialog enter/exit/dispose. Pause skips window work; resume/focus/config/splash reapply. No transient-by-swipe behavior is configured.

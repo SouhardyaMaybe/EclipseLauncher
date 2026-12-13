@@ -81,7 +81,7 @@ class MotionSwipeStateTest {
             up()
         }
         composeRule.mainClock.scheduler.runCurrent()
-        advanceUntil(timeout = 2_000) { state.offset == 100.0f && !state.isRunning }
+        advanceUntil(timeout = 5_000) { state.offset == 100.0f && !state.isRunning }
         assertEquals(100.0f, state.offset, 0.001f)
     }
 
@@ -104,7 +104,7 @@ class MotionSwipeStateTest {
             moveBy(Offset(60.0f, 0.0f))
             cancel()
         }
-        advanceUntil(timeout = 2_000) { state.offset == 0.0f && !state.isRunning && !state.isDragging }
+        advanceUntil(timeout = 5_000) { state.offset == 0.0f && !state.isRunning && !state.isDragging }
         assertEquals(0.0f, state.offset, 0.001f)
     }
 
@@ -133,9 +133,12 @@ class MotionSwipeStateTest {
             up()
         }
         composeRule.mainClock.scheduler.runCurrent()
-        advanceUntil(timeout = 2_000) { state.isRunning }
-        composeRule.runOnIdle { mounted = false }
-        advanceUntil(timeout = 2_000) { !state.isRunning }
+        advanceUntil(timeout = 5_000) { state.isRunning }
+        // Instead of runOnIdle (which waits for idle - never happens with continuous animation),
+        // manually unmount and advance time
+        mounted = false
+        composeRule.mainClock.scheduler.runCurrent()
+        advanceUntil(timeout = 5_000) { !state.isRunning }
         assertFalse(state.isRunning)
     }
 

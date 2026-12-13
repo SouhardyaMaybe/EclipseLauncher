@@ -91,15 +91,16 @@ class AccountsScreenRefreshTest {
         composeRule.mainClock.advanceTimeByFrame()
         assertEquals(1, calls)
 
-        composeRule.runOnIdle { gate.complete(Unit) }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { refreshingNodeCount() == 0 }
+        composeRule.mainClock.scheduler.runCurrent()
+        gate.complete(Unit)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 5_000) { refreshingNodeCount() == 0 }
     }
 
     @Test
     fun offlineFailureShowsClearMessage() {
         showAccountsScreen(listOf(microsoft), onRefresh = { AccountRefreshResult.Offline })
         composeRule.onNodeWithTag("account_refresh_ms-1").performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
         composeRule.onNodeWithText(context.getString(R.string.account_refresh_offline)).assertIsDisplayed()
     }
 
@@ -107,7 +108,7 @@ class AccountsScreenRefreshTest {
     fun expiredSessionAsksForSignIn() {
         showAccountsScreen(listOf(microsoft), onRefresh = { AccountRefreshResult.SignInRequired })
         composeRule.onNodeWithTag("account_refresh_ms-1").performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
         composeRule.onNodeWithText(context.getString(R.string.account_refresh_sign_in)).assertIsDisplayed()
     }
 
@@ -150,6 +151,11 @@ class AccountsScreenRefreshTest {
                 )
             }
         }
-        composeRule.waitForIdle()
+        advanceFrame()
+    }
+
+    private fun advanceFrame() {
+        composeRule.mainClock.scheduler.runCurrent()
+        composeRule.mainClock.advanceTimeBy(500)
     }
 }

@@ -1,5 +1,75 @@
 # LOG
 
+## 2026-12-13 — Compose v2 synchronization self-check
+- Is this attempt different from FAILURES.md? Yes: it addresses scheduler execution and continuous animation rather than changing test expectations or production timing. Evidence: official migrate-v2 guide explicitly recommends scheduler.runCurrent for paused clocks and waitForIdle is unsuitable for a continuously animated player.
+
+## 2026-12-13 — Account/dead-code green and boundary batch
+- CI 49079281119 GREEN at `80a7f58`: account refresh progress/double-tap/offline/sign-in and store boundaries pass, and the reference/resource deletions compile. This is the green integrated checkpoint after the staging correction.
+- Boundary batch narrows NetworkClient/MicrosoftAuth to IOException, Modrinth to IOException/SerializationException, VersionRepository JSON parsing to SerializationException, and SkinWalker model loading to IOException/JSONException. Sign-in now rethrows cancellation.
+- Removed SkinManager's empty catch. MediaStorage rejects absolute/nested/traversal names; SQLCipher wrapped key uses checked synchronous commit and rejects empty payloads. Added media path tests.
+
+## 2026-12-13 — Refresh-node synchronization self-check
+- Is this attempt different from FAILURES.md? Yes: it synchronizes on the actual unmerged loading node rather than a callback counter/merged tree. Evidence: CI identified the exact assertion, while production already sets refreshingId before the suspending callback.
+
+## 2026-12-13 — Staging correction and dead-code completion
+- Commit `4174e56` accidentally included the already-staged reference/resource deletions with the click import. No history rewrite or main merge occurred. The next commit completes Home disclosureRotation references, docs/.gitignore updates, and removes 45 verified-unreferenced strings, restoring a coherent tree for independent CI.
+
+## 2026-12-13 — Touch-click import self-check
+- Is this attempt different from FAILURES.md? Yes: it adds only the compiler-identified test API import and makes no production edit. Evidence: `performTouchInput` compiled, while its nested `click` extension was unresolved.
+
+## 2026-12-13 — Account semantics self-check
+- Is this attempt different from FAILURES.md? Yes: it changes only where the accessibility string is resolved, not account behavior or the loading component. Evidence: the compiler points to the exact semantics lambda, and composable resources must be read before that non-composable modifier block.
+
+## 2026-12-13 — Green checkpoints and instance state
+- Warning/import/fixture final CI 49068775173 GREEN at `324813b`. BuildConfig initial run failed on two DSL statements, corrected and verified in green CI 49070554444 at `0473a00`; public endpoints now live in config/launcher.properties with overrides and adapter tests.
+- Added VersionListState and LoaderPickerState with fake-catalog tests. CreateInstance uses VersionCatalog; LoaderPicker uses new LoaderCatalog, retains per-loader choices, and exposes retry on unexpected failure. No unchecked MetaResult casts remain.
+
+## 2026-12-13 — BuildConfig script self-check
+- Is this attempt different from FAILURES.md? Yes: it changes only the two exact invalid Gradle DSL statements identified by CI. Evidence: compiler explicitly requests `inputStream()` and documents that lint reports are always generated, so no replacement lint API or runtime rewrite is needed.
+
+## 2026-12-13 — OptiFine fixture self-check
+- Is this attempt different from FAILURES.md? Yes: production is unchanged and only the demonstrably incorrect expected build IDs gain their documented `U_` prefix. Evidence: downloaded JUnit report shows actual `U_K2_pre5`/`U_J9`, matching VersionRepository's own documented identifier format.
+
+## 2026-12-13 — LivelyIndication corrective self-check
+- Is this attempt different from FAILURES.md? Yes: instead of removing data-class equality, preserve the data class and address only copy visibility with `@ConsistentCopyVisibility`. Evidence: the CI error requires equals/hashCode and the prior compiler warning explicitly recommended this annotation.
+
+## 2026-12-13 — W6 safety batch
+- Application startup no longer uses `runBlocking` for Room recovery or Microsoft network refresh; independent application-scope IO jobs log failures without delaying first content.
+- Removed no-op AccountStore/InstanceStore `load()` methods and renamed TaskStore recovery to its real action. Microsoft nullable refresh APIs now rethrow cancellation instead of swallowing it in `runCatching`.
+- Media HTTP uses `Response.use` and non-null OkHttp body. Corrected Logs provider double-directory path, Room migration parameter name/import, and redundant manifest allowBackup replacement warning.
+
+## 2026-12-12 — W4 green and W5 ledger
+- Loading CI 49009091255 GREEN at `1ece348`: shared M3 expressive semantics, state-driven disappearance, no classic circular indicators, and no screen bypassing the wrapper. All prior theme/contrast coverage remains green.
+- Created `.agent/analysis/WSP_FILE_LEDGER.md`: 246 tracked project files outside agent notes, grouped across app production/tests/resources/config, CI, docs, SkinWalker, pose-math, and root build files. Every file starts explicitly pending; binary assets get validity/reference review rather than fake line-reading claims.
+
+## 2026-12-12 — W3 green and W4 implementation
+- Theme CI 49006134669 GREEN at `ae65dd0`: System default selects Light/Urban correctly, explicit Urban always dark, warm-neutral Light and all M3 role mappings pass exact/contrast tests.
+- Custom contrast CI 49007608916 GREEN at `f7fc10f`: account tiles choose black/white by actual contrast, task-status dots use readable semantic roles, both covered in Light and Urban.
+- W4 replaced all classic indeterminate circles and direct expressive-loader call sites with shared `EclipseLoadingIndicator`; removed leaked opt-ins and an unused circular import. Determinate linear progress and brand artwork unchanged. Integrated loading CI 49009091255 running at `1ece348`.
+
+## 2026-12-12 — W3 theme regression evidence and implementation
+- Test-only commit `a490fe6` produced expected red CI 49005076483: System dark did not select Urban, Urban changed in system light mode, and Light retained the old blue/white palette. The new contrast suite itself did not expose an additional failure in the old base roles.
+- Replaced Light with the warm-neutral counterpart of Urban, explicitly defined all surface/inverse/fixed M3 roles in both schemes, removed the now-dead Eclipse blue dark and duplicate Urban light declarations, and made System default/Urban mapping match the approved contract.
+- Design calculations checked proposed text-role pairs before the production edit; JUnit contrast coverage now independently verifies the real Compose color schemes.
+
+## 2026-12-12 — W1/W2 branch consolidation complete
+- Fast-forwarded `main` to `84c49194`; full main CI 49000982192 is GREEN with Lint & Test, debug APK, and release AAB all successful.
+- Deleted the approved local and remote `motion-library` and `wip/system-bars` branches. Created/pushed `wsp` from green main and checked it out. Only `main` and `wsp` remain.
+- Read-only theme/loading investigation began before branching but no source edits occurred until `wsp` existed. Official M3 guidance confirms explicit container/on-container pairing and system light/dark selection.
+- Contrast exploration subagent failed before work with router queue `max_wait_ms limit reached`; direct source audit will replace that delegation rather than repeating the same request.
+
+## 2026-12-12 — New WSP/theme/cleanup request intake
+- Recorded the new four-part request verbatim and replaced the current goal/plan context with theme correction, contrast/M3 loading audits, safe branch consolidation, and a complete tracked-code cleanup.
+- Observed local branches `main`, `motion-library`, `wip/system-bars` and the matching three remote branches. `main` is `a4c6eadd`; integrated wip is `84c49194` with green CI 48993257339. Current tracked modifications are only prior `.agent` reporting; unrelated untracked icon-work directories remain untouched.
+- Source inventory: 178 tracked Kotlin/Java files, 29,371 Kotlin/Java lines, plus resources/build/docs. This requires a review ledger and small verified batches, not a cosmetic big-bang rewrite.
+- User explicitly approved the full plan, including deletion of local/remote `motion-library` and `wip/system-bars` only after main CI is green, followed by `wsp` creation and all cleanup batches.
+- Ancestry check: `origin/main...origin/wip/system-bars` is `0 84`; merge-base equals main `a4c6eadd`, so a fast-forward loses no main-only work. No open pull requests.
+
+## 2026-12-12 — Follow-up final verification
+- Full CI 48993257339 is GREEN at `84c4919`: all tests, motion-spec check and debug assemble passed. Debug APK artifact 16625135783; test reports 16625285625.
+- Q1 native SplashScreen dependency/theme removed; single Compose 450 ms crescent+progress exit, no logo-only native phase or replay after pause/rotation. Q2 idle-back regression passes with no blank intermediate/final content; Dynamic refresh path removed. Q3 loader fallback uses official brand icons while custom bitmaps remain. Q4 only SYSTEM_DEFAULT/LIGHT/URBAN remain with legacy migration. Q5 toast uses Downloaded content title with word-aware truncation.
+- `origin/main` remains `a4c6eadd`; wip/system-bars matches remote and source tree is clean except unrelated untracked icon-work directories.
+
 ## 2026-12-12 — Splash/back/icon/theme/toast follow-up
 - Q1 removed AndroidX SplashScreen dependency/theme/provider entirely. MainActivity immediately composes one crescent+M3 progress view, drives 450 ms ValueAnimator, exits once, saves completed state and finishes on pause to avoid replay/delay. App content composes only after exit.
 - Q2 added a 20-second-idle back transition regression asserting nonblank intermediate and final content. Removed Dynamic resume-driven recompute path as an additional unnecessary transition source.

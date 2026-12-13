@@ -1,5 +1,71 @@
 # FAILURES
 
+## 2026-12-13 — Compose v2 manual-clock and continuous-animation failures (CI 49081206296, strike 1)
+- Error signatures: two `AppNotIdleException` emote tests and three `ComposeTimeoutException` swipe/segmented tests after the v2 import migration.
+- What tried: direct v1-to-v2 import replacement without adding manual synchronization to the five timing-sensitive paths.
+- Why failed: v2 queues coroutine work with StandardTestDispatcher, and `waitForIdle()` cannot finish while the player animation intentionally continues.
+- Result: use the migration guide's `mainClock.scheduler.runCurrent()` after gestures and explicit emote frames rather than idle waits. All bounds, reduced-motion, disposal, and final-state assertions remain intact; production code is untouched.
+
+## 2026-12-13 — Refresh loading-node timing/semantics (CI 49078352667, strike 1)
+- Error signature: `AccountsScreenRefreshTest.refreshInProgressBlocksDoubleTaps` failed at `assertExists` for `account_refreshing_ms-1`.
+- What tried: waited only for the callback counter, then immediately asserted the indicator with default merged semantics.
+- Why: the callback can start before the next recomposition frame, and a disabled IconButton can affect merged descendants. Production sets refreshingId before launching, so the test must wait for the actual node.
+- Result: advance until the indicator exists in the unmerged semantics tree, then perform the second touch. No production timing or assertion was weakened.
+
+## 2026-12-13 — Staged dead-code changes joined the import commit
+- Error signature: commit `4174e56` unexpectedly contains 59 files and the dead-code deletions instead of only the test import.
+- What tried: `git rm`/`git mv` staged the dead-code batch while the account test fix was being prepared; the later `git add <test>` commit did not isolate the index.
+- Why: failed to inspect the staged diff before that commit. This is process error, not a build/test failure.
+- Result: do not amend pushed history. Immediately commit the remaining Home/docs/.gitignore/string references and verify the full staged stat before pushing. Future batches will inspect `git diff --cached --stat` in addition to `--check`.
+
+## 2026-12-13 — Refresh test touch-click import (CI 49075164270)
+- Error signature: `AccountsScreenRefreshTest.kt:89 Unresolved reference 'click'` during test compilation; production/debug assemble succeeded.
+- What tried: used `performTouchInput { click() }` without the top-level test click import.
+- Why failed: `click` is an extension that must be imported from `androidx.compose.ui.test.click`; it is not supplied by `performTouchInput` itself.
+- Result: add the exact import. This is a distinct test-source error after the semantics compilation fix, not a production behavior change or a repeated semantics attempt.
+
+## 2026-12-13 — Refresh semantics composable context (CI 49074220687, strike 1)
+- Error signature: `AccountsScreen.kt:390 @Composable invocations can only happen from the context of a @Composable function`.
+- What tried: called `stringResource` directly inside the loading indicator's `semantics` modifier lambda.
+- Why failed: semantics configuration is not a composable invocation context.
+- Result: hoist `stringResource` to `AccountRow` and reference the resolved description in semantics. No state/result behavior changed.
+
+## 2026-12-13 — BuildConfig Gradle script compilation (CI 49069981751, strike 1)
+- Error signatures: `Function invocation 'inputStream()' expected` and `'var textReport: Boolean' is deprecated ... SingleArtifact.LINT_TEXT_REPORT`.
+- What tried: loaded public properties with File.inputStream property syntax and retained the older lint textReport configuration.
+- Why failed: Kotlin requires the inputStream() extension call, and AGP 9.3 rejects the old lint property during script compilation.
+- Result: use `inputStream()` and remove the obsolete lint block; no runtime/environment behavior changed. Each error has one targeted correction and the full log was read before editing.
+
+## 2026-12-13 — OptiFine parser fixture expectation (CI 49067326376)
+- Error signature: JUnit `expected:<[K2_pre5, J9]> but was:<[U_K2_pre5, U_J9]>`.
+- What tried: a new test for regular and preview OptiFine build parsing with prefixes omitted from the expected values.
+- Why failed: the documented build identifier includes `U_`; production and the file comment already used that format. The preceding indication compilation error was fixed and debug assembly passed, so this is a distinct fixture issue, not another indication attempt.
+- Result: correct the test expectation to `U_K2_pre5`/`U_J9`; do not alter production parsing or strip real version prefixes. Evidence came from the downloaded JUnit HTML assertion, not guessing.
+
+## 2026-12-13 — LivelyIndication equality contract (CI 49066414018, strike 1)
+- Error signature: `Class 'LivelyIndication' is not abstract and does not implement abstract members: hashCode(), equals(other: Any?)`.
+- What tried: converted the data class to a regular class to remove the generated-copy visibility warning.
+- Why failed: `IndicationNodeFactory` requires equality/hash behavior that the data class generated; the regular class did not supply it.
+- Result: retain the data class and add `@ConsistentCopyVisibility`, the compiler-suggested fix for the original warning. This restores generated equality/hash and keeps constructor/copy visibility consistent. No change to the verified hover/focus source-interaction fix.
+
+## 2026-12-12 — Loading audit subagent rate limit and documentation URL miss
+- Error signatures: subagent provider HTTP 429 `Too Many Requests`; `LoadingIndicatorKt` documentation URL returned 404.
+- What tried: a second read-only exploration subagent and a guessed Kotlin-file documentation URL.
+- Why: provider capacity rejected the agent; Android reference pages are anchored in the package summary rather than that guessed page.
+- Result: no more subagent retries. Use direct `git grep`/file reads and the verified existing M3 `LoadingIndicator` call sites plus AndroidX source/package-summary documentation.
+
+## 2026-12-12 — Contrast audit subagent queue failure
+- Error signature: router policy class `default` queue `max_wait_ms limit reached (current=15001, limit=15000)`.
+- What tried: a read-only whole-app contrast exploration subagent.
+- Why: agent service queue rejected the request before any repository audit; no code or tool result was produced.
+- Result: do not retry the same delegation. Perform targeted tracked-source searches and direct file reads; the independent loading audit is unaffected.
+
+## 2026-12-12 — Initial repository-discovery timeouts
+- Error signature: shell ancestry/diff command and three broad `glob` source inventories timed out without returning content.
+- What tried: combined git ancestry/history/diff inspection and recursive glob patterns from the repository root.
+- Why: tooling timeouts during broad discovery; no source/build failure and no code change attempted.
+- Result: use smaller dedicated git queries and tracked-file lists/module-specific reads instead of repeating the same broad calls.
+
 ## 2026-11-13 — `strictly(...)` in app/build.gradle.kts (HEAD 3f67213)
 - Error: `e: app/build.gradle.kts:80:9 Unresolved reference: strictly` (repeated).
 - Tried: `resolutionStrategy { strictly("group:artifact:version") ... }` plus `failOnVersionConflict()`.

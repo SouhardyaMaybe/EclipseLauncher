@@ -49,9 +49,20 @@ M8 complete. Final report uses green CI 48531774792 and debug APK artifact 16400
 - [x] P8 final full CI 48959779220 green; debug APK artifact 16610583327; claims/evidence and exact phone steps ready.
 
 ## 2026-12-12 follow-up plan
-- [ ] Q1 remove native logo-only splash phase; one immediate Compose-only 450 ms exit with lifecycle cancellation and updated tests.
-- [ ] Q2 trace navigation/theme layers and add a 20-second-idle back regression with no blank intermediate/final content.
-- [ ] Q3 use loader icons for instance-switcher fallback, preserving custom bitmap icons and semantics.
-- [ ] Q4 remove Dynamic runtime/diagnostics, migrate legacy settings, add System Default/Light/Urban tests.
-- [ ] Q5 replace Installed-to-instance toast with truncated Downloaded content title and pure truncation tests.
-- [ ] Q6 final full CI, APK and claims/phone steps.
+- [x] Q1 native logo-only phase removed; one immediate Compose-only 450 ms exit with lifecycle completion and config tests.
+- [x] Q2 idle-back regression added and nonblank intermediate/final content verified; unnecessary Dynamic refresh path removed.
+- [x] Q3 loader-brand fallback replaces letter tile while preserving custom bitmap decode and source contract.
+- [x] Q4 Dynamic runtime/diagnostics removed; legacy migration and System Default/Light/Urban tests complete.
+- [x] Q5 Downloaded content-title toast with word-aware truncation tests complete.
+- [x] Q6 full CI 48993257339 green; APK artifact 16625135783 and claims/phone steps ready.
+
+## 2026-12-12 WSP consolidation and full-cleanup plan
+- [x] W0 user explicitly approved fast-forwarding main, deleting local/remote `motion-library` and `wip/system-bars` after green CI, creating `wsp`, and executing the complete phased cleanup.
+- [x] W1 fast-forwarded `main` from `a4c6eadd` to green `84c49194`; full main CI 49000982192 passed including release AAB.
+- [x] W2 deleted exactly local/remote `motion-library` and `wip/system-bars`; created and pushed `wsp` from green main. Only `main` and `wsp` remain; `wsp` is checked out.
+- [x] W3 theme contract and intentional neutral Light palette complete with full M3 roles; CI 49006134669 green. Custom account-tile/status-dot contrast repairs and regressions green in CI 49007608916. Stock dialogs/menus use the corrected semantic roles; brand/artwork colors preserved.
+- [x] W4 shared M3 Expressive loader now covers every indeterminate screen, including both reported instance-creation paths; semantics/visibility and whole-source contracts pass in green CI 49009091255. Determinate progress and loader branding preserved.
+- [x] W5 complete 246-file ledger and whole-tree static line/resource audit; XML validity, imports, resources, duplicates, errors, state, config and architecture reviewed. Evidence and target conventions are in `.agent/analysis/`; no binary was claimed as line-read and no deletion is based on filename alone.
+- [ ] W6 apply small cleanup batches: imports/format/naming, folder/package organization, proven duplicate/dead removal, boundary-specific error handling, environment configuration separation, reusable components, and explicit state ownership. No behavior-changing grab bag in one commit.
+- [ ] W7 write concise lightly humorous documentation where it clarifies behavior and maintenance; verify documentation references and source contracts.
+- [ ] W8 run final whole-project GitHub Actions verification, inspect the debug artifact, compare against GOAL.md, and report verified versus phone-only claims.

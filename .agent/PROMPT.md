@@ -258,3 +258,20 @@ Same rules as always (AGENTS.md, CI-only via `gh`, no test counts in reports, 2-
 
 ## 2026-12-11 — Download badges, cape sizes/style, splash, richer theme, system bars, M3 audit
 1. in content manager, if a content(mod or rp or dp or anything) is downloaded, once downloading finishes, it goes directly to the installed tab automatically. instead make badges with the downloaded content summed up over installed tab button and once clicked on the installed tab button, the badges disappear. ex: user goes to browse tab then downloads 1st mod and it takes the user out of the versions page and also a badge 1 shows over installed tab button. user downloads 3 more mods and the badge becomes 4. user switches the content type to rp downloads 2 then dp and downloads 1 and the badge sums up and shows 7. at last user taps on installed tab button to switch the tab and the badge over the installed tab button disappears.              2. the pick skin button is coloured but the pick cape button isnt. everything else works fine. but you need to check about the sizes of capes can be. not only 64x32.        3. for the splash screen make it 0.45 sec and add a material 3 progress bar beneath it to make it asthetic.          4. for the theme thingy, make the animation a bit more slower and add more particles or whatever that is. add overlays to show that its a transformation animation playing. and the animation plays in the toppest layer.           5. check out the whole codebase because after doing somethings or after going through some screens and pressing back or going back to previous screen sometimes making the status bar disappear. fix that.            6. check the whole codebase for the elements that are used but arent from the material 3 version we are using. like the loader icons, progress bars, toggles, sliders etc. and tell me those.
+
+## 2026-12-12 — Theme redesign, M3 loading, branch consolidation, full project cleanup
+1. The theme: Urban is our dark theme and light is our light theme. system default checks wether the users mobile's theme is light or dark and selects it automatically. if dark selects urban, of light selects light. also the Light theme is gross. doesnt match at all. it looks like u just inverted the colors. makes the whole ui gross. Also check the whole codebase for things like when a dialogue or spinner is white and the text inside is also white or smth like these. this inconsistencies and immaturity fully takes away the application's beauty.            2. i asked you earlier to check whole codebase and replace the loading icons, progress bars etc. to m3. still i see non-m3 loading element in instance creation version loading, loader loading .          3. merge the wip-bars branch to main and delete everything except main and then make a branch "wsp" and start working on it there.               4. check the whole codebase sincerely and line by line. every single line of code must be checked for unnecessary imports, unnecessary untidiness, etc. YOUR GOAL IS TO ORGANIZE THE PROJECT INTO A CLEAN FOLDER STRUCTURE, REMOVE TRULY DUPLICATE AND DEAD CODE, USE CONSISTENT NAMING CONVENTIONS, ADD PROPER ERROR HANDLING EVERYWHERE, SEPARATE THE ENVIRONMENT CONFIGS FROM CODE, MODULARIZE USABLE COMPONENTS, ADD PROPER STATE MANAGEMENT, DOCUMENT THE CODEBASE WITH HUMOROUS TO THE POINT NON-YAPPY DOCUMENTATIONS.
+
+## 2026-12-12 — Approval and continuation
+Approved the full plan: fast-forward main, wait for green CI, delete local/remote motion-library and wip/system-bars, create wsp, then complete all requested audits and cleanup batches.
+
+continue sincerely
+
+## 2026-12-12 — Continue after WSP branch consolidation
+continue sincerely
+
+## 2026-12-13 — Continue full cleanup
+continue sincerely
+
+## 2026-12-13 — Continue after account test import fix
+continue sincerely

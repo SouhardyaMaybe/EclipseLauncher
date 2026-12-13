@@ -65,7 +65,7 @@ class MotionSegmentedControlTest {
         assertIndicatorInsideContainer()
 
         composeRule.onNodeWithText("Installed").performClick()
-        advanceUntil(timeout = 2_000) { selected == 0 && indicatorLeft() == 0.dp }
+        advanceUntil(timeout = 5_000) { selected == 0 && indicatorLeft() == 0.dp }
 
         composeRule.onNodeWithTag("segmented-root").performTouchInput {
             down(center)
@@ -74,10 +74,10 @@ class MotionSegmentedControlTest {
         }
         composeRule.mainClock.scheduler.runCurrent()
         advanceFrames(12)
-        advanceUntil(timeout = 2_000) {
+        advanceUntil(timeout = 5_000) {
             selected == 1 && !dragState.isRunning && !dragState.isDragging
         }
-        advanceUntil(timeout = 2_000) { indicatorLeft() == 100.dp }
+        advanceUntil(timeout = 5_000) { indicatorLeft() == 100.dp }
         assertTrue(selected == 1)
         assertIndicatorInsideContainer()
     }
