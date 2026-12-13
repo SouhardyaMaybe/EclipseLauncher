@@ -85,7 +85,7 @@ class AccountsScreenRefreshTest {
         val refreshButton = composeRule.onNodeWithTag("account_refresh_ms-1")
         refreshButton.performClick()
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { calls == 1 }
-        composeRule.onNodeWithTag("account_refreshing_ms-1").assertExists()
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { refreshingNodeCount() == 1 }
 
         refreshButton.performTouchInput { click() }
         composeRule.mainClock.advanceTimeByFrame()
@@ -112,7 +112,9 @@ class AccountsScreenRefreshTest {
     }
 
     private fun refreshingNodeCount(): Int =
-        composeRule.onAllNodesWithTag("account_refreshing_ms-1").fetchSemanticsNodes().size
+        composeRule.onAllNodesWithTag("account_refreshing_ms-1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .size
 
     private fun assertIconOrder(accountId: String) {
         composeRule.onNode(hasTestTag("account_row_$accountId"), useUnmergedTree = true).assertExists()
