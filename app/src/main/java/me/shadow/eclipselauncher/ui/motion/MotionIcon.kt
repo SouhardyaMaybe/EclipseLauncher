@@ -20,8 +20,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
+internal const val MOTION_ICON_OUTGOING_TAG = "motion-icon-outgoing"
+internal const val MOTION_ICON_TARGET_TAG = "motion-icon-target"
 private val MotionIconBlurRadius = 3.dp
 
 /** Crossfades vector painters and sharpens into the target; no bitmap brand recoloring. */
@@ -54,10 +57,11 @@ fun MotionIcon(
             if (alpha > 0.0f) {
                 MotionIconPainter(
                     painter = outgoing,
-                    contentDescription = contentDescription,
+                    contentDescription = null,
                     tint = tint,
                     alpha = alpha,
                     blurRadius = if (blurEnabled) MotionIconBlurRadius * progress.value else 0.dp,
+                    modifier = Modifier.testTag(MOTION_ICON_OUTGOING_TAG),
                 )
             }
         }
@@ -68,6 +72,7 @@ fun MotionIcon(
                 tint = tint,
                 alpha = progress.value,
                 blurRadius = if (blurEnabled) MotionIconBlurRadius * (1.0f - progress.value) else 0.dp,
+                modifier = Modifier.testTag(MOTION_ICON_TARGET_TAG),
             )
         }
     }
@@ -80,12 +85,13 @@ private fun MotionIconPainter(
     tint: Color,
     alpha: Float,
     blurRadius: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
 ) {
     Icon(
         painter = painter,
         contentDescription = contentDescription,
         tint = tint,
-        modifier = Modifier
+        modifier = modifier
             .graphicsLayer { this.alpha = alpha }
             .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier),
     )

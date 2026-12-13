@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.graphics.drawscope.withTranslation
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -143,38 +142,36 @@ private fun SuccessCheckmark(state: MotionSuccessState) {
                 )
             }
         }
-        withTranslation(6.dp.toPx(), 6.dp.toPx()) {
-            val start = Offset(4.dp.toPx(), 12.dp.toPx())
-            val middle = Offset(9.dp.toPx(), 17.dp.toPx())
-            val end = Offset(20.dp.toPx(), 6.dp.toPx())
-            val strokeWidth = 2.5.dp.toPx()
+        val start = Offset(10.dp.toPx(), 18.dp.toPx())
+        val middle = Offset(15.dp.toPx(), 23.dp.toPx())
+        val end = Offset(26.dp.toPx(), 12.dp.toPx())
+        val strokeWidth = 2.5.dp.toPx()
 
-            if (progress > 0.0f) {
-                val firstFraction = (progress * 2.0f).coerceAtMost(1.0f)
-                drawLine(
-                    color = color,
-                    start = start,
-                    end = Offset(
-                        start.x + (middle.x - start.x) * firstFraction,
-                        start.y + (middle.y - start.y) * firstFraction,
-                    ),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-            }
-            if (progress > 0.5f) {
-                val secondFraction = ((progress - 0.5f) * 2.0f).coerceAtMost(1.0f)
-                drawLine(
-                    color = color,
-                    start = middle,
-                    end = Offset(
-                        middle.x + (end.x - middle.x) * secondFraction,
-                        middle.y + (end.y - middle.y) * secondFraction,
-                    ),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-            }
+        if (progress > 0.0f) {
+            val firstFraction = (progress * 2.0f).coerceAtMost(1.0f)
+            drawLine(
+                color = color,
+                start = start,
+                end = Offset(
+                    start.x + (middle.x - start.x) * firstFraction,
+                    start.y + (middle.y - start.y) * firstFraction,
+                ),
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round,
+            )
+        }
+        if (progress > 0.5f) {
+            val secondFraction = ((progress - 0.5f) * 2.0f).coerceAtMost(1.0f)
+            drawLine(
+                color = color,
+                start = middle,
+                end = Offset(
+                    middle.x + (end.x - middle.x) * secondFraction,
+                    middle.y + (end.y - middle.y) * secondFraction,
+                ),
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round,
+            )
         }
     }
 }
