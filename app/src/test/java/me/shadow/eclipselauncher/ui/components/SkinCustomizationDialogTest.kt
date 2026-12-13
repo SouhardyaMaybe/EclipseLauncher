@@ -376,7 +376,7 @@ class SkinCustomizationDialogTest {
     }
 
     private fun showAccount(account: Account) {
-        composeRule.mainClock.autoAdvance = true
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 SkinCustomizationDialog(
@@ -388,9 +388,9 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        // Let the initial animation run for a few frames to settle
+        // Manually advance clock to let initial composition complete
+        composeRule.mainClock.scheduler.runCurrent()
         composeRule.mainClock.advanceTimeBy(500)
-        composeRule.mainClock.autoAdvance = false
     }
 
     private class RecordingSystemBarsController : SystemBarsController {
