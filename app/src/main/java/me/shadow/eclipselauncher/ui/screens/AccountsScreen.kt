@@ -53,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,17 +61,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
+import me.shadow.eclipselauncher.data.AccountRefreshResult
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
+import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.motion.motionListItem
 import me.shadow.eclipselauncher.ui.components.LocalAccountDialog
 import me.shadow.eclipselauncher.ui.components.SkinCustomizationDialog
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,9 +90,31 @@ fun AccountsScreen(
     onCreateLocal: (String) -> Unit,
     onUpdate: (Account) -> Unit,
     onRemove: (String) -> Unit,
-    onRefresh: (String) -> Unit = {},
+    onRefresh: suspend (String) -> AccountRefreshResult = { AccountRefreshResult.Success },
 ) {
     var showLocalDialog by remember { mutableStateOf(false) }
+    val refreshScope = rememberCoroutineScope()
+    var refreshingId by remember { mutableStateOf<String?>(null) }
+    var refreshResult by remember { mutableStateOf<AccountRefreshResult?>(null) }
+
+    fun refreshAccount(accountId: String) {
+        if (refreshingId != null) return
+        refreshingId = accountId
+        refreshResult = null
+        refreshScope.launch {
+            val result = try {
+                onRefresh(accountId)
+            } catch (cancelled: CancellationException) {
+                refreshingId = null
+                throw cancelled
+            } catch (_: Exception) {
+                AccountRefreshResult.Failed
+            }
+            refreshResult = result
+            refreshingId = null
+        }
+    }
+
     // Which account's skin dialog is open (null = none). Saveable so rotation
     // keeps the dialog open; its full-screen flag is saveable too.
     var customizingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -182,7 +211,9 @@ fun AccountsScreen(
                         },
                         onCustomize = { customizingId = account.id },
                         onDelete = { pendingDeleteId = account.id },
-                        onRefresh = { onRefresh(account.id) },
+                        refreshing = refreshingId == account.id,
+                        refreshEnabled = refreshingId == null,
+                        onRefresh = { refreshAccount(account.id) },
                     )
                 }
 
@@ -204,6 +235,14 @@ fun AccountsScreen(
                         }
                     }
                 }
+            }
+            accountRefreshMessage(refreshResult)?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
             }
         }
     }
@@ -260,6 +299,14 @@ fun AccountsScreen(
     }
 }
 
+@Composable
+private fun accountRefreshMessage(result: AccountRefreshResult?): String? = when (result) {
+    AccountRefreshResult.Offline -> stringResource(R.string.account_refresh_offline)
+    AccountRefreshResult.SignInRequired -> stringResource(R.string.account_refresh_sign_in)
+    AccountRefreshResult.Failed -> stringResource(R.string.account_refresh_failed)
+    AccountRefreshResult.Success, null -> null
+}
+
 /**
  * One account: its skin head (default Steve with the hat overlay when the
  * account has no custom skin), username and kind, then the dress and delete
@@ -274,6 +321,8 @@ private fun AccountRow(
     modifier: Modifier = Modifier,
     onCustomize: () -> Unit,
     onDelete: () -> Unit,
+    refreshing: Boolean,
+    refreshEnabled: Boolean,
     onRefresh: () -> Unit,
 ) {
     Row(
@@ -328,14 +377,27 @@ private fun AccountRow(
             )
             Spacer(modifier = Modifier.width(2.dp))
         }
-        // Refresh: re-fetches Microsoft profile or reloads local skin/cape.
-        IconButton(onClick = onRefresh) {
-            Icon(
-                Icons.Filled.Refresh,
-                contentDescription = stringResource(R.string.cd_refresh_account),
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(22.dp),
-            )
+        IconButton(
+            onClick = onRefresh,
+            enabled = refreshEnabled,
+            modifier = Modifier.testTag("account_refresh_${account.id}"),
+        ) {
+            if (refreshing) {
+                EclipseLoadingIndicator(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .testTag("account_refreshing_${account.id}")
+                        .semantics { contentDescription = stringResource(R.string.cd_refresh_account) },
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            } else {
+                Icon(
+                    Icons.Filled.Refresh,
+                    contentDescription = stringResource(R.string.cd_refresh_account),
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
         // Dress: opens the skin dialog (interactive 3D model with full-screen).
         // For Microsoft accounts, pick/clear actions are hidden in the dialog.

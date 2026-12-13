@@ -8,6 +8,7 @@ import me.shadow.eclipselauncher.data.room.AccountDao
 import me.shadow.eclipselauncher.data.room.AccountEntity
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,10 +19,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+sealed interface AccountRefreshResult {
+    data object Success : AccountRefreshResult
+    data object Offline : AccountRefreshResult
+    data object SignInRequired : AccountRefreshResult
+    data object Failed : AccountRefreshResult
+}
+
 @Singleton
 class AccountStore @Inject constructor(
     private val dao: AccountDao,
-    private val microsoftAuth: MicrosoftAuth,
+    private val microsoftAuth: ProfileFetcher,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -73,64 +81,74 @@ class AccountStore @Inject constructor(
         }
     }
 
-    /**
-     * Refreshes a single Microsoft account profile from the Minecraft services API.
-     * Fetches the latest profile and updates the stored skin/cape URLs and variant if they changed.
-     * For local accounts, this reloads skin/cape from storage.
-     */
-    suspend fun refreshSingleAccount(accountId: String, media: MediaStorage) {
-        dao.getById(accountId)?.let { entity ->
-            if (entity.kind == AccountKind.MICROSOFT && entity.refreshToken != null) {
-                val profile = microsoftAuth.fetchProfile(entity.refreshToken)
-                    ?: return
-                val activeSkin = profile.activeSkin
-                val activeCape = profile.activeCape
-                val newSkinUrl = activeSkin?.url
-                val newCapeUrl = activeCape?.url
-                val newVariant = activeSkin?.variant
-                val skinChanged = newSkinUrl != null && newSkinUrl != entity.skinFileName
-                val capeChanged = newCapeUrl != null && newCapeUrl != entity.capeFileName
-                val variantChanged = newVariant != null && newVariant != entity.skinVariant
-                if (skinChanged || capeChanged || variantChanged) {
-                    var skinFileName = entity.skinFileName
-                    var capeFileName = entity.capeFileName
-                    if (skinChanged) {
-                        skinFileName = media.importImageFromUrl(
-                            newSkinUrl,
-                            ImportKind.SKIN
-                        ) ?: entity.skinFileName
-                    }
-                    if (capeChanged) {
-                        capeFileName = media.importImageFromUrl(
-                            newCapeUrl,
-                            ImportKind.CAPE
-                        ) ?: entity.capeFileName
-                    }
-                    dao.update(entity.copy(
-                        skinFileName = skinFileName,
-                        capeFileName = capeFileName,
-                        skinVariant = newVariant ?: entity.skinVariant,
-                    ))
-                }
-            } else if (entity.kind == AccountKind.LOCAL) {
-                // For local accounts, reload skin/cape from storage
-                val skinFileName = if (entity.skinFileName != null && media.resolve(entity.skinFileName) != null) {
-                    entity.skinFileName
-                } else {
-                    null
-                }
-                val capeFileName = if (entity.capeFileName != null && media.resolve(entity.capeFileName) != null) {
-                    entity.capeFileName
-                } else {
-                    null
-                }
-                if (skinFileName != entity.skinFileName || capeFileName != entity.capeFileName) {
-                    dao.update(entity.copy(
-                        skinFileName = skinFileName,
-                        capeFileName = capeFileName,
-                    ))
-                }
-            }
+    /** Refreshes one account and reports why it could not be refreshed. */
+    suspend fun refreshSingleAccount(accountId: String, media: MediaStorage): AccountRefreshResult = try {
+        val entity = dao.getById(accountId) ?: return AccountRefreshResult.Failed
+        when (entity.kind) {
+            AccountKind.MICROSOFT -> refreshMicrosoftAccount(entity, media)
+            AccountKind.LOCAL -> refreshLocalAccount(entity, media)
         }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        AccountRefreshResult.Failed
+    }
+
+    private suspend fun refreshMicrosoftAccount(
+        entity: AccountEntity,
+        media: MediaStorage,
+    ): AccountRefreshResult {
+        val refreshToken = entity.refreshToken ?: return AccountRefreshResult.SignInRequired
+        return when (val result = microsoftAuth.fetchProfileResult(refreshToken)) {
+            is ProfileFetchResult.Success -> storeMicrosoftProfile(entity, result.profile, media)
+            ProfileFetchResult.Offline -> AccountRefreshResult.Offline
+            ProfileFetchResult.SignInRequired -> AccountRefreshResult.SignInRequired
+            ProfileFetchResult.Failed -> AccountRefreshResult.Failed
+        }
+    }
+
+    private suspend fun storeMicrosoftProfile(
+        entity: AccountEntity,
+        profile: MinecraftProfile,
+        media: MediaStorage,
+    ): AccountRefreshResult {
+        val newSkinUrl = profile.activeSkin?.url
+        val newCapeUrl = profile.activeCape?.url
+        val newVariant = profile.activeSkin?.variant
+        val skinChanged = newSkinUrl != null && newSkinUrl != entity.skinFileName
+        val capeChanged = newCapeUrl != null && newCapeUrl != entity.capeFileName
+        val variantChanged = newVariant != null && newVariant != entity.skinVariant
+        if (!skinChanged && !capeChanged && !variantChanged) return AccountRefreshResult.Success
+
+        val skinFileName = if (skinChanged) {
+            media.importImageFromUrl(newSkinUrl, ImportKind.SKIN) ?: return AccountRefreshResult.Failed
+        } else {
+            entity.skinFileName
+        }
+        val capeFileName = if (capeChanged) {
+            media.importImageFromUrl(newCapeUrl, ImportKind.CAPE) ?: return AccountRefreshResult.Failed
+        } else {
+            entity.capeFileName
+        }
+        dao.update(
+            entity.copy(
+                skinFileName = skinFileName,
+                capeFileName = capeFileName,
+                skinVariant = newVariant ?: entity.skinVariant,
+            ),
+        )
+        return AccountRefreshResult.Success
+    }
+
+    private suspend fun refreshLocalAccount(
+        entity: AccountEntity,
+        media: MediaStorage,
+    ): AccountRefreshResult {
+        val skinFileName = entity.skinFileName?.takeIf { media.resolve(it) != null }
+        val capeFileName = entity.capeFileName?.takeIf { media.resolve(it) != null }
+        if (skinFileName != entity.skinFileName || capeFileName != entity.capeFileName) {
+            dao.update(entity.copy(skinFileName = skinFileName, capeFileName = capeFileName))
+        }
+        return AccountRefreshResult.Success
     }
 }

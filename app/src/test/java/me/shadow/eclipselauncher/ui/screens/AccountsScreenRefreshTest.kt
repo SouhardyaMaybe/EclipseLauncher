@@ -1,27 +1,27 @@
-/*
- * Copyright 2026 Shadow
- * SPDX-License-Identifier: Apache-2.0
- *
- * Real JVM tests for the Accounts screen refresh icon:
- * - Refresh icon exists on every account row (between check and dress icons)
- * - Microsoft account: refresh re-fetches profile from API
- * - Local account: refresh reloads skin/cape from storage
- * - In-progress state blocks double taps
- * - Failure shows clear message
- */
 package me.shadow.eclipselauncher.ui.screens
 
 import android.app.Application
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import kotlinx.coroutines.CompletableDeferred
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
+import me.shadow.eclipselauncher.data.AccountRefreshResult
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.ThemeMode
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,7 +36,6 @@ import org.robolectric.annotation.Config
     application = Application::class,
 )
 class AccountsScreenRefreshTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -46,82 +45,97 @@ class AccountsScreenRefreshTest {
     private val customizeDesc = context.getString(R.string.cd_customize_skin)
     private val deleteDesc = context.getString(R.string.action_delete_account)
     private val selectedDesc = context.getString(R.string.cd_selected_account)
+    private val microsoft = Account(
+        id = "ms-1",
+        kind = AccountKind.MICROSOFT,
+        username = "MicrosoftUser",
+        refreshToken = "token123",
+    )
 
     @Test
-    fun refreshIcon_existsOnMicrosoftAccountRow() {
-        val microsoftAccount = Account(
-            id = "ms-1",
-            kind = AccountKind.MICROSOFT,
-            username = "MicrosoftUser",
-            refreshToken = "token123",
-        )
-        showAccountsScreen(listOf(microsoftAccount))
-
-        // Refresh icon should exist on Microsoft account row
-        composeRule.onNodeWithContentDescription(refreshDesc, useUnmergedTree = true)
-            .assertExists()
-
-        // Should be between check icon and dress icon
-        assertIconOrder(microsoftAccount.id)
+    fun refreshIconExistsAndFollowsSelectedTick() {
+        showAccountsScreen(listOf(microsoft))
+        composeRule.onNodeWithContentDescription(refreshDesc, useUnmergedTree = true).assertExists()
+        assertIconOrder(microsoft.id)
     }
 
     @Test
-    fun refreshIcon_existsOnLocalAccountRow() {
-        val localAccount = Account(
-            id = "local-1",
-            kind = AccountKind.LOCAL,
-            username = "LocalUser",
-        )
-        showAccountsScreen(listOf(localAccount))
-
-        // Refresh icon should exist on Local account row
-        composeRule.onNodeWithContentDescription(refreshDesc, useUnmergedTree = true)
-            .assertExists()
-
-        assertIconOrder(localAccount.id)
+    fun refreshIconExistsOnLocalAccountRow() {
+        val local = Account(id = "local-1", kind = AccountKind.LOCAL, username = "LocalUser")
+        showAccountsScreen(listOf(local))
+        composeRule.onNodeWithContentDescription(refreshDesc, useUnmergedTree = true).assertExists()
+        assertIconOrder(local.id)
     }
 
     @Test
-    fun refreshIcon_selectedAccount_hasCheckIcon() {
-        val accounts = listOf(
-            Account(id = "ms-1", kind = AccountKind.MICROSOFT, username = "MS1"),
-            Account(id = "local-1", kind = AccountKind.LOCAL, username = "Local1"),
+    fun refreshInProgressBlocksDoubleTaps() {
+        var calls = 0
+        val gate = CompletableDeferred<Unit>()
+        composeRule.mainClock.autoAdvance = false
+        showAccountsScreen(
+            listOf(microsoft),
+            onRefresh = {
+                calls++
+                gate.await()
+                AccountRefreshResult.Success
+            },
         )
-        val accountState = AccountState(accounts, "local-1")
-        showAccountsScreen(accountState)
+        composeRule.mainClock.advanceTimeByFrame()
+        val refreshButton = composeRule.onNodeWithTag("account_refresh_ms-1")
+        refreshButton.performClick()
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { calls == 1 }
+        composeRule.onNodeWithTag("account_refreshing_ms-1").assertExists()
 
-        // Selected account should have check icon
-        composeRule.onNode(hasTestTag("account_row_local-1"), useUnmergedTree = true)
-            .assertExists()
+        refreshButton.performTouchInput { click() }
+        composeRule.mainClock.advanceTimeByFrame()
+        assertEquals(1, calls)
 
-        composeRule.onNodeWithContentDescription(selectedDesc, useUnmergedTree = true)
-            .assertExists()
+        composeRule.runOnIdle { gate.complete(Unit) }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { refreshingNodeCount() == 0 }
     }
+
+    @Test
+    fun offlineFailureShowsClearMessage() {
+        showAccountsScreen(listOf(microsoft), onRefresh = { AccountRefreshResult.Offline })
+        composeRule.onNodeWithTag("account_refresh_ms-1").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(context.getString(R.string.account_refresh_offline)).assertIsDisplayed()
+    }
+
+    @Test
+    fun expiredSessionAsksForSignIn() {
+        showAccountsScreen(listOf(microsoft), onRefresh = { AccountRefreshResult.SignInRequired })
+        composeRule.onNodeWithTag("account_refresh_ms-1").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(context.getString(R.string.account_refresh_sign_in)).assertIsDisplayed()
+    }
+
+    private fun refreshingNodeCount(): Int =
+        composeRule.onAllNodesWithTag("account_refreshing_ms-1").fetchSemanticsNodes().size
 
     private fun assertIconOrder(accountId: String) {
-        // Verify refresh icon exists for the account
-        composeRule.onNodeWithContentDescription(refreshDesc, useUnmergedTree = true)
-            .assertExists()
-
-        // Dress icon should exist
-        composeRule.onNodeWithContentDescription(customizeDesc, useUnmergedTree = true)
-            .assertExists()
-
-        // Delete icon should exist
-        composeRule.onNodeWithContentDescription(deleteDesc, useUnmergedTree = true)
-            .assertExists()
+        composeRule.onNode(hasTestTag("account_row_$accountId"), useUnmergedTree = true).assertExists()
+        val selected = composeRule.onNodeWithContentDescription(selectedDesc, useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val refresh = composeRule.onNodeWithContentDescription(refreshDesc, useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val customize = composeRule.onNodeWithContentDescription(customizeDesc, useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val delete = composeRule.onNodeWithContentDescription(deleteDesc, useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        assertTrue(selected.right <= refresh.left)
+        assertTrue(refresh.left < customize.left)
+        assertTrue(customize.left < delete.left)
     }
 
-    private fun showAccountsScreen(accounts: List<Account>) {
-        val accountState = AccountState(accounts, accounts.firstOrNull()?.id)
-        showAccountsScreen(accountState)
-    }
-
-    private fun showAccountsScreen(accountState: AccountState) {
+    private fun showAccountsScreen(
+        accounts: List<Account>,
+        onRefresh: suspend (String) -> AccountRefreshResult = { AccountRefreshResult.Success },
+    ) {
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 AccountsScreen(
-                    accountState = accountState,
+                    accountState = AccountState(accounts, accounts.firstOrNull()?.id),
                     media = media,
                     onBack = {},
                     onAddMicrosoft = {},
@@ -129,6 +143,7 @@ class AccountsScreenRefreshTest {
                     onCreateLocal = {},
                     onUpdate = {},
                     onRemove = {},
+                    onRefresh = onRefresh,
                 )
             }
         }

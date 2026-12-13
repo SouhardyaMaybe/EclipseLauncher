@@ -8,7 +8,9 @@ import android.content.Context
 import androidx.room.Room
 import me.shadow.eclipselauncher.data.Logs
 import me.shadow.eclipselauncher.data.MediaStorage
+import me.shadow.eclipselauncher.data.MicrosoftAuth
 import me.shadow.eclipselauncher.data.NetworkClient
+import me.shadow.eclipselauncher.data.ProfileFetcher
 import me.shadow.eclipselauncher.data.SettingsStore
 import me.shadow.eclipselauncher.data.SqlCipherPassphrase
 import me.shadow.eclipselauncher.data.VersionRepository
@@ -28,6 +30,8 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+    @Provides
+    fun provideProfileFetcher(auth: MicrosoftAuth): ProfileFetcher = auth
 
     @Provides
     @Singleton

@@ -71,6 +71,13 @@ data class MsLoginResult(
     val capeUrl: String? = null,
 )
 
+sealed interface ProfileFetchResult {
+    data class Success(val profile: MinecraftProfile) : ProfileFetchResult
+    data object Offline : ProfileFetchResult
+    data object SignInRequired : ProfileFetchResult
+    data object Failed : ProfileFetchResult
+}
+
 /** One entry of the profile's `skins` array. */
 data class ProfileSkin(
     val id: String,
@@ -142,10 +149,14 @@ private fun JsonObject.requiredString(key: String): String =
     (get(key) as? JsonPrimitive)?.content
         ?: throw MsAuthException(MsAuthError.UNKNOWN, "Missing field '$key'")
 
+fun interface ProfileFetcher {
+    suspend fun fetchProfileResult(refreshToken: String): ProfileFetchResult
+}
+
 @Singleton
 class MicrosoftAuth @Inject constructor(
     private val network: NetworkClient,
-) {
+) : ProfileFetcher {
     private val json = network.json
 
     /** The authorize URL opened in the sign-in WebView. */
@@ -217,12 +228,27 @@ class MicrosoftAuth @Inject constructor(
     suspend fun refreshAccessToken(refreshToken: String): String? =
         withContext(Dispatchers.IO) {
             try {
-                val fields = tokenFields("refresh_token") + ("refresh_token" to refreshToken)
-                postForm(TOKEN_URL, fields).str("access_token")
+                requestAccessToken(refreshToken)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: MsAuthException) {
                 null
+            }
+        }
+
+    /** Fetches a profile while preserving the failure the UI actually needs. */
+    override suspend fun fetchProfileResult(refreshToken: String): ProfileFetchResult =
+        withContext(Dispatchers.IO) {
+            try {
+                ProfileFetchResult.Success(minecraftProfile(requestAccessToken(refreshToken)))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: MsAuthException) {
+                when (error.error) {
+                    MsAuthError.NETWORK -> ProfileFetchResult.Offline
+                    MsAuthError.DENIED -> ProfileFetchResult.SignInRequired
+                    else -> ProfileFetchResult.Failed
+                }
             }
         }
 
@@ -232,15 +258,9 @@ class MicrosoftAuth @Inject constructor(
      * with active skin/cape URLs and variant, or null on failure.
      */
     suspend fun fetchProfile(refreshToken: String): MinecraftProfile? =
-        withContext(Dispatchers.IO) {
-            try {
-                val accessToken = refreshAccessToken(refreshToken) ?: return@withContext null
-                minecraftProfile(accessToken)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: MsAuthException) {
-                null
-            }
+        when (val result = fetchProfileResult(refreshToken)) {
+            is ProfileFetchResult.Success -> result.profile
+            else -> null
         }
 
     // ------------------------------------------------------------------ steps
@@ -258,6 +278,11 @@ class MicrosoftAuth @Inject constructor(
             accessToken = response.str("access_token"),
             refreshToken = response.str("refresh_token"),
         )
+    }
+
+    private suspend fun requestAccessToken(refreshToken: String): String {
+        val fields = tokenFields("refresh_token") + ("refresh_token" to refreshToken)
+        return postForm(TOKEN_URL, fields).str("access_token")
     }
 
     private fun tokenFields(grantType: String): Map<String, String> = mapOf(
