@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.gradle.api.tasks.Copy
 import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -63,6 +64,25 @@ tasks.register("checkMotionSpecs") {
     }
 }
 
+val launcherConfig = Properties().apply {
+    rootProject.file("config/launcher.properties").inputStream.use { load(it) }
+}
+val launcherTimeoutKey = "ECLIPSE_NETWORK_TIMEOUT_MS"
+val launcherStringKeys = launcherConfig.stringPropertyNames()
+    .filter { it != launcherTimeoutKey }
+    .sorted()
+
+fun launcherValue(name: String): String = providers.environmentVariable(name)
+    .orElse(providers.gradleProperty(name))
+    .orElse(providers.provider { launcherConfig.getProperty(name) })
+    .get()
+    .also { value -> check(value.isNotBlank()) { "Missing public launcher config: $name" } }
+
+fun launcherString(name: String): String {
+    val escaped = launcherValue(name).replace("\\", "\\\\").replace("\"", "\\\"")
+    return "\"$escaped\""
+}
+
 android {
     namespace = "me.shadow.eclipselauncher"
     compileSdk {
@@ -82,6 +102,10 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        launcherStringKeys.forEach { name ->
+            buildConfigField("String", name, launcherString(name))
+        }
+        buildConfigField("long", launcherTimeoutKey, "${launcherValue(launcherTimeoutKey)}L")
     }
 
     buildTypes {
@@ -105,6 +129,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
         viewBinding = false
         dataBinding = false
     }

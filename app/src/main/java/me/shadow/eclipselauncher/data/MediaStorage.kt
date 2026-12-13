@@ -188,7 +188,7 @@ private fun httpImageBytes(url: String): ByteArray? {
     val client = OkHttpClient()
     val request = Request.Builder()
         .url(url)
-        .header("User-Agent", "EclipseLauncher/1.0")
+        .header("User-Agent", LauncherEnvironment.userAgent)
         .build()
     client.newCall(request).execute().use { response ->
         if (!response.isSuccessful) return null

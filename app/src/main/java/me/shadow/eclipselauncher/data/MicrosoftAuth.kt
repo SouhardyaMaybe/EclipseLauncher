@@ -405,18 +405,18 @@ class MicrosoftAuth @Inject constructor(
         (get(key) as? JsonPrimitive)?.jsonPrimitive?.longOrNull
 
     companion object {
-        const val CLIENT_ID = "00000000402b5328"
-        const val REDIRECT_URL = "https://login.live.com/oauth20_desktop.srf"
-        const val SCOPE = "service::user.auth.xboxlive.com::MBI_SSL"
+        val CLIENT_ID = LauncherEnvironment.microsoftClientId
+        val REDIRECT_URL = LauncherEnvironment.microsoftRedirectUrl
+        val SCOPE = LauncherEnvironment.microsoftScope
 
         /** Custom scheme used by Microsoft for this client ID: ms-xal-{CLIENT_ID}://auth/ */
-        const val CUSTOM_SCHEME_REDIRECT = "ms-xal-$CLIENT_ID://auth/"
+        val CUSTOM_SCHEME_REDIRECT = LauncherEnvironment.microsoftCustomSchemeRedirect
 
-        private const val AUTHORIZE_URL = "https://login.live.com/oauth20_authorize.srf"
-        private const val TOKEN_URL = "https://login.live.com/oauth20_token.srf"
-        private const val XBL_URL = "https://user.auth.xboxlive.com/user/authenticate"
-        private const val XSTS_URL = "https://xsts.auth.xboxlive.com/xsts/authorize"
-        private const val MC_LOGIN_URL = "https://api.minecraftservices.com/authentication/login_with_xbox"
-        private const val MC_PROFILE_URL = "https://api.minecraftservices.com/minecraft/profile"
+        private val AUTHORIZE_URL = LauncherEnvironment.microsoftAuthorizeUrl
+        private val TOKEN_URL = LauncherEnvironment.microsoftTokenUrl
+        private val XBL_URL = LauncherEnvironment.xboxAuthUrl
+        private val XSTS_URL = LauncherEnvironment.xboxXstsUrl
+        private val MC_LOGIN_URL = LauncherEnvironment.minecraftLoginUrl
+        private val MC_PROFILE_URL = LauncherEnvironment.minecraftProfileUrl
     }
 }

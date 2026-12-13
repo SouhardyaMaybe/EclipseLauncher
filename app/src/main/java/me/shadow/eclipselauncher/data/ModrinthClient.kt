@@ -289,12 +289,12 @@ class ModrinthClient @Inject constructor(
 
     /** Canonical project page URL for a hit, used by the "open" action. */
     override fun projectUrl(hit: ModrinthHit): String =
-        "https://modrinth.com/mod/" + hit.slug.ifEmpty { hit.project_id }
+        LauncherEnvironment.modrinthProjectRoot + "/" + hit.slug.ifEmpty { hit.project_id }
 
     private companion object {
-        const val SEARCH_URL = "https://api.modrinth.com/v2/search"
-        const val PROJECT_URL = "https://api.modrinth.com/v2/project"
-        const val VERSION_URL = "https://api.modrinth.com/v2/version"
+        val SEARCH_URL = LauncherEnvironment.modrinthSearchUrl
+        val PROJECT_URL = LauncherEnvironment.modrinthProjectApiUrl
+        val VERSION_URL = LauncherEnvironment.modrinthVersionApiUrl
         const val DOWNLOAD_BUFFER = 64 * 1024
     }
 }

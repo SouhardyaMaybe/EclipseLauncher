@@ -67,7 +67,7 @@ class NetworkClient @Inject constructor() {
     }
 
     companion object {
-        private const val TIMEOUT_MS = 15_000L
-        const val USER_AGENT = "EclipseLauncher/1.0 (github.com/SouhardyaMaybe/Eclipse)"
+        private val TIMEOUT_MS = LauncherEnvironment.networkTimeoutMs
+        val USER_AGENT = LauncherEnvironment.userAgent
     }
 }

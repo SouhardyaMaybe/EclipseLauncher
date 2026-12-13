@@ -451,17 +451,14 @@ class VersionRepository(
         /** `OptiFine_1.21.11_HD_U_J9.jar` → `1.21.11`. */
         private val OPTIFINE_FILE_REGEX = Regex("OptiFine_([^_]+)_")
 
-        private const val MANIFEST_URL =
-            "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
-        private const val FABRIC_LOADER_URL = "https://meta.fabricmc.net/v2/versions/loader"
-        private const val FABRIC_INTERMEDIARY_URL = "https://meta.fabricmc.net/v2/versions/intermediary"
-        private const val QUILT_LOADER_URL = "https://meta.quiltmc.org/v3/versions/loader"
-        private const val QUILT_GAME_URL = "https://meta.quiltmc.org/v3/versions/game"
-        private const val FORGE_META_URL =
-            "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml"
-        private const val NEOFORGE_META_URL =
-            "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml"
-        private const val OPTIFINE_URL = "https://optifine.net/downloads"
+        private val MANIFEST_URL = LauncherEnvironment.mojangManifestUrl
+        private val FABRIC_LOADER_URL = LauncherEnvironment.fabricLoaderUrl
+        private val FABRIC_INTERMEDIARY_URL = LauncherEnvironment.fabricIntermediaryUrl
+        private val QUILT_LOADER_URL = LauncherEnvironment.quiltLoaderUrl
+        private val QUILT_GAME_URL = LauncherEnvironment.quiltGameUrl
+        private val FORGE_META_URL = LauncherEnvironment.forgeMetadataUrl
+        private val NEOFORGE_META_URL = LauncherEnvironment.neoforgeMetadataUrl
+        private val OPTIFINE_URL = LauncherEnvironment.optifineDownloadsUrl
 
         private const val MANIFEST_CACHE = "version_manifest.json"
         private const val FABRIC_CACHE = "fabric_loaders.json"
