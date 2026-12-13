@@ -16,7 +16,7 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -118,15 +118,15 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        advanceFrame()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        advanceFrame()
+        composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
 
         restorer.emulateSavedInstanceStateRestore()
-        advanceFrame()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
@@ -155,15 +155,13 @@ class SkinCustomizationDialogTest {
             }
         }
 
-        advanceFrame()
-
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        advanceFrame()
+        composeRule.waitForIdle()
         assertTrue("fullscreen must request hidden bars", controller.calls.lastOrNull() == false)
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .performClick()
-        advanceFrame()
+        composeRule.waitForIdle()
         assertTrue("exit must request visible bars", controller.calls.lastOrNull() == true)
     }
 
@@ -193,7 +191,7 @@ class SkinCustomizationDialogTest {
                 exitIntrinsic = exitPainter.intrinsicSize
             }
         }
-        advanceFrame()
+        composeRule.waitForIdle()
 
         val enterSize = requireNotNull(enterIntrinsic) { "fullscreen painter was not composed" }
         val exitSize = requireNotNull(exitIntrinsic) { "fullscreen exit painter was not composed" }
@@ -216,7 +214,7 @@ class SkinCustomizationDialogTest {
                 }
             }
         }
-        advanceFrame()
+        composeRule.waitForIdle()
         assertTrue("icon tint contrast was $contrast, expected >= 3.0", contrast >= 3.0)
     }
 
@@ -236,9 +234,8 @@ class SkinCustomizationDialogTest {
             collapsed.top > canvas.top + canvas.height / 2,
         )
 
-        composeRule.mainClock.autoAdvance = false
         toggle.performClick()
-        advanceEmoteFrame()
+        composeRule.waitForIdle()
 
         val expanded = toggle.getUnclippedBoundsInRoot()
         val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
@@ -260,19 +257,16 @@ class SkinCustomizationDialogTest {
     @Test
     fun emotePicker_reopenSnapsBackToSelectedEmote() {
         showDialog(AccountKind.LOCAL)
-        composeRule.mainClock.autoAdvance = false
-        composeRule.mainClock.autoAdvance = false
-        showDialog(AccountKind.LOCAL)
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
-        advanceEmoteFrame()
+        composeRule.waitForIdle()
 
         val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
         list.performScrollToNode(hasContentDescription("Walk"))
         composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
-        advanceEmoteFrame()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
-        advanceEmoteFrame()
+        composeRule.waitForIdle()
 
         val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
         selected.assertIsDisplayed()
@@ -283,11 +277,6 @@ class SkinCustomizationDialogTest {
             selectedBounds.left >= listBounds.left &&
                 selectedBounds.right <= listBounds.right,
         )
-    }
-
-    private fun settleEmoteAnimation() {
-        composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(1_000)
     }
 
     private fun assertIconBounds(kind: AccountKind) {
@@ -316,7 +305,7 @@ class SkinCustomizationDialogTest {
         buttonBefore.assertHeightIsAtLeast(48.dp)
 
         buttonBefore.performClick()
-        advanceFrame()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
@@ -331,7 +320,7 @@ class SkinCustomizationDialogTest {
         buttonFull.assertHeightIsAtLeast(48.dp)
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        advanceFrame()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(enterDescription, useUnmergedTree = true)
             .assertExists()
@@ -351,16 +340,6 @@ class SkinCustomizationDialogTest {
         )
     }
 
-    private fun advanceEmoteFrame() {
-        composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(16)
-    }
-
-    private fun advanceFrame() {
-        composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(500)
-    }
-
     private fun showDialog(kind: AccountKind) {
         val account =
             if (kind == AccountKind.LOCAL) {
@@ -376,7 +355,6 @@ class SkinCustomizationDialogTest {
     }
 
     private fun showAccount(account: Account) {
-        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 SkinCustomizationDialog(
@@ -388,9 +366,7 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        // Manually advance clock to let initial composition complete
-        composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.waitForIdle()
     }
 
     private class RecordingSystemBarsController : SystemBarsController {

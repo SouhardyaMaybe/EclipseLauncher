@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -58,26 +58,33 @@ class MotionSegmentedControlTest {
             "testTime=${composeRule.mainClock.currentTime}ms"
 
         composeRule.onNodeWithText("Browse").performClick()
-        advanceFrames(12)
+        repeat(12) {
+            composeRule.mainClock.advanceTimeByFrame()
+            assertIndicatorInsideContainer()
+        }
         composeRule.mainClock.advanceTimeBy(2_000)
         assertTrue(diagnostics(), selected == 1)
         assertTrue(diagnostics(), indicatorLeft() == 100.dp)
         assertIndicatorInsideContainer()
 
         composeRule.onNodeWithText("Installed").performClick()
-        advanceUntil(timeout = 5_000) { selected == 0 && indicatorLeft() == 0.dp }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            selected == 0 && indicatorLeft() == 0.dp
+        }
 
         composeRule.onNodeWithTag("segmented-root").performTouchInput {
             down(center)
             moveBy(Offset(80.0f, 0.0f))
             up()
         }
-        composeRule.mainClock.scheduler.runCurrent()
-        advanceFrames(12)
-        advanceUntil(timeout = 5_000) {
+        repeat(12) {
+            composeRule.mainClock.advanceTimeByFrame()
+            assertIndicatorInsideContainer()
+        }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
             selected == 1 && !dragState.isRunning && !dragState.isDragging
         }
-        advanceUntil(timeout = 5_000) { indicatorLeft() == 100.dp }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { indicatorLeft() == 100.dp }
         assertTrue(selected == 1)
         assertIndicatorInsideContainer()
     }
@@ -97,13 +104,5 @@ class MotionSegmentedControlTest {
     private fun assertIndicatorInsideContainer() {
         assertTrue(indicatorLeft() >= rootLeft())
         assertTrue(indicatorRight() <= rootRight())
-    }
-
-    private fun advanceFrames(count: Int) {
-        repeat(count) { composeRule.mainClock.advanceTimeByFrame() }
-    }
-
-    private fun advanceUntil(timeout: Long, condition: () -> Boolean) {
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = timeout, condition = condition)
     }
 }

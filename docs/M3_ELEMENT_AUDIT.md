@@ -39,7 +39,7 @@ Unused emote placeholder vectors were removed. Active emote artwork is drawn by 
 - Linear progress uses the lambda overload rather than the deprecated Float overload.
 - Slider input uses `SliderState`.
 - Confirmed directional icons use AutoMirrored properties.
-- Compose tests use `junit4.v2` rule APIs and explicit synchronization rather than deprecated v1 rules.
+- Compose tests use the existing rule APIs with explicit synchronization. The v2 harness migration is deferred to dedicated work that accounts for continuous animations.
 
 ## Scope
 

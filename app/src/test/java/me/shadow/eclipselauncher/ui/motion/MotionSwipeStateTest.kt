@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -80,8 +80,9 @@ class MotionSwipeStateTest {
             moveBy(Offset(120.0f, 0.0f))
             up()
         }
-        composeRule.mainClock.scheduler.runCurrent()
-        advanceUntil(timeout = 5_000) { state.offset == 100.0f && !state.isRunning }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            state.offset == 100.0f && !state.isRunning
+        }
         assertEquals(100.0f, state.offset, 0.001f)
     }
 
@@ -104,7 +105,9 @@ class MotionSwipeStateTest {
             moveBy(Offset(60.0f, 0.0f))
             cancel()
         }
-        advanceUntil(timeout = 5_000) { state.offset == 0.0f && !state.isRunning && !state.isDragging }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            state.offset == 0.0f && !state.isRunning && !state.isDragging
+        }
         assertEquals(0.0f, state.offset, 0.001f)
     }
 
@@ -132,17 +135,9 @@ class MotionSwipeStateTest {
             moveBy(Offset(60.0f, 0.0f))
             up()
         }
-        composeRule.mainClock.scheduler.runCurrent()
-        advanceUntil(timeout = 5_000) { state.isRunning }
-        // Instead of runOnIdle (which waits for idle - never happens with continuous animation),
-        // manually unmount and advance time
-        mounted = false
-        composeRule.mainClock.scheduler.runCurrent()
-        advanceUntil(timeout = 5_000) { !state.isRunning }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.isRunning }
+        composeRule.runOnIdle { mounted = false }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isRunning }
         assertFalse(state.isRunning)
-    }
-
-    private fun advanceUntil(timeout: Long, condition: () -> Boolean) {
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = timeout, condition = condition)
     }
 }

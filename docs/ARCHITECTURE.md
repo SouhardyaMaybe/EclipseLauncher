@@ -52,4 +52,4 @@ Application maintenance runs in independent application-scope IO jobs. Task reco
 
 ## Verification
 
-All builds and tests run in GitHub Actions. Compose tests use the v2 rule APIs and explicit clocks where intermediate states matter. Geometry and parsing tests stay on the JVM. Documentation does not claim phone rendering or performance from a green test log alone.
+All builds and tests run in GitHub Actions. Compose tests use the existing rule APIs and explicit clocks where intermediate states matter. Geometry and parsing tests stay on the JVM. Documentation does not claim phone rendering or performance from a green test log alone.
