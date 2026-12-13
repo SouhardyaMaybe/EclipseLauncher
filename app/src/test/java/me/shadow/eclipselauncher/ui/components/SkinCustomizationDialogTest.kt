@@ -106,6 +106,7 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun fullscreenStateSurvivesSaveRestore() {
+        composeRule.mainClock.autoAdvance = false
         val restorer = StateRestorationTester(composeRule)
         restorer.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
@@ -118,15 +119,15 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        composeRule.waitForIdle()
+        advanceFrame()
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
 
         restorer.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
+        advanceFrame()
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
@@ -137,6 +138,7 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun fullscreenLifecycleUsesSingleBarOwner() {
+        composeRule.mainClock.autoAdvance = false
         val controller = RecordingSystemBarsController()
         val owner = SystemBarsOwner(controller)
         owner.onResume()
@@ -154,14 +156,15 @@ class SkinCustomizationDialogTest {
                 }
             }
         }
+        advanceFrame()
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
         assertTrue("fullscreen must request hidden bars", controller.calls.lastOrNull() == false)
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
         assertTrue("exit must request visible bars", controller.calls.lastOrNull() == true)
     }
 
