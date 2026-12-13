@@ -207,68 +207,68 @@ fun HomeScreen(
             // Centre block: the head (button to ACCOUNTS) + nametag, or the
             // empty-account invite. Both are tap-to-open-accounts.
             MotionCrossfade(
-                targetState = account == null,
+                targetState = account,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-            ) { _ ->
+            ) { visibleAccount ->
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (account != null) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        // The head is a button: pressing it (and the whole
-                        // block) opens ACCOUNTS.
-                        Box(
-                            modifier = Modifier
-                                .size(132.dp)
-                                .clip(RoundedCornerShape(EclipseRadius.tile))
-                                .clickable(onClick = onOpenAccounts),
-                            contentAlignment = Alignment.Center,
+                    if (visibleAccount != null) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                         ) {
-                            SkinHeadFace(
-                                skinFileName = account.skinFileName,
-                                media = media,
-                                modifier = Modifier.fillMaxSize(),
+                            // The head is a button: pressing it (and the whole
+                            // block) opens ACCOUNTS.
+                            Box(
+                                modifier = Modifier
+                                    .size(132.dp)
+                                    .clip(RoundedCornerShape(EclipseRadius.tile))
+                                    .clickable(onClick = onOpenAccounts),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                SkinHeadFace(
+                                    skinFileName = visibleAccount.skinFileName,
+                                    media = media,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(18.dp))
+
+                            NametagPlate(
+                                username = visibleAccount.username,
+                                switcherOpen = switcherOpen,
+                                onOpenSwitcher = { switcherOpen = true },
                             )
                         }
-
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        NametagPlate(
-                            username = account.username,
-                            switcherOpen = switcherOpen,
-                            onOpenSwitcher = { switcherOpen = true },
+                    } else {
+                        EmptyAccountPanel(
+                            onClick = onOpenAccounts,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                } else {
-                    EmptyAccountPanel(
-                        onClick = onOpenAccounts,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
-            }
             }
 
             MotionCrossfade(
-                targetState = instances.isEmpty(),
+                targetState = selected,
                 modifier = Modifier.fillMaxWidth(),
-            ) { instancesAreEmpty ->
-                if (instancesAreEmpty) {
+            ) { panelSelected ->
+                if (panelSelected == null) {
                     NoInstancesButton(
                         onClick = onCreateInstance,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
                     InstancePanel(
-                        instances = instances,
-                        selected = selected!!,
+                        instances = instances.ifEmpty { listOf(panelSelected) },
+                        selected = panelSelected,
                         media = media,
                         onSelect = { picked -> selectedId = picked.id },
                         onCreate = onCreateInstance,
-                        onEdit = { onEditInstance(selected) },
+                        onEdit = { onEditInstance(panelSelected) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

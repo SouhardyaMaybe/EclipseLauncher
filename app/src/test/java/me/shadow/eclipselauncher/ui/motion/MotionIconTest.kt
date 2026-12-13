@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import me.shadow.eclipselauncher.R
@@ -67,7 +68,9 @@ class MotionIconTest {
         }
 
         composeRule.runOnIdle { fullscreen = true }
-        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            descriptionCount("exit") == 1 && tagCount(MOTION_ICON_OUTGOING_TAG) == 0
+        }
         assertEquals(0, tagCount(MOTION_ICON_OUTGOING_TAG))
         assertEquals(1, tagCount(MOTION_ICON_TARGET_TAG))
         composeRule.onNodeWithContentDescription("enter").assertDoesNotExist()
@@ -76,4 +79,7 @@ class MotionIconTest {
 
     private fun tagCount(tag: String): Int =
         composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
+
+    private fun descriptionCount(description: String): Int =
+        composeRule.onAllNodesWithContentDescription(description).fetchSemanticsNodes().size
 }

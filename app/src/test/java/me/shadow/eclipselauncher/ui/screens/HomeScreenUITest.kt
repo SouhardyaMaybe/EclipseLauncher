@@ -235,7 +235,7 @@ class HomeScreenUITest {
             .assertExists()
         composeRule.onNodeWithContentDescription(logsDesc, useUnmergedTree = true)
             .assertExists()
-        val settingsBounds = composeRule.onNodeWithContentDescription(settingsDesc, useUnmergedTree = true)
+        val settingsBounds = composeRule.onNodeWithContentDescription(settingsDesc)
             .getUnclippedBoundsInRoot()
         assertTrue(
             "settings touch target must be at least 48dp",

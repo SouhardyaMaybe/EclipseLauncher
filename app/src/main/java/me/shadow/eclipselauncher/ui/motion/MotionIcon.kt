@@ -65,16 +65,14 @@ fun MotionIcon(
                 )
             }
         }
-        if (progress.value > 0.0f) {
-            MotionIconPainter(
-                painter = current,
-                contentDescription = contentDescription,
-                tint = tint,
-                alpha = progress.value,
-                blurRadius = if (blurEnabled) MotionIconBlurRadius * (1.0f - progress.value) else 0.dp,
-                modifier = Modifier.testTag(MOTION_ICON_TARGET_TAG),
-            )
-        }
+        MotionIconPainter(
+            painter = current,
+            contentDescription = contentDescription,
+            tint = tint,
+            alpha = progress.value,
+            blurRadius = if (blurEnabled) MotionIconBlurRadius * (1.0f - progress.value) else 0.dp,
+            modifier = Modifier.testTag(MOTION_ICON_TARGET_TAG),
+        )
     }
 }
 
