@@ -126,7 +126,7 @@ class SkinCustomizationDialogTest {
             .assertExists()
 
         restorer.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
+        advanceFrame()
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
@@ -193,7 +193,7 @@ class SkinCustomizationDialogTest {
                 exitIntrinsic = exitPainter.intrinsicSize
             }
         }
-        composeRule.waitForIdle()
+        advanceFrame()
 
         val enterSize = requireNotNull(enterIntrinsic) { "fullscreen painter was not composed" }
         val exitSize = requireNotNull(exitIntrinsic) { "fullscreen exit painter was not composed" }
@@ -216,7 +216,7 @@ class SkinCustomizationDialogTest {
                 }
             }
         }
-        composeRule.waitForIdle()
+        advanceFrame()
         assertTrue("icon tint contrast was $contrast, expected >= 3.0", contrast >= 3.0)
     }
 
@@ -388,7 +388,8 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        composeRule.mainClock.advanceTimeBy(1000)
+        // Let the initial animation run for a few frames to settle
+        composeRule.mainClock.advanceTimeBy(500)
         composeRule.mainClock.autoAdvance = false
     }
 
