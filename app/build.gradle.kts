@@ -65,7 +65,7 @@ tasks.register("checkMotionSpecs") {
 }
 
 val launcherConfig = Properties().apply {
-    rootProject.file("config/launcher.properties").inputStream.use { load(it) }
+    rootProject.file("config/launcher.properties").inputStream().use { load(it) }
 }
 val launcherTimeoutKey = "ECLIPSE_NETWORK_TIMEOUT_MS"
 val launcherStringKeys = launcherConfig.stringPropertyNames()
@@ -138,11 +138,6 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE,LICENSE.txt,NOTICE,NOTICE.txt}"
         }
-    }
-
-    lint {
-        // Print the full lint report to stdout so CI logs show every issue.
-        textReport = true
     }
 
     testOptions {
