@@ -113,10 +113,11 @@ class MediaStorageCapeTest {
             ImportKind.CAPE,
         ) { bytes }
         assertNotNull(name)
+        val storedName = checkNotNull(name)
         // Content-addressed caching: filename is derived from texture hash
-        assertTrue(name!!.startsWith("cape_$textureHash."))
-        assertTrue(name.endsWith(".png"))
-        assertTrue(media.file(name!!).exists())
+        assertTrue(storedName.startsWith("cape_$textureHash."))
+        assertTrue(storedName.endsWith(".png"))
+        assertTrue(media.file(storedName).exists())
     }
 
     @Test

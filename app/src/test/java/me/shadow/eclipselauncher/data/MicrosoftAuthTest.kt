@@ -256,7 +256,7 @@ class MicrosoftAuthTest {
         assertNotNull(result)
         assertTrue(result is RedirectResult.Failure)
         assertEquals("server_error", (result as RedirectResult.Failure).error)
-        assertEquals("Server is down", (result as RedirectResult.Failure).description)
+        assertEquals("Server is down", result.description)
     }
 
     @Test
@@ -288,7 +288,7 @@ class MicrosoftAuthTest {
         assertNotNull(result)
         assertTrue(result is RedirectResult.Failure)
         assertEquals("invalid_request", (result as RedirectResult.Failure).error)
-        assertNull((result as RedirectResult.Failure).description)
+        assertNull(result.description)
     }
 
     @Test
