@@ -190,7 +190,8 @@ private fun httpImageBytes(url: String): ByteArray? {
         .url(url)
         .header("User-Agent", "EclipseLauncher/1.0")
         .build()
-    val response = client.newCall(request).execute()
-    if (!response.isSuccessful) return null
-    return response.body?.bytes()
+    client.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) return null
+        return response.body.bytes()
+    }
 }

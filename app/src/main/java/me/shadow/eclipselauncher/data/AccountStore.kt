@@ -36,9 +36,6 @@ class AccountStore @Inject constructor(
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, AccountState())
 
-    /** The Room flow is collected eagerly; retained for the application warm-up. */
-    suspend fun load() = Unit
-
     suspend fun add(account: Account, select: Boolean = true): Account {
         val resolved = if (account.id.isBlank()) account.copy(id = newId()) else account
         val entity = AccountEntity.fromModel(resolved, select)

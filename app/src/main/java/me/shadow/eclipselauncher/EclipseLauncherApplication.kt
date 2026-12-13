@@ -26,19 +26,40 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class EclipseLauncherApplication : Application(), SingletonImageLoader.Factory {
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
         MMKV.initialize(this)
         val container = EntryPoints.get(this, EclipseContainer::class.java)
-        // Fail tasks interrupted by the previous process before the first frame.
-        runBlocking { container.tasks.load() }
-        // Refresh Microsoft account profiles in background (skins/capes can change outside the launcher).
-        runBlocking { container.accounts.refreshMicrosoftProfiles(container.media) }
+
+        // Maintenance is useful; holding the first frame hostage is not.
+        applicationScope.launch {
+            try {
+                container.tasks.recoverInterruptedTasks()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                container.logs.log("startup", "Task recovery failed: ${error.message}")
+            }
+        }
+        applicationScope.launch {
+            try {
+                container.accounts.refreshMicrosoftProfiles(container.media)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                container.logs.log("startup", "Account refresh failed: ${error.message}")
+            }
+        }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

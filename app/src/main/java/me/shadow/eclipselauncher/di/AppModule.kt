@@ -37,7 +37,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideLogs(@ApplicationContext context: Context): Logs =
-        Logs(File(context.filesDir, "logs"))
+        Logs(context.filesDir)
 
     @Provides
     @Singleton

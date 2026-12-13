@@ -43,7 +43,7 @@ class TaskStore @Inject constructor(
     )
 
     /** An interrupted process leaves RUNNING/PAUSED rows behind; fail them. */
-    suspend fun load() {
+    suspend fun recoverInterruptedTasks() {
         dao.getActiveList().forEach { entity ->
             dao.update(
                 entity.copy(

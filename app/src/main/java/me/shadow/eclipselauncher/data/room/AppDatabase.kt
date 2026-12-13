@@ -4,7 +4,6 @@
  */
 package me.shadow.eclipselauncher.data.room
 
-import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
@@ -31,9 +30,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(database: SupportSQLiteDatabase) {
+            override fun migrate(db: SupportSQLiteDatabase) {
                 // Add skinVariant column for Microsoft account skin model (CLASSIC/SLIM)
-                database.execSQL("ALTER TABLE accounts ADD COLUMN skinVariant TEXT")
+                db.execSQL("ALTER TABLE accounts ADD COLUMN skinVariant TEXT")
             }
         }
     }

@@ -216,10 +216,14 @@ class MicrosoftAuth @Inject constructor(
     /** Exchanges a refresh token for a fresh access token (for future use). */
     suspend fun refreshAccessToken(refreshToken: String): String? =
         withContext(Dispatchers.IO) {
-            runCatching {
+            try {
                 val fields = tokenFields("refresh_token") + ("refresh_token" to refreshToken)
                 postForm(TOKEN_URL, fields).str("access_token")
-            }.getOrNull()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: MsAuthException) {
+                null
+            }
         }
 
     /**
@@ -229,8 +233,14 @@ class MicrosoftAuth @Inject constructor(
      */
     suspend fun fetchProfile(refreshToken: String): MinecraftProfile? =
         withContext(Dispatchers.IO) {
-            val accessToken = refreshAccessToken(refreshToken) ?: return@withContext null
-            runCatching { minecraftProfile(accessToken) }.getOrNull()
+            try {
+                val accessToken = refreshAccessToken(refreshToken) ?: return@withContext null
+                minecraftProfile(accessToken)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: MsAuthException) {
+                null
+            }
         }
 
     // ------------------------------------------------------------------ steps

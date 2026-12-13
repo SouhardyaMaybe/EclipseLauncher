@@ -29,9 +29,6 @@ class InstanceStore @Inject constructor(
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    /** The Room flow is collected eagerly; retained for the application warm-up. */
-    suspend fun load() = Unit
-
     suspend fun create(instance: Instance): Instance {
         val resolved = if (instance.id.isBlank()) instance.copy(id = newId()) else instance
         dao.insert(InstanceEntity.fromModel(resolved))
