@@ -221,7 +221,8 @@ class HomeScreenUITest {
 
         composeRule.runOnIdle { instances.value = emptyList() }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            nodeCount(context.getString(R.string.home_no_instances)) == 1
+            nodeCount(context.getString(R.string.home_no_instances)) == 1 &&
+                nodeCount("Only instance") == 0
         }
         composeRule.onNodeWithText("Only instance").assertDoesNotExist()
     }

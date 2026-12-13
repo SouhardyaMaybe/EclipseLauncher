@@ -38,7 +38,11 @@ class MotionIconTest {
         composeRule.onNodeWithContentDescription("enter").assertExists()
 
         composeRule.runOnIdle { fullscreen = true }
-        composeRule.mainClock.advanceTimeBy(50)
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            tagCount(MOTION_ICON_OUTGOING_TAG) == 1 &&
+                tagCount(MOTION_ICON_TARGET_TAG) == 1 &&
+                descriptionCount("exit") == 1
+        }
         assertEquals(1, tagCount(MOTION_ICON_OUTGOING_TAG))
         assertEquals(1, tagCount(MOTION_ICON_TARGET_TAG))
         composeRule.onNodeWithContentDescription("enter").assertDoesNotExist()
