@@ -82,6 +82,7 @@ object MotionDistance {
     const val EXIT_TRANSLATE_SCALE = 0.375f
     const val CHEVRON_ROTATION_DEG = 180f
     const val DIALOG_INITIAL_SCALE = 0.96f
+    const val RUBBER_BAND_MAX_OFFSET_DP = 72f
 }
 
 @Immutable
@@ -90,6 +91,7 @@ object MotionGesture {
     const val SWIPE_MAX_DRAG_FACTOR = 1.5f
     const val DRAG_VELOCITY_THRESHOLD = 500f
     const val LONG_PRESS_MS = 500
+    const val RUBBER_BAND_RESISTANCE = 0.45f
 }
 
 enum class DurationRole {

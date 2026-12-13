@@ -24,6 +24,7 @@
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,6 +66,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,6 +102,7 @@ import me.shadow.eclipselauncher.ui.components.loaderName
 import me.shadow.eclipselauncher.ui.motion.motionListItem
 import me.shadow.eclipselauncher.ui.motion.motionPress
 import me.shadow.eclipselauncher.ui.motion.rememberMotionPressState
+import me.shadow.eclipselauncher.ui.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
 @Composable
@@ -654,50 +657,52 @@ private fun InstanceSwitcherDropdown(
                 .height(170.dp)
                 .padding(horizontal = 6.dp),
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                items(instances, key = { it.id }) { instance ->
-                    val isPicked = instance.id == selected.id
-                    Row(
-                        modifier = motionListItem()
-                            .fillMaxWidth()
-                            .clickable { onSelect(instance) }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        InstanceIcon(instance = instance, media = media, size = 30.dp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        LoaderIcon(loader = instance.loader, size = 22.dp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = instance.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                            )
-                            Text(
-                                text = instance.minecraftVersion + " · " + loaderName(instance),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
-                        if (isPicked) {
+            CompositionLocalProvider(LocalOverscrollFactory provides null) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).rubberBandOverscroll(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(instances, key = { it.id }) { instance ->
+                        val isPicked = instance.id == selected.id
+                        Row(
+                            modifier = motionListItem()
+                                .fillMaxWidth()
+                                .clickable { onSelect(instance) }
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            InstanceIcon(instance = instance, media = media, size = 30.dp)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(20.dp),
-                            )
+                            LoaderIcon(loader = instance.loader, size = 22.dp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = instance.name,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = instance.minecraftVersion + " · " + loaderName(instance),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                            if (isPicked) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     }
-                }  // Close items lambda
-            }  // Close LazyColumn
+                }
+            }
 
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 

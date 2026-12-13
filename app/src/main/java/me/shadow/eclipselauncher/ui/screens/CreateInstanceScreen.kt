@@ -25,6 +25,7 @@ import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkOut
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -62,6 +63,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -86,6 +88,7 @@ import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.ui.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.state.rememberVersionListState
 
 /** Filter chips: Releases / Snapshots / Old Betas / Old Alphas. */
@@ -208,19 +211,23 @@ fun CreateInstanceScreen(
                     )
                 }
 
-                VersionContentState.Content -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                VersionContentState.Content -> CompositionLocalProvider(
+                    LocalOverscrollFactory provides null,
                 ) {
-                    items(displayVersions, key = { it.id }) { version ->
-                        VersionRow(
-                            version = version,
-                            dateFormat = dateFormat,
-                            onClick = { onPickVersion(version.id) },
-                        )
-                    }
-                    if (loading) {
-                        items(5) { _ -> VersionSkeleton() }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().rubberBandOverscroll(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        items(displayVersions, key = { it.id }) { version ->
+                            VersionRow(
+                                version = version,
+                                dateFormat = dateFormat,
+                                onClick = { onPickVersion(version.id) },
+                            )
+                        }
+                        if (loading) {
+                            items(5) { _ -> VersionSkeleton() }
+                        }
                     }
                 }
             }
