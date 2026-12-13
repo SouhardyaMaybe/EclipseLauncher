@@ -220,6 +220,7 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun emotePicker_isBottomLeftAndToggleStaysLeading() {
+        composeRule.mainClock.autoAdvance = false
         showDialog(AccountKind.LOCAL)
         val canvas = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG).getUnclippedBoundsInRoot()
         val toggle = composeRule.onNodeWithTag(EMOTE_BUTTON_TAG)
@@ -234,9 +235,8 @@ class SkinCustomizationDialogTest {
             collapsed.top > canvas.top + canvas.height / 2,
         )
 
-        composeRule.mainClock.autoAdvance = false
         toggle.performClick()
-        settleEmoteAnimation()
+        advanceEmoteFrame()
 
         val expanded = toggle.getUnclippedBoundsInRoot()
         val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
@@ -257,18 +257,18 @@ class SkinCustomizationDialogTest {
 
     @Test
     fun emotePicker_reopenSnapsBackToSelectedEmote() {
-        showDialog(AccountKind.LOCAL)
         composeRule.mainClock.autoAdvance = false
+        showDialog(AccountKind.LOCAL)
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
-        settleEmoteAnimation()
+        advanceEmoteFrame()
 
         val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
         list.performScrollToNode(hasContentDescription("Walk"))
         composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
-        settleEmoteAnimation()
+        advanceEmoteFrame()
 
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
-        settleEmoteAnimation()
+        advanceEmoteFrame()
 
         val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
         selected.assertIsDisplayed()
@@ -281,9 +281,9 @@ class SkinCustomizationDialogTest {
         )
     }
 
-    private fun settleEmoteAnimation() {
+    private fun advanceEmoteFrame() {
         composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.mainClock.advanceTimeBy(16)
     }
 
     private fun assertIconBounds(kind: AccountKind) {
@@ -311,8 +311,22 @@ class SkinCustomizationDialogTest {
         buttonBefore.assertWidthIsAtLeast(48.dp)
         buttonBefore.assertHeightIsAtLeast(48.dp)
 
+    private fun assertFullscreenToggle(kind: AccountKind) {
+        composeRule.mainClock.autoAdvance = false
+        showDialog(kind)
+
+        val canvasBefore = composeRule.onNodeWithTag(SKIN_MODEL_CANVAS_TAG)
+            .getUnclippedBoundsInRoot()
+        assertTrue("normal canvas width was ${canvasBefore.width}", canvasBefore.width > 0.dp)
+        assertTrue("normal canvas height was ${canvasBefore.height}", canvasBefore.height > 0.dp)
+
+        val buttonBefore = composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG)
+        buttonBefore.assertExists()
+        buttonBefore.assertWidthIsAtLeast(48.dp)
+        buttonBefore.assertHeightIsAtLeast(48.dp)
+
         buttonBefore.performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
 
         composeRule.onNodeWithContentDescription(exitDescription, useUnmergedTree = true)
             .assertExists()
@@ -327,7 +341,7 @@ class SkinCustomizationDialogTest {
         buttonFull.assertHeightIsAtLeast(48.dp)
 
         composeRule.onNodeWithTag(FULLSCREEN_BUTTON_TAG).performClick()
-        composeRule.waitForIdle()
+        advanceFrame()
 
         composeRule.onNodeWithContentDescription(enterDescription, useUnmergedTree = true)
             .assertExists()
@@ -347,6 +361,11 @@ class SkinCustomizationDialogTest {
         )
     }
 
+    private fun advanceFrame() {
+        composeRule.mainClock.scheduler.runCurrent()
+        composeRule.mainClock.advanceTimeBy(500)
+    }
+
     private fun showDialog(kind: AccountKind) {
         val account =
             if (kind == AccountKind.LOCAL) {
@@ -362,6 +381,7 @@ class SkinCustomizationDialogTest {
     }
 
     private fun showAccount(account: Account) {
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 SkinCustomizationDialog(
@@ -373,7 +393,8 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        composeRule.waitForIdle()
+        composeRule.mainClock.scheduler.runCurrent()
+        composeRule.mainClock.advanceTimeBy(100)
     }
 
     private class RecordingSystemBarsController : SystemBarsController {

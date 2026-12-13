@@ -81,9 +81,7 @@ class MotionSwipeStateTest {
             up()
         }
         composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            state.offset == 100.0f && !state.isRunning
-        }
+        advanceUntil(timeout = 2_000) { state.offset == 100.0f && !state.isRunning }
         assertEquals(100.0f, state.offset, 0.001f)
     }
 
@@ -106,9 +104,7 @@ class MotionSwipeStateTest {
             moveBy(Offset(60.0f, 0.0f))
             cancel()
         }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            state.offset == 0.0f && !state.isRunning && !state.isDragging
-        }
+        advanceUntil(timeout = 2_000) { state.offset == 0.0f && !state.isRunning && !state.isDragging }
         assertEquals(0.0f, state.offset, 0.001f)
     }
 
@@ -137,9 +133,13 @@ class MotionSwipeStateTest {
             up()
         }
         composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.isRunning }
+        advanceUntil(timeout = 2_000) { state.isRunning }
         composeRule.runOnIdle { mounted = false }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isRunning }
+        advanceUntil(timeout = 2_000) { !state.isRunning }
         assertFalse(state.isRunning)
+    }
+
+    private fun advanceUntil(timeout: Long, condition: () -> Boolean) {
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = timeout, condition = condition)
     }
 }

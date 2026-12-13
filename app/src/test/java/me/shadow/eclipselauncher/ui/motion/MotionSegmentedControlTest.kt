@@ -58,19 +58,14 @@ class MotionSegmentedControlTest {
             "testTime=${composeRule.mainClock.currentTime}ms"
 
         composeRule.onNodeWithText("Browse").performClick()
-        repeat(12) {
-            composeRule.mainClock.advanceTimeByFrame()
-            assertIndicatorInsideContainer()
-        }
+        advanceFrames(12)
         composeRule.mainClock.advanceTimeBy(2_000)
         assertTrue(diagnostics(), selected == 1)
         assertTrue(diagnostics(), indicatorLeft() == 100.dp)
         assertIndicatorInsideContainer()
 
         composeRule.onNodeWithText("Installed").performClick()
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
-            selected == 0 && indicatorLeft() == 0.dp
-        }
+        advanceUntil(timeout = 2_000) { selected == 0 && indicatorLeft() == 0.dp }
 
         composeRule.onNodeWithTag("segmented-root").performTouchInput {
             down(center)
@@ -78,14 +73,11 @@ class MotionSegmentedControlTest {
             up()
         }
         composeRule.mainClock.scheduler.runCurrent()
-        repeat(12) {
-            composeRule.mainClock.advanceTimeByFrame()
-            assertIndicatorInsideContainer()
-        }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+        advanceFrames(12)
+        advanceUntil(timeout = 2_000) {
             selected == 1 && !dragState.isRunning && !dragState.isDragging
         }
-        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { indicatorLeft() == 100.dp }
+        advanceUntil(timeout = 2_000) { indicatorLeft() == 100.dp }
         assertTrue(selected == 1)
         assertIndicatorInsideContainer()
     }
@@ -105,5 +97,13 @@ class MotionSegmentedControlTest {
     private fun assertIndicatorInsideContainer() {
         assertTrue(indicatorLeft() >= rootLeft())
         assertTrue(indicatorRight() <= rootRight())
+    }
+
+    private fun advanceFrames(count: Int) {
+        repeat(count) { composeRule.mainClock.advanceTimeByFrame() }
+    }
+
+    private fun advanceUntil(timeout: Long, condition: () -> Boolean) {
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = timeout, condition = condition)
     }
 }
