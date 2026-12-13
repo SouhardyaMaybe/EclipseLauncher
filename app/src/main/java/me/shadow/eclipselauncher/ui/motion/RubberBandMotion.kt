@@ -113,10 +113,13 @@ fun rememberRubberBandState(
     return remember(animatable, maxOffsetPx) { RubberBandState(animatable, maxOffsetPx) }
 }
 
+/** Convenience form that remembers one state inside composition. */
+fun Modifier.rubberBandOverscroll(): Modifier = composed {
+    rubberBandOverscroll(rememberRubberBandState())
+}
+
 /** Adds bounded vertical edge resistance and release settling to a scrollable list. */
-fun Modifier.rubberBandOverscroll(
-    state: RubberBandState = rememberRubberBandState(),
-): Modifier = composed {
+fun Modifier.rubberBandOverscroll(state: RubberBandState): Modifier = composed {
     val scope = rememberCoroutineScope()
     val settleSpec = motionSpec<Float>(MotionRole.GESTURE_RELEASE)
     val connection = remember(state, scope, settleSpec) {
