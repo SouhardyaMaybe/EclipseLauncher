@@ -14,13 +14,17 @@ package me.shadow.eclipselauncher.ui.screens
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.LauncherTask
+import me.shadow.eclipselauncher.data.LoaderKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.TaskStatus
 import me.shadow.eclipselauncher.data.ThemeMode
@@ -198,6 +202,29 @@ class HomeScreenUITest {
         assertTrue(openedSettings)
     }
 
+    @Test
+    fun lastInstanceCrossfadesIntoTheEmptyState() {
+        val instances = mutableStateOf(
+            listOf(
+                Instance(
+                    id = "only",
+                    name = "Only instance",
+                    minecraftVersion = "1.21",
+                    loader = LoaderKind.VANILLA,
+                ),
+            ),
+        )
+        composeRule.mainClock.autoAdvance = false
+        showHomeScreen(instances = instances)
+        composeRule.onNodeWithText("Only instance").assertExists()
+
+        composeRule.runOnIdle { instances.value = emptyList() }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount(context.getString(R.string.home_no_instances)) == 1
+        }
+        composeRule.onNodeWithText("Only instance").assertDoesNotExist()
+    }
+
     private fun assertHeaderOrder() {
         // Verify all non-Tasks buttons exist in correct order by checking they're all present
         // (Compose test rule doesn't easily expose bounds for order comparison in this setup)
@@ -207,12 +234,18 @@ class HomeScreenUITest {
             .assertExists()
         composeRule.onNodeWithContentDescription(logsDesc, useUnmergedTree = true)
             .assertExists()
+        val settingsBounds = composeRule.onNodeWithContentDescription(settingsDesc, useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        assertTrue("settings touch target must be at least 48dp", settingsBounds.width >= 48.dp)
         composeRule.onNodeWithContentDescription(settingsDesc, useUnmergedTree = true)
             .assertExists()
     }
 
+    private fun nodeCount(text: String): Int = composeRule.onAllNodesWithText(text).fetchSemanticsNodes().size
+
     private fun showHomeScreen(
         tasks: androidx.compose.runtime.MutableState<List<LauncherTask>> = mutableStateOf(emptyList()),
+        instances: androidx.compose.runtime.MutableState<List<Instance>> = mutableStateOf(emptyInstances),
         onOpenContentManager: () -> Unit = {},
         onOpenFileManager: (String?) -> Unit = { _ -> },
         onOpenManageLogs: () -> Unit = {},
@@ -226,7 +259,7 @@ class HomeScreenUITest {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 HomeScreen(
                     accountState = emptyAccountState,
-                    instances = emptyInstances,
+                    instances = instances.value,
                     media = media,
                     onOpenAccounts = {},
                     onSelectAccount = {},

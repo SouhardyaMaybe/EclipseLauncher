@@ -1,0 +1,74 @@
+package me.shadow.eclipselauncher.ui.motion
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import me.shadow.eclipselauncher.R
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class MotionIconTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun iconMorphKeepsBothPaintersDuringTransitionAndOnlyTargetAfterward() {
+        var fullscreen by mutableStateOf(false)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            MotionIcon(
+                painter = painterResource(
+                    if (fullscreen) R.drawable.ic_fullscreen_exit_24 else R.drawable.ic_fullscreen_24,
+                ),
+                contentDescription = if (fullscreen) "exit" else "enter",
+            )
+        }
+        composeRule.onNodeWithContentDescription("enter").assertExists()
+
+        composeRule.runOnIdle { fullscreen = true }
+        composeRule.mainClock.advanceTimeBy(50)
+        composeRule.onNodeWithContentDescription("enter").assertExists()
+        composeRule.onNodeWithContentDescription("exit").assertExists()
+
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
+            nodeCount("enter") == 0 && nodeCount("exit") == 1
+        }
+    }
+
+    @Test
+    fun reducedMotionSnapsToTargetWithoutAVisibleOutgoingPainter() {
+        var fullscreen by mutableStateOf(false)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            MotionTheme(
+                theme = MotionTheme(reduction = ReducedMotionStrategy.ForceOn),
+                reducedMotion = true,
+            ) {
+                MotionIcon(
+                    painter = painterResource(
+                        if (fullscreen) R.drawable.ic_fullscreen_exit_24 else R.drawable.ic_fullscreen_24,
+                    ),
+                    contentDescription = if (fullscreen) "exit" else "enter",
+                )
+            }
+        }
+
+        composeRule.runOnIdle { fullscreen = true }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.onNodeWithContentDescription("enter").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("exit").assertExists()
+    }
+
+    private fun nodeCount(description: String): Int =
+        composeRule.onAllNodesWithContentDescription(description).fetchSemanticsNodes().size
+}

@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.drawscope.withTranslation
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -25,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -32,6 +37,20 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+internal fun successPulseScale(progress: Float): Float =
+    1.0f + sin(progress * PI).toFloat() * 0.08f
+
+internal fun successParticleAlpha(progress: Float): Float = (1.0f - progress).coerceIn(0.0f, 1.0f)
+
+internal fun successParticleOffset(progress: Float, index: Int, distancePx: Float): Offset {
+    val angle = index * (2.0 * PI / 6.0)
+    val distance = progress * distancePx
+    return Offset((cos(angle) * distance).toFloat(), (sin(angle) * distance).toFloat())
+}
 
 @Stable
 class MotionSuccessState internal constructor(
@@ -61,6 +80,10 @@ fun MotionSuccessToast(
     modifier: Modifier = Modifier,
 ) {
     val timeout = rememberMotionTheme().durations.successToastMs
+    val hapticFeedback = LocalHapticFeedback.current
+    LaunchedEffect(visible, message) {
+        if (visible) hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
     LaunchedEffect(visible, message, timeout) {
         if (visible) {
             delay(timeout.toLong())
@@ -98,38 +121,60 @@ fun MotionSuccessToast(
 @Composable
 private fun SuccessCheckmark(state: MotionSuccessState) {
     val color = MaterialTheme.colorScheme.primary
-    Canvas(modifier = Modifier.size(24.dp)) {
+    Canvas(modifier = Modifier.size(36.dp).graphicsLayer {
+        val scale = successPulseScale(state.progress)
+        scaleX = scale
+        scaleY = scale
+    }) {
         val progress = state.progress
-        val start = Offset(4.dp.toPx(), 12.dp.toPx())
-        val middle = Offset(9.dp.toPx(), 17.dp.toPx())
-        val end = Offset(20.dp.toPx(), 6.dp.toPx())
-        val strokeWidth = 2.5.dp.toPx()
-
-        if (progress > 0.0f) {
-            val firstFraction = (progress * 2.0f).coerceAtMost(1.0f)
-            drawLine(
-                color = color,
-                start = start,
-                end = Offset(
-                    start.x + (middle.x - start.x) * firstFraction,
-                    start.y + (middle.y - start.y) * firstFraction,
-                ),
-                strokeWidth = strokeWidth,
-                cap = StrokeCap.Round,
-            )
+        val particleAlpha = successParticleAlpha(progress)
+        if (particleAlpha > 0.0f) {
+            repeat(6) { index ->
+                val offset = successParticleOffset(progress, index, 14.dp.toPx())
+                val particleSize = 2.dp.toPx()
+                drawRect(
+                    color = color,
+                    topLeft = Offset(
+                        size.width / 2.0f + offset.x - particleSize / 2.0f,
+                        size.height / 2.0f + offset.y - particleSize / 2.0f,
+                    ),
+                    size = Size(particleSize, particleSize),
+                    alpha = particleAlpha,
+                )
+            }
         }
-        if (progress > 0.5f) {
-            val secondFraction = ((progress - 0.5f) * 2.0f).coerceAtMost(1.0f)
-            drawLine(
-                color = color,
-                start = middle,
-                end = Offset(
-                    middle.x + (end.x - middle.x) * secondFraction,
-                    middle.y + (end.y - middle.y) * secondFraction,
-                ),
-                strokeWidth = strokeWidth,
-                cap = StrokeCap.Round,
-            )
+        withTranslation(6.dp.toPx(), 6.dp.toPx()) {
+            val start = Offset(4.dp.toPx(), 12.dp.toPx())
+            val middle = Offset(9.dp.toPx(), 17.dp.toPx())
+            val end = Offset(20.dp.toPx(), 6.dp.toPx())
+            val strokeWidth = 2.5.dp.toPx()
+
+            if (progress > 0.0f) {
+                val firstFraction = (progress * 2.0f).coerceAtMost(1.0f)
+                drawLine(
+                    color = color,
+                    start = start,
+                    end = Offset(
+                        start.x + (middle.x - start.x) * firstFraction,
+                        start.y + (middle.y - start.y) * firstFraction,
+                    ),
+                    strokeWidth = strokeWidth,
+                    cap = StrokeCap.Round,
+                )
+            }
+            if (progress > 0.5f) {
+                val secondFraction = ((progress - 0.5f) * 2.0f).coerceAtMost(1.0f)
+                drawLine(
+                    color = color,
+                    start = middle,
+                    end = Offset(
+                        middle.x + (end.x - middle.x) * secondFraction,
+                        middle.y + (end.y - middle.y) * secondFraction,
+                    ),
+                    strokeWidth = strokeWidth,
+                    cap = StrokeCap.Round,
+                )
+            }
         }
     }
 }

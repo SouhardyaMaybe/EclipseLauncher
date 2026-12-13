@@ -83,6 +83,7 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.McVersion
 import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
+import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
 import me.shadow.eclipselauncher.ui.state.rememberVersionListState
@@ -93,6 +94,8 @@ private data class VersionTab(
     val type: String,
     val badgeColor: androidx.compose.ui.graphics.Color,
 )
+
+private enum class VersionContentState { Loading, Error, Empty, Content }
 
 private val VersionTabs = listOf(
     VersionTab(R.string.version_tab_releases, "release", androidx.compose.ui.graphics.Color(0xFF4CAF50)),      // Green
@@ -123,6 +126,12 @@ fun CreateInstanceScreen(
     }
 
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
+    val contentState = when {
+        loading && allVersions.isEmpty() -> VersionContentState.Loading
+        error != null && allVersions.isEmpty() -> VersionContentState.Error
+        displayVersions.isEmpty() -> VersionContentState.Empty
+        else -> VersionContentState.Content
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -163,16 +172,19 @@ fun CreateInstanceScreen(
             onTabClick = { activeTab = it },
         )
 
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when {
-                loading && allVersions.isEmpty() -> Box(
+        MotionCrossfade(
+            targetState = contentState,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        ) { state ->
+            when (state) {
+                VersionContentState.Loading -> Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
                     EclipseLoadingIndicator(color = MaterialTheme.colorScheme.secondary)
                 }
 
-                error != null && allVersions.isEmpty() -> Box(
+                VersionContentState.Error -> Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -185,7 +197,7 @@ fun CreateInstanceScreen(
                     )
                 }
 
-                displayVersions.isEmpty() -> Box(
+                VersionContentState.Empty -> Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -196,7 +208,7 @@ fun CreateInstanceScreen(
                     )
                 }
 
-                else -> LazyColumn(
+                VersionContentState.Content -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 ) {
@@ -207,11 +219,8 @@ fun CreateInstanceScreen(
                             onClick = { onPickVersion(version.id) },
                         )
                     }
-                    // Show skeleton placeholders while fresh data loads
                     if (loading) {
-                        items(5) { _ ->
-                            VersionSkeleton()
-                        }
+                        items(5) { _ -> VersionSkeleton() }
                     }
                 }
             }

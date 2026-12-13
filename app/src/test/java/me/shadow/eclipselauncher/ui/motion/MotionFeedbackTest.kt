@@ -1,15 +1,20 @@
 package me.shadow.eclipselauncher.ui.motion
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +77,33 @@ class MotionFeedbackTest {
     }
 
     @Test
+    fun successToastEmitsOneConfirmationHaptic() {
+        val feedback = RecordingHapticFeedback()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides feedback) {
+                MotionSuccessToast(message = "Created", visible = true, onDismiss = {})
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        assertEquals(listOf(HapticFeedbackType.Confirm), feedback.values)
+        composeRule.mainClock.advanceTimeByFrame()
+        assertEquals(listOf(HapticFeedbackType.Confirm), feedback.values)
+    }
+
+    @Test
+    fun successPulseAndParticlesStayFiniteAndDeterministic() {
+        assertEquals(1.0f, successPulseScale(0.0f), 0.0001f)
+        assertEquals(1.0f, successPulseScale(1.0f), 0.0001f)
+        assertTrue(successPulseScale(0.5f) > 1.0f)
+        assertEquals(0.0f, successParticleAlpha(1.0f), 0.0001f)
+        assertEquals(
+            successParticleOffset(0.5f, 2, 14.0f),
+            successParticleOffset(0.5f, 2, 14.0f),
+        )
+    }
+
+    @Test
     fun disposalCancelsCheckAndAutoDismissWork() {
         var mounted by mutableStateOf(true)
         var dismissed by mutableStateOf(false)
@@ -108,5 +140,12 @@ class MotionFeedbackTest {
             state.progress,
             0.001f,
         )
+    }
+
+    private class RecordingHapticFeedback : HapticFeedback {
+        val values = mutableListOf<HapticFeedbackType>()
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            values += hapticFeedbackType
+        }
     }
 }

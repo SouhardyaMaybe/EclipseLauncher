@@ -86,6 +86,7 @@ import me.shadow.eclipselauncher.ui.character.SkinManager
 import me.shadow.eclipselauncher.ui.character.defaultSkinForVariant
 import me.shadow.eclipselauncher.ui.character.loadCape
 import androidx.compose.material3.BasicAlertDialog
+import me.shadow.eclipselauncher.ui.motion.MotionIcon
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
 import me.shadow.eclipselauncher.ui.system.LocalSystemBarsOwner
@@ -478,7 +479,7 @@ fun SkinModelStage(
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
             ) {
-                androidx.compose.material3.Icon(
+                MotionIcon(
                     painter = painterResource(
                         if (isFullscreen) {
                             R.drawable.ic_fullscreen_exit_24

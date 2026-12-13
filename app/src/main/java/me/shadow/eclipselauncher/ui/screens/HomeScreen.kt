@@ -89,6 +89,7 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
+import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
 import me.shadow.eclipselauncher.ui.motion.disclosureRotation
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
 import me.shadow.eclipselauncher.ui.components.AccountSwitcherDialog
@@ -205,11 +206,15 @@ fun HomeScreen(
 
             // Centre block: the head (button to ACCOUNTS) + nametag, or the
             // empty-account invite. Both are tap-to-open-accounts.
-            Box(
+            MotionCrossfade(
+                targetState = account == null,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (account != null) {
+            ) { _ ->
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (account != null) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
@@ -245,23 +250,28 @@ fun HomeScreen(
                     )
                 }
             }
+            }
 
-            // Instance panel, or the empty-state button.
-            if (instances.isEmpty()) {
-                NoInstancesButton(
-                    onClick = onCreateInstance,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                InstancePanel(
-                    instances = instances,
-                    selected = selected!!,
-                    media = media,
-                    onSelect = { picked -> selectedId = picked.id },
-                    onCreate = onCreateInstance,
-                    onEdit = { onEditInstance(selected) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            MotionCrossfade(
+                targetState = instances.isEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+            ) { instancesAreEmpty ->
+                if (instancesAreEmpty) {
+                    NoInstancesButton(
+                        onClick = onCreateInstance,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    InstancePanel(
+                        instances = instances,
+                        selected = selected!!,
+                        media = media,
+                        onSelect = { picked -> selectedId = picked.id },
+                        onCreate = onCreateInstance,
+                        onEdit = { onEditInstance(selected) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -306,7 +316,7 @@ private fun HeaderButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(48.dp),
     ) {
         Icon(
             imageVector = icon,
@@ -351,7 +361,7 @@ private fun NametagPlate(
         // The caret button: reacts (rotates) to the switcher opening/closing.
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .clickable(onClick = onOpenSwitcher),
             contentAlignment = Alignment.Center,
