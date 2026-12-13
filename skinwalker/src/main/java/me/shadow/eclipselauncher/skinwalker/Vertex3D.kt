@@ -1,7 +1,5 @@
 package me.shadow.eclipselauncher.skinwalker
 
-import kotlin.jvm.internal.Intrinsics
-
 class Vertex3D(
     val x: Float,
     val y: Float,

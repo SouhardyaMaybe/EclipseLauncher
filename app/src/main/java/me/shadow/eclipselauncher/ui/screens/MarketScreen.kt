@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import me.shadow.eclipselauncher.R
-import me.shadow.eclipselauncher.data.MetaResult
 import me.shadow.eclipselauncher.data.ModrinthClient
 import me.shadow.eclipselauncher.data.ModrinthHit
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator

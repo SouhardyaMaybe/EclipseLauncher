@@ -18,8 +18,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import me.shadow.eclipselauncher.R
-import me.shadow.eclipselauncher.data.Account
-import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.LauncherTask

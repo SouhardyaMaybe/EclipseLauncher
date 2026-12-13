@@ -62,7 +62,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -125,8 +124,8 @@ fun CreateInstanceScreen(
         if (cachedVersions.isEmpty()) loading = true
         launch(Dispatchers.IO) {
             when (val result = versions.minecraftVersions()) {
-                is MetaResult.Success<*> -> {
-                    allVersions = result.value as @Suppress("UNCHECKED_CAST") List<McVersion>
+                is MetaResult.Success -> {
+                    allVersions = result.value
                     loading = false
                 }
                 is MetaResult.Error -> {

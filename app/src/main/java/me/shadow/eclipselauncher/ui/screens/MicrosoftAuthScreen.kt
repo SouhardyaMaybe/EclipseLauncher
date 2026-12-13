@@ -118,13 +118,13 @@ fun MicrosoftAuthScreen(
                                 var capeFileName: String? = null
                                 if (result.skinUrl != null) {
                                     skinFileName = media.importImageFromUrl(
-                                        result.skinUrl!!,
+                                        result.skinUrl,
                                         ImportKind.SKIN
                                     )
                                 }
                                 if (result.capeUrl != null) {
                                     capeFileName = media.importImageFromUrl(
-                                        result.capeUrl!!,
+                                        result.capeUrl,
                                         ImportKind.CAPE
                                     )
                                 }

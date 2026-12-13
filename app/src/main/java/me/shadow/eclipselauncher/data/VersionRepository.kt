@@ -14,10 +14,8 @@
 package me.shadow.eclipselauncher.data
 
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
+import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -315,19 +313,7 @@ class VersionRepository(
             is MetaResult.Success -> result.value
         }
 
-        // Pattern: OptiFine_1.21.11_HD_U_J9 or preview_OptiFine_26.2_HD_U_K2_pre5
-        // Extract escaped mcVersion first; use raw string for regex to avoid $ conflicts
-        val mc = Regex.escape(mcVersion)
-        val pattern = Regex(
-            "preview_OptiFine_${mc}_HD[^_]*_([^\\.\"]+)" +
-            "|OptiFine_${mc}_HD[^_]*_([^\\.\"]+)"
-        )
-        val builds = pattern.findAll(html)
-            .map { match -> match.groupValues[1] ?: match.groupValues[2] }
-            .filter { it.isNotBlank() }
-            .distinct()
-            .toList()
-            .sortedDescending()
+        val builds = parseOptiFineBuilds(html, mcVersion)
 
         return if (builds.isEmpty()) {
             MetaResult.Error("No OptiFine builds found for Minecraft $mcVersion")
@@ -438,17 +424,25 @@ class VersionRepository(
     }
 
     companion object {
-        /** Thread-safe date parser using SimpleDateFormat pool (faster than OffsetDateTime). */
-        private val dateFormat = ThreadLocal.withInitial {
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).apply {
-                timeZone = TimeZone.getTimeZone("UTC")
-            }
+        /** Extracts stable and preview OptiFine build IDs without treating an empty group as a value. */
+        internal fun parseOptiFineBuilds(html: String, mcVersion: String): List<String> {
+            val mc = Regex.escape(mcVersion)
+            val pattern = Regex(
+                "preview_OptiFine_${mc}_HD[^_]*_([^\\.\"]+)" +
+                    "|OptiFine_${mc}_HD[^_]*_([^\\.\"]+)",
+            )
+            return pattern.findAll(html)
+                .map { match -> match.groupValues[1].ifEmpty { match.groupValues[2] } }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .sortedDescending()
+                .toList()
         }
 
-        /** `2026-10-27T13:40:29+00:00` → epoch millis, 0 when unparseable. */
+        /** ISO timestamp → epoch millis, or 0 for malformed metadata. */
         internal fun parseReleaseTime(raw: String): Long = try {
-            dateFormat.get().parse(raw).time
-        } catch (_: Exception) {
+            OffsetDateTime.parse(raw).toInstant().toEpochMilli()
+        } catch (_: DateTimeParseException) {
             0L
         }
 

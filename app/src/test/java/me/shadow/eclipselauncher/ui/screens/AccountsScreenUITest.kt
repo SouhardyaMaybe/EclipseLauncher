@@ -13,14 +13,12 @@ import android.app.Application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.hasTestTag
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.Account
 import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.data.ThemeMode
-import me.shadow.eclipselauncher.ui.character.SkinHeadFace
 import me.shadow.eclipselauncher.ui.theme.EclipseTheme
 import org.junit.Rule
 import org.junit.Test

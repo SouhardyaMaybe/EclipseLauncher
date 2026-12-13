@@ -21,7 +21,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +45,6 @@ import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
@@ -57,7 +55,6 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Games
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.GetApp
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Memory
@@ -72,7 +69,6 @@ import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
@@ -85,9 +81,7 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.AlertDialog
@@ -194,15 +188,15 @@ fun SettingsScreen(
                 MotionCrossfade(targetState = page) { currentPage ->
                     when (currentPage) {
                     null -> Box(
-                        modifier = Modifier.semantics { 
-                            set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "settings_root_page") 
+                        modifier = Modifier.semantics {
+                            set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "settings_root_page")
                         }
                     ) {
                         SettingsRoot(settings = settings, onOpenPage = { page = it })
                     }
                     SettingsPage.VIDEO -> Box(
-                        modifier = Modifier.semantics { 
-                            set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "settings_video_page") 
+                        modifier = Modifier.semantics {
+                            set(androidx.compose.ui.semantics.SemanticsProperties.TestTag, "settings_video_page")
                         }
                     ) {
                         VideoSettings(settings)
@@ -218,6 +212,15 @@ fun SettingsScreen(
         }
     }
 }
+
+@Composable
+private fun themeModeLabel(mode: ThemeMode): String = stringResource(
+    when (mode) {
+        ThemeMode.SYSTEM_DEFAULT -> R.string.settings_theme_system_default
+        ThemeMode.LIGHT -> R.string.settings_theme_light
+        ThemeMode.URBAN -> R.string.settings_theme_urban
+    },
+)
 
 @Composable
 private fun SettingsRoot(
@@ -264,7 +267,7 @@ private fun SettingsRoot(
         PreferenceRow(
             icon = Icons.Filled.ColorLens,
             title = stringResource(R.string.settings_theme),
-            summary = themeMode.name.lowercase().capitalize(),
+            summary = themeModeLabel(themeMode),
             onClick = { showThemeDialog = true },
         )
         NotificationPermissionRow()
@@ -300,12 +303,7 @@ private fun SettingsRoot(
                             RadioButton(selected = index == selectedThemeIndex, onClick = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = when (mode) {
-                                    ThemeMode.SYSTEM_DEFAULT -> stringResource(R.string.settings_theme_system_default)
-                                    ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                                    ThemeMode.URBAN -> stringResource(R.string.settings_theme_urban)
-                                    else -> stringResource(R.string.settings_theme_system_default)
-                                },
+                                text = themeModeLabel(mode),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )

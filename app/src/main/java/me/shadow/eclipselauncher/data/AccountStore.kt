@@ -81,7 +81,7 @@ class AccountStore @Inject constructor(
     suspend fun refreshSingleAccount(accountId: String, media: MediaStorage) {
         dao.getById(accountId)?.let { entity ->
             if (entity.kind == AccountKind.MICROSOFT && entity.refreshToken != null) {
-                val profile = microsoftAuth.fetchProfile(entity.refreshToken!!)
+                val profile = microsoftAuth.fetchProfile(entity.refreshToken)
                     ?: return
                 val activeSkin = profile.activeSkin
                 val activeCape = profile.activeCape
@@ -114,12 +114,12 @@ class AccountStore @Inject constructor(
                 }
             } else if (entity.kind == AccountKind.LOCAL) {
                 // For local accounts, reload skin/cape from storage
-                val skinFileName = if (entity.skinFileName != null && media.resolve(entity.skinFileName!!) != null) {
+                val skinFileName = if (entity.skinFileName != null && media.resolve(entity.skinFileName) != null) {
                     entity.skinFileName
                 } else {
                     null
                 }
-                val capeFileName = if (entity.capeFileName != null && media.resolve(entity.capeFileName!!) != null) {
+                val capeFileName = if (entity.capeFileName != null && media.resolve(entity.capeFileName) != null) {
                     entity.capeFileName
                 } else {
                     null

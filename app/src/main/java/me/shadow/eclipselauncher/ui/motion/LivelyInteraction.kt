@@ -143,7 +143,7 @@ fun rememberLivelyIndication(): LivelyIndication {
 }
 
 @Immutable
-data class LivelyIndication internal constructor(
+class LivelyIndication internal constructor(
     private val rippleColor: Color,
     private val highlightColor: Color,
     private val pressSpec: FiniteAnimationSpec<Float>,
@@ -202,7 +202,7 @@ private class LivelyIndicationNode(
                         updateHighlight()
                     }
                     is HoverInteraction.Exit -> {
-                        if (hoverEnter === interaction) {
+                        if (hoverEnter === interaction.enter) {
                             hoverEnter = null
                             machine.onHoverChanged(false)
                             updateHighlight()
@@ -214,7 +214,7 @@ private class LivelyIndicationNode(
                         updateHighlight()
                     }
                     is FocusInteraction.Unfocus -> {
-                        if (focusInteraction === interaction) {
+                        if (focusInteraction === interaction.focus) {
                             focusInteraction = null
                             machine.onFocusChanged(false)
                             updateHighlight()
