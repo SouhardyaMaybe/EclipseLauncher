@@ -273,7 +273,6 @@ class HomeScreenUITest {
     private fun nodeCount(text: String): Int = composeRule.onAllNodesWithText(text).fetchSemanticsNodes().size
 
     private fun showHomeScreen(
-        accountState: AccountState = emptyAccountState,
         tasks: androidx.compose.runtime.MutableState<List<LauncherTask>> = mutableStateOf(emptyList()),
         instances: androidx.compose.runtime.MutableState<List<Instance>> = mutableStateOf(emptyInstances),
         onOpenContentManager: () -> Unit = {},
@@ -281,6 +280,7 @@ class HomeScreenUITest {
         onOpenManageLogs: () -> Unit = {},
         onOpenSettings: () -> Unit = {},
         onOpenTasks: () -> Unit = {},
+        accountState: AccountState = emptyAccountState,
     ) {
         // Compute hasActiveTasks from the tasks state
         val hasActiveTasks = tasks.value.any { !it.isFinished }
