@@ -73,10 +73,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.LoaderKind
-import me.shadow.eclipselauncher.data.LoaderPickerData
+import me.shadow.eclipselauncher.data.LoaderCatalog
 import me.shadow.eclipselauncher.data.MetaResult
 import me.shadow.eclipselauncher.data.VersionOption
-import me.shadow.eclipselauncher.data.VersionRepository
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
@@ -84,6 +83,8 @@ import me.shadow.eclipselauncher.ui.motion.EnterExitRole
 import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.ui.state.hasVersionList
+import me.shadow.eclipselauncher.ui.state.rememberLoaderPickerState
 
 /** The six loaders, in the order the picker shows them. */
 private val PickerLoaders = listOf(
@@ -95,36 +96,20 @@ private val PickerLoaders = listOf(
     LoaderKind.QUILT,
 )
 
-/** Loaders that ship a version list of their own behind the dropdown. */
-private fun LoaderKind.hasVersionList(): Boolean = when (this) {
-    LoaderKind.FABRIC, LoaderKind.QUILT, LoaderKind.FORGE, LoaderKind.NEOFORGE, LoaderKind.OPTIFINE -> true
-    else -> false
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoaderPickerScreen(
     mcVersion: String,
-    versions: VersionRepository,
+    versions: LoaderCatalog,
     onBack: () -> Unit,
     onInstall: (LoaderKind, String) -> Unit,
 ) {
-    var data by remember { mutableStateOf<LoaderPickerData?>(null) }
-    var selected by remember { mutableStateOf(LoaderKind.VANILLA) }
-    // Each loader maintains its own selected version (blank = latest)
-    var loaderVersions by remember { mutableStateOf<Map<LoaderKind, String>>(PickerLoaders.associateWith { "" }) }
-    var expanded by remember { mutableStateOf<LoaderKind?>(null) }
+    val state = rememberLoaderPickerState(versions)
+    var reloadToken by remember { mutableStateOf(0) }
+    LaunchedEffect(mcVersion, reloadToken) { state.load(mcVersion) }
 
-    LaunchedEffect(mcVersion) {
-        data = versions.loaderPickerData(mcVersion)
-    }
-
-    // Install records what has actually been chosen: the Minecraft version
-    // from the previous screen, this loader, and its version (blank = latest).
-    val canInstall = data != null
-
-    // Get the version for the currently selected loader
-    val selectedLoaderVersion = loaderVersions[selected] ?: ""
+    val canInstall = state.data != null
+    val selectedLoaderVersion = state.selectedLoaderVersion
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -144,7 +129,7 @@ fun LoaderPickerScreen(
             },
             actions = {
                 Button(
-                    onClick = { onInstall(selected, selectedLoaderVersion) },
+                    onClick = { onInstall(state.selected, selectedLoaderVersion) },
                     enabled = canInstall,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (canInstall) {
@@ -170,64 +155,63 @@ fun LoaderPickerScreen(
         )
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when (val pickerData = data) {
-                null -> Column(
-                    modifier = Modifier.fillMaxSize(),
+            when {
+                state.failed -> Column(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    EclipseLoadingIndicator(color = MaterialTheme.colorScheme.secondary)
                     Text(
-                        text = stringResource(R.string.loader_checking),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.version_error_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error,
                     )
+                    Button(onClick = { reloadToken++ }) {
+                        Text(stringResource(R.string.action_retry))
+                    }
                 }
 
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                ) {
-                    item(key = "heading") {
+                else -> when (val pickerData = state.data) {
+                    null -> Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        EclipseLoadingIndicator(color = MaterialTheme.colorScheme.secondary)
                         Text(
-                            text = stringResource(R.string.field_loader),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            text = stringResource(R.string.loader_checking),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
 
-                    items(PickerLoaders, key = { it.name }) { loader ->
-                        LoaderPickerRow(
-                            loader = loader,
-                            available = pickerData.available[loader] != false,
-                            versionList = pickerData.versions[loader]
-                                ?: MetaResult.Success(emptyList()),
-                            selected = selected == loader,
-                            expanded = expanded == loader,
-                            loaderVersion = loaderVersions[loader] ?: "",
-                            onToggle = {
-                                // One dropdown at a time: tapping a loader
-                                // selects it and opens it, tapping the open
-                                // one again just closes it. Loaders without a
-                                // version list (Vanilla) select
-                                // without ever holding an open dropdown.
-                                val opens = loader.hasVersionList()
-                                when {
-                                    expanded == loader -> expanded = null
-                                    selected == loader -> expanded = if (opens) loader else null
-                                    else -> {
-                                        selected = loader
-                                        // Keep the previously selected version for this loader
-                                        expanded = if (opens) loader else null
-                                    }
-                                }
-                            },
-                            onPickVersion = { version ->
-                                loaderVersions = loaderVersions + (loader to version)
-                            },
-                        )
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        item(key = "heading") {
+                            Text(
+                                text = stringResource(R.string.field_loader),
+                                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+
+                        items(PickerLoaders, key = { it.name }) { loader ->
+                            LoaderPickerRow(
+                                loader = loader,
+                                available = pickerData.available[loader] != false,
+                                versionList = pickerData.versions[loader]
+                                    ?: MetaResult.Success(emptyList()),
+                                selected = state.selected == loader,
+                                expanded = state.expanded == loader,
+                                loaderVersion = state.loaderVersions[loader].orEmpty(),
+                                onToggle = { state.toggle(loader) },
+                                onPickVersion = { version -> state.pickVersion(loader, version) },
+                            )
+                        }
                     }
                 }
             }

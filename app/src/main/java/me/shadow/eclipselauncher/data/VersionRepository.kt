@@ -74,11 +74,16 @@ interface VersionCatalog {
     suspend fun minecraftVersions(): MetaResult<List<McVersion>>
 }
 
+/** Loader availability/version data needed by the second creation step. */
+interface LoaderCatalog {
+    suspend fun loaderPickerData(mcVersion: String): LoaderPickerData
+}
+
 /** On-disk-cached metadata client for the version selector's lists. */
 class VersionRepository(
     private val cacheDir: File,
     private val network: NetworkClient,
-) : VersionCatalog {
+) : VersionCatalog, LoaderCatalog {
     private val json = network.json
     private var manifestCache: VersionManifest? = null
 
@@ -167,7 +172,7 @@ class VersionRepository(
      * marks it unavailable. The screen is reached only after the manifest
      * loaded, so its ids are already known on this path.
      */
-    suspend fun loaderPickerData(mcVersion: String): LoaderPickerData = coroutineScope {
+    override suspend fun loaderPickerData(mcVersion: String): LoaderPickerData = coroutineScope {
         val fabricGames = async { gameVersionSet(FABRIC_INTERMEDIARY_URL, FABRIC_INTERMEDIARY_CACHE) }
         val quiltGames = async { gameVersionSet(QUILT_GAME_URL, QUILT_GAME_CACHE) }
         val optifineGames = async { optifineGameVersions() }

@@ -65,7 +65,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,15 +79,13 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.McVersion
-import me.shadow.eclipselauncher.data.MetaResult
-import me.shadow.eclipselauncher.data.VersionRepository
+import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.motion.MotionRole
 import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.ui.state.rememberVersionListState
 
 /** Filter chips: Releases / Snapshots / Old Betas / Old Alphas. */
 private data class VersionTab(
@@ -107,34 +104,18 @@ private val VersionTabs = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateInstanceScreen(
-    versions: VersionRepository,
+    versions: VersionCatalog,
     onBack: () -> Unit,
     onPickVersion: (String) -> Unit,
     onModpack: () -> Unit,
 ) {
-    // Show cached versions instantly for zero-lag first paint
-    val cachedVersions = remember { versions.getCachedVersions() }
-    var allVersions by remember { mutableStateOf(cachedVersions) }
-    var loading by remember { mutableStateOf(cachedVersions.isEmpty()) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val versionState = rememberVersionListState(versions)
+    val allVersions = versionState.allVersions
+    val loading = versionState.loading
+    val error = versionState.error
     var activeTab by remember { mutableIntStateOf(0) }
 
-    // Load fresh data in background
-    LaunchedEffect(Unit) {
-        if (cachedVersions.isEmpty()) loading = true
-        launch(Dispatchers.IO) {
-            when (val result = versions.minecraftVersions()) {
-                is MetaResult.Success -> {
-                    allVersions = result.value
-                    loading = false
-                }
-                is MetaResult.Error -> {
-                    if (allVersions.isEmpty()) error = result.message
-                    loading = false
-                }
-            }
-        }
-    }
+    LaunchedEffect(versionState) { versionState.refresh() }
 
     val activeType = VersionTabs[activeTab].type
     val displayVersions = remember(allVersions, activeType) {
