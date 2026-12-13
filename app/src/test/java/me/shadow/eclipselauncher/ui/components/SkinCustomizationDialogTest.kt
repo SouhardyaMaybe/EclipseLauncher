@@ -234,8 +234,9 @@ class SkinCustomizationDialogTest {
             collapsed.top > canvas.top + canvas.height / 2,
         )
 
+        composeRule.mainClock.autoAdvance = false
         toggle.performClick()
-        composeRule.waitForIdle()
+        settleEmoteAnimation()
 
         val expanded = toggle.getUnclippedBoundsInRoot()
         val firstEmote = composeRule.onNodeWithContentDescription("Idle", useUnmergedTree = true)
@@ -257,16 +258,17 @@ class SkinCustomizationDialogTest {
     @Test
     fun emotePicker_reopenSnapsBackToSelectedEmote() {
         showDialog(AccountKind.LOCAL)
+        composeRule.mainClock.autoAdvance = false
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
-        composeRule.waitForIdle()
+        settleEmoteAnimation()
 
         val list = composeRule.onNodeWithTag(EMOTE_PICKER_LIST_TAG)
         list.performScrollToNode(hasContentDescription("Walk"))
         composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true).performClick()
-        composeRule.waitForIdle()
+        settleEmoteAnimation()
 
         composeRule.onNodeWithTag(EMOTE_BUTTON_TAG).performClick()
-        composeRule.waitForIdle()
+        settleEmoteAnimation()
 
         val selected = composeRule.onNodeWithContentDescription("Walk", useUnmergedTree = true)
         selected.assertIsDisplayed()
@@ -277,6 +279,11 @@ class SkinCustomizationDialogTest {
             selectedBounds.left >= listBounds.left &&
                 selectedBounds.right <= listBounds.right,
         )
+    }
+
+    private fun settleEmoteAnimation() {
+        composeRule.mainClock.scheduler.runCurrent()
+        composeRule.mainClock.advanceTimeBy(1_000)
     }
 
     private fun assertIconBounds(kind: AccountKind) {

@@ -77,6 +77,7 @@ class MotionSegmentedControlTest {
             moveBy(Offset(80.0f, 0.0f))
             up()
         }
+        composeRule.mainClock.scheduler.runCurrent()
         repeat(12) {
             composeRule.mainClock.advanceTimeByFrame()
             assertIndicatorInsideContainer()

@@ -80,6 +80,7 @@ class MotionSwipeStateTest {
             moveBy(Offset(120.0f, 0.0f))
             up()
         }
+        composeRule.mainClock.scheduler.runCurrent()
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) {
             state.offset == 100.0f && !state.isRunning
         }
@@ -135,6 +136,7 @@ class MotionSwipeStateTest {
             moveBy(Offset(60.0f, 0.0f))
             up()
         }
+        composeRule.mainClock.scheduler.runCurrent()
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.isRunning }
         composeRule.runOnIdle { mounted = false }
         composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { !state.isRunning }
