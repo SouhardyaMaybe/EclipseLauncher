@@ -22,6 +22,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
+import me.shadow.eclipselauncher.data.Account
+import me.shadow.eclipselauncher.data.AccountKind
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.LauncherTask
@@ -227,6 +229,27 @@ class HomeScreenUITest {
         composeRule.onNodeWithText("Only instance").assertDoesNotExist()
     }
 
+    @Test
+    fun accountCaretHas48dpTargetAndOpensSwitcher() {
+        val account = Account(
+            id = "local",
+            kind = AccountKind.LOCAL,
+            username = "LocalPlayer",
+        )
+        showHomeScreen(accountState = AccountState(listOf(account), account.id))
+        val switchDescription = context.getString(R.string.cd_switch_account)
+        val caret = composeRule.onNodeWithContentDescription(switchDescription)
+        val bounds = caret.getUnclippedBoundsInRoot()
+        assertTrue(
+            "account caret touch target must be at least 48dp in both dimensions",
+            bounds.right - bounds.left >= 48.dp && bounds.bottom - bounds.top >= 48.dp,
+        )
+
+        caret.performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(context.getString(R.string.accounts_title)).assertExists()
+    }
+
     private fun assertHeaderOrder() {
         // Verify all non-Tasks buttons exist in correct order by checking they're all present
         // (Compose test rule doesn't easily expose bounds for order comparison in this setup)
@@ -239,8 +262,9 @@ class HomeScreenUITest {
         val settingsBounds = composeRule.onNodeWithContentDescription(settingsDesc)
             .getUnclippedBoundsInRoot()
         assertTrue(
-            "settings touch target must be at least 48dp",
-            settingsBounds.right - settingsBounds.left >= 48.dp,
+            "settings touch target must be at least 48dp in both dimensions",
+            settingsBounds.right - settingsBounds.left >= 48.dp &&
+                settingsBounds.bottom - settingsBounds.top >= 48.dp,
         )
         composeRule.onNodeWithContentDescription(settingsDesc, useUnmergedTree = true)
             .assertExists()
@@ -249,6 +273,7 @@ class HomeScreenUITest {
     private fun nodeCount(text: String): Int = composeRule.onAllNodesWithText(text).fetchSemanticsNodes().size
 
     private fun showHomeScreen(
+        accountState: AccountState = emptyAccountState,
         tasks: androidx.compose.runtime.MutableState<List<LauncherTask>> = mutableStateOf(emptyList()),
         instances: androidx.compose.runtime.MutableState<List<Instance>> = mutableStateOf(emptyInstances),
         onOpenContentManager: () -> Unit = {},
@@ -263,7 +288,7 @@ class HomeScreenUITest {
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 HomeScreen(
-                    accountState = emptyAccountState,
+                    accountState = accountState,
                     instances = instances.value,
                     media = media,
                     onOpenAccounts = {},

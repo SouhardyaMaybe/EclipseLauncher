@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import me.shadow.eclipselauncher.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,6 +81,13 @@ class MotionIconTest {
         assertEquals(1, tagCount(MOTION_ICON_TARGET_TAG))
         composeRule.onNodeWithContentDescription("enter").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("exit").assertExists()
+    }
+
+    @Test
+    fun blurPolicyKeepsCompatibilityAndReducedMotionFallbacks() {
+        assertFalse(motionIconBlurEnabled(sdkInt = 30, reducedMotion = false))
+        assertTrue(motionIconBlurEnabled(sdkInt = 31, reducedMotion = false))
+        assertFalse(motionIconBlurEnabled(sdkInt = 34, reducedMotion = true))
     }
 
     private fun tagCount(tag: String): Int =

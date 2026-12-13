@@ -75,13 +75,14 @@ fun MotionSuccessToast(
     message: String,
     visible: Boolean,
     onDismiss: () -> Unit,
+    hapticEnabled: Boolean = true,
     state: MotionSuccessState = rememberMotionSuccessState(visible),
     modifier: Modifier = Modifier,
 ) {
     val timeout = rememberMotionTheme().durations.successToastMs
     val hapticFeedback = LocalHapticFeedback.current
-    LaunchedEffect(visible, message) {
-        if (visible) hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+    LaunchedEffect(visible, message, hapticEnabled) {
+        if (visible && hapticEnabled) hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
     }
     LaunchedEffect(visible, message, timeout) {
         if (visible) {

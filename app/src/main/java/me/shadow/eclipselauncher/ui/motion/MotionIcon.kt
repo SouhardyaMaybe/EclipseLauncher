@@ -27,6 +27,9 @@ internal const val MOTION_ICON_OUTGOING_TAG = "motion-icon-outgoing"
 internal const val MOTION_ICON_TARGET_TAG = "motion-icon-target"
 private val MotionIconBlurRadius = 3.dp
 
+internal fun motionIconBlurEnabled(sdkInt: Int, reducedMotion: Boolean): Boolean =
+    sdkInt >= 31 && !reducedMotion
+
 /** Crossfades vector painters and sharpens into the target; no bitmap brand recoloring. */
 @Composable
 fun MotionIcon(
@@ -39,7 +42,7 @@ fun MotionIcon(
     var previous by remember { mutableStateOf<Painter?>(null) }
     val progress = remember { Animatable(1.0f) }
     val spec = motionSpec<Float>(MotionRole.ICON_MORPH)
-    val blurEnabled = Build.VERSION.SDK_INT >= 31 && !isReducedMotion()
+    val blurEnabled = motionIconBlurEnabled(Build.VERSION.SDK_INT, isReducedMotion())
 
     LaunchedEffect(painter, spec) {
         if (current != painter) {

@@ -92,6 +92,27 @@ class MotionFeedbackTest {
     }
 
     @Test
+    fun successToastCanSkipHaptics() {
+        val feedback = RecordingHapticFeedback()
+        lateinit var state: MotionSuccessState
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides feedback) {
+                state = rememberMotionSuccessState(visible = true)
+                MotionSuccessToast(
+                    message = "Created",
+                    visible = true,
+                    onDismiss = {},
+                    hapticEnabled = false,
+                    state = state,
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { state.progress == 1.0f }
+        assertTrue(feedback.values.isEmpty())
+    }
+
+    @Test
     fun successPulseAndParticlesStayFiniteAndDeterministic() {
         assertEquals(1.0f, successPulseScale(0.0f), 0.0001f)
         assertEquals(1.0f, successPulseScale(1.0f), 0.0001f)
