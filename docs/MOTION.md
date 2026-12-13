@@ -49,7 +49,7 @@ The system animator duration scale is honored. At zero scale—or when reduced m
 - `rememberLivelyIndication`: one shared indication node for default Material/raw clickables. It supplies a touch-point press bloom plus pointer-hover, keyboard-focus, and mobile hold-to-hover visuals. `HoldHoverStateMachine` owns timer, release, scroll, second-finger, re-press, and cancellation semantics; it is pure Kotlin and driven by `withFrameMillis`.
 - `MotionSuccessToast`: a polite text toast with a drawn checkmark. Its check animation and auto-dismiss timer stop on disposal. Reduced motion resolves the check immediately.
 - `MotionCrossfade`: state-only transitions for Settings pages and Content Manager tabs.
-- Native splash: AndroidX SplashScreen with the existing crescent, no artificial hold, a short fade/scale exit, and immediate removal when system animations are disabled.
+- Single Compose-only splash: the crescent and M3 determinate progress appear immediately, complete a 450 ms fade/scale exit, and do not replay after pause or rotation. There is no AndroidX SplashScreen phase or artificial hold; disabled animations finish immediately.
 
 Early release is a normal click and never highlights. A completed hold clears on release without emitting a separate long-click action. Scroll, second-finger input, cancellation, and disposal never emit a click. See `docs/ICON_AUDIT.md` for the exact Modpack and other icon sources.
 

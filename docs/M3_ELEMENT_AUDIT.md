@@ -2,53 +2,45 @@
 
 ## Basis and verdict
 
-Resolved UI stack: `androidx.compose.material3:material3:1.5.0-beta02` (`gradle/libs.versions.toml:15,52`). Material Icons come from `androidx.compose.material:material-icons-extended`; that is an icon library, not Material 2 UI widgets.
+Resolved UI stack: `androidx.compose.material3:material3:1.5.0-beta02` and Material Icons Extended, pinned in `gradle/libs.versions.toml`.
 
-**Zero-non-M3 proof: NO.** The app has no Compose Material2, AppCompat, Material Components XML widgets, native `ProgressBar`/`SeekBar`/`SwitchCompat`, or XML widget layouts found in this audit. It nevertheless uses native Android UI, generic Compose containers, custom control shells, and deprecated M3/icon APIs. Intentional custom artwork is listed separately rather than mislabeled as a legacy component.
+**This is not a claim of zero non-M3 code.** The app intentionally uses native Android authentication/notifications, generic Compose windows, custom action shells, and procedural artwork. No Compose Material 2 widget imports, AppCompat XML widgets, native `ProgressBar`/`SeekBar`/`SwitchCompat`, or classic circular loading indicators remain in main source.
 
-## A — Native/generic UI and hand-built controls (not M3 components)
+## Current M3 loading and controls
 
-| Element | Evidence | Assessment |
-|---|---|---|
-| Native Android WebView | `ui/screens/MicrosoftAuthScreen.kt:229` creates `WebView`; `:244` hosts it with `AndroidView` | Native authentication surface, not an M3 component |
-| Native text Toasts | Examples: `ui/EclipseApp.kt:147,212`, `ui/screens/SettingsScreen.kt:438,487,637,645,788,807`, `ui/screens/ContentManagerScreen.kt:965,977,988,996,1013`, `ui/components/SkinCustomizationDialog.kt:133,147` | Platform notifications, not M3 Snackbars |
-| Platform splash/window theme | `MainActivity.kt:23` installs native SplashScreen; `res/values/themes.xml:3` uses `android:Theme.Material.NoActionBar` and `:7` uses `Theme.SplashScreen` | Platform launch chrome. The in-splash `EclipseSplash.kt:44` indicator itself is current M3 |
-| Generic Compose Dialog containers | `ui/components/VersionSelectorDialog.kt:65`, `ui/components/SkinCustomizationDialog.kt:157`, `ui/screens/UtilsScreen.kt:328,513`, `ui/screens/ModpackBrowserScreen.kt:322` | Current Compose window API, but not an M3 dialog component. Their M3 Surface/content does not change the container type |
-| Hand-built segmented control | `ui/screens/ContentManagerScreen.kt:236` builds Installed/Browse from `Row`, `Box`, `clickable`, and backgrounds | Intentional custom control, not M3 `SingleChoiceSegmentedButtonRow` |
-| Hand-built action shells | `ui/screens/HomeScreen.kt:352-356` nametag caret, `:423-445` empty-instance action, `:722-752` Play action | Custom clickable surfaces, not M3 Button variants |
+- `ui/components/EclipseLoadingIndicator.kt` wraps the real M3 Expressive `LoadingIndicator` and owns its experimental opt-in. Every indeterminate screen uses it: instance versions, loader selection, version dialog, market, Microsoft sign-in, Content Manager, and modpack browsing.
+- Determinate task/download/splash progress uses current lambda-based M3 linear indicators with real values. Unknown work remains indeterminate; there are no invented percentages.
+- Switches, checkboxes, radio buttons, and sliders use M3 components with whole-row semantics where required. Slider state preserves live input and release completion.
+- Menus use `ExposedDropdownMenuBox`, anchored fields, and M3 menu items. Dialogs use M3 surfaces/content even when their window is a generic Compose `Dialog`.
+- Confirmed directional icons use AutoMirrored variants.
 
-## B — Deprecated APIs resolved in this follow-up
+## Themes and contrast
 
-| API | Current implementation |
+`System default` chooses Urban dark or Light from system night mode. Explicit `Urban` is always dark; explicit `Light` is always light. Both schemes define all M3 surface container, inverse, and fixed roles rather than leaving stock components with unrelated defaults.
+
+JVM tests cover the container/on-container pairs. Custom account tiles choose black or white initials by actual contrast, and task-status dots use readable semantic roles. Loader PNGs and skin/cape artwork are not recolored as UI chrome.
+
+## Intentional native or custom elements
+
+| Element | Why it remains |
 |---|---|
-| `LinearProgressIndicator(progress: Float)` | Migrated to the lambda overload in `ui/screens/ModpackBrowserScreen.kt:510-516` (`RealDownloadProgress`), preserving real progress, width, colors, and numeric text |
-| `Slider(value: Float, ...)` | Migrated to `SliderState` in `ui/components/Preferences.kt:190-199,218-225`, preserving live values, ranges, steps, callbacks, and release completion |
-| `Icons.Filled.ArrowBack` | Replaced with `Icons.AutoMirrored.Filled.ArrowBack` in Modpack Browser and Content Manager |
-| `Icons.Filled.ListAlt` | Replaced with the AutoMirrored equivalent in Home |
-| `Icons.Filled.Article` | Replaced with the AutoMirrored equivalent in Home and Utils |
-| `Icons.Filled.RotateRight` | Replaced with the AutoMirrored equivalent in Settings |
+| Native Android `WebView` in Microsoft sign-in | Authentication surface, not an M3 component |
+| Native text `Toast` notifications | Existing platform feedback; not mislabeled as M3 Snackbars |
+| Platform window theme | Android launch chrome only; startup content is one Compose-only crescent and M3 progress phase, with no AndroidX SplashScreen phase |
+| Generic Compose `Dialog` containers | Current window API with M3 content; the container itself is not an M3 widget |
+| Hand-built Content Manager segmented buttons and Home action shells | Intentional custom controls, preserved for behavior/layout |
+| Mod-loader PNGs and imported instance bitmaps | Brand/user artwork, not loading spinners or generic icons |
+| Skin heads, capes, 3D player, emote drawings, theme reveal | Procedural rendering and motion, not stock M3 components |
 
-These were M3 components or icon properties whose signatures/properties were deprecated in the resolved stack; the confirmed migrations are complete. No other unscheduled M3 migration is implied.
+Unused emote placeholder vectors were removed. Active emote artwork is drawn by SkinWalker.
 
-## C — Current M3 already in use
+## Resolved deprecations
 
-- **Loading/progress:** `CircularProgressIndicator` in `VersionSelectorDialog.kt:106`, `CreateInstanceScreen.kt:192`, `MarketScreen.kt:153`, `MicrosoftAuthScreen.kt:161`, and `LoaderPickerScreen.kt:177`; expressive `LoadingIndicator` in `ContentManagerScreen.kt:888` and `ModpackBrowserScreen.kt:373,820`; lambda-based linear progress in `TasksDialog.kt:228`, `ContentManagerScreen.kt:1727,2140`, and `EclipseSplash.kt:44`.
-- **Selection controls:** M3 `Switch` in `Preferences.kt:158`, `ContentManagerScreen.kt:469`, and `InstanceEditorScreen.kt:451`; M3 `Checkbox` in `ContentManagerScreen.kt:1920`; M3 `RadioButton` in `Preferences.kt:263`, `AccountSwitcherDialog.kt:130`, `SettingsScreen.kt:300`, and `ModpackBrowserScreen.kt:194`.
-- **Menus/chips/dialog content:** current `FilterChip`, `ExposedDropdownMenuBox`, `menuAnchor(PrimaryNotEditable)`, `ExposedDropdownMenu`, `DropdownMenuItem`, `BasicAlertDialog`, and standard title/text/button `AlertDialog` usage.
+- Linear progress uses the lambda overload rather than the deprecated Float overload.
+- Slider input uses `SliderState`.
+- Confirmed directional icons use AutoMirrored properties.
+- Compose tests use `junit4.v2` rule APIs and explicit synchronization rather than deprecated v1 rules.
 
-## D — Intentional custom visual content (not expected from M3)
+## Scope
 
-| Visual | Evidence |
-|---|---|
-| Loader branding | `ui/components/LoaderIcon.kt:27-40`: bundled grassblock/Fabric/Forge/NeoForge/OptiFine/Quilt PNGs rendered with Foundation `Image`. These are brand assets, not M3 icons |
-| Instance bitmaps and initial tiles | `ui/components/Ui.kt:81-95,124-131`: generated initial/fallback tile and imported bitmap artwork |
-| Remote project artwork | Coil `AsyncImage` in `ContentManagerScreen.kt:413`, `MarketScreen.kt:272`, and `ModpackBrowserScreen.kt:537,1048` |
-| Skin heads/procedural bitmap/3D model | `ui/character/SkinHeadFace.kt:57-90`, `ui/character/DefaultSkin.kt:26-49,68-69`, and `skinwalker/.../PlayerModel3D.kt:157-187,234-289` |
-| Emote/pixel/vector artwork | `skinwalker/.../EmotePoseIcon.kt:115-130`; local painter resources in `SkinCustomizationDialog.kt:419-432,506-513` |
-| Motion/status drawing | `ui/motion/MotionFeedback.kt:99-134` success check, `ui/components/TasksDialog.kt:263-281` status dot, `ui/motion/LivelyInteraction.kt:319-343` interaction effects, and `ui/theme/TerraformThemeTransition.kt:91-125` theme reveal |
-
-No active Unicode/emoji symbol was found being used as a substitute icon. Punctuation such as `·`, `•`, and `…` is text content. Unreferenced `ic_emote_*.xml` and `ic_emoji_24.xml` placeholders were removed; active emote artwork is procedural.
-
-## Scope of this report
-
-This is a static source/resource audit, not a device-rendering or zero-deprecation proof. It identifies what is native, custom, deprecated, and current M3 without automatically migrating unrelated screens. `docs/ICON_AUDIT.md` documents icon provenance; it is not a zero-non-M3 proof.
+This is a source/resource audit, not a screenshot or device-performance claim. Native Toasts, generic dialog containers, hand-built clickable shells, and brand artwork were not migrated merely to make a table look virtuous. `docs/ICON_AUDIT.md` records icon provenance.

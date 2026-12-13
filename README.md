@@ -1,80 +1,80 @@
 # EclipseLauncher
 
-A modern Android game launcher built with Kotlin, Jetpack Compose, and Material 3.
+An Android Minecraft launcher built with Kotlin, Jetpack Compose, and Material 3. It currently handles accounts, instance metadata, Modrinth content, background tasks, and skin/cape previews. The game runtime is **not wired yet**; Play says so instead of performing mime.
 
-## Tech Stack
+## Modules
 
-- **Language**: Kotlin 2.0
-- **UI Framework**: Jetpack Compose (Material 3)
-- **Design System**: Compose Material 3 (M3) `1.5.0-beta01`
-- **Adaptive Layout**: Material 3 Adaptive `1.0.0` + Navigation Suite `1.5.0-rc01`
-- **Async**: Kotlin Coroutines & Flow `1.8.1`
-- **Image Loading**: Coil `2.6.0`
-- **Build**: Gradle 8.5 (KTS), AGP 8.5.0
-- **Min SDK**: 24 (Android 7.0)
-- **Target SDK**: 34 (Android 14)
-
-## Project Structure
-
-```
+```text
 EclipseLauncher/
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/eclipselauncher/
-│   │   │   ├── EclipseLauncherApplication.kt
-│   │   │   ├── MainActivity.kt
-│   │   │   └── ui/theme/
-│   │   │       ├── Theme.kt
-│   │   │       └── Typography.kt
-│   │   ├── res/
-│   │   │   ├── values/strings.xml, colors.xml, themes.xml
-│   │   │   └── values-night/colors.xml, themes.xml
-│   │   └── AndroidManifest.xml
-│   └── build.gradle.kts
-├── gradle/wrapper/
-├── .github/workflows/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── gradle.properties
-├── gradlew
-└── README.md
+├── app/                         Android app, Hilt graph, stores, Compose UI
+│   └── src/main/java/me/shadow/eclipselauncher/
+│       ├── data/               Room/MMKV/media stores, auth, API clients
+│       ├── di/                 Dependency bindings
+│       └── ui/
+│           ├── components/     Reusable controls and dialogs
+│           ├── motion/         Central motion tokens and primitives
+│           ├── screens/        Navigation destinations
+│           ├── state/          Focused async screen-state holders
+│           ├── system/         System-bar ownership
+│           └── theme/          Light/Urban schemes and theme reveal
+├── skinwalker/                 Interactive player renderer and model assets
+├── pose-math/                  Pure JVM geometry; Android-free by design
+├── config/launcher.properties  Public endpoints and OAuth identifier defaults
+└── docs/                       Architecture, configuration, motion, UI audits
 ```
 
-## Getting Started
+Dependency versions live in `gradle/libs.versions.toml`. There is one source of truth, and it is not a version museum in the README.
 
-### Prerequisites
-- JDK 17+
-- Android SDK 34
-- Gradle 8.5 (via wrapper)
+## Themes
 
-### Build Commands (Run in CI/CD)
+- **System default** follows the phone: Urban when dark, Light when light.
+- **Urban** is always the fixed dark theme.
+- **Light** is always the warm-neutral light theme.
+
+Dynamic/Material You wallpaper colors are intentionally absent. Both schemes define their Material 3 surface, inverse, and fixed roles explicitly, with contrast tests for stock and custom elements.
+
+## Configuration
+
+Public service endpoints and the OAuth client identifier live in `config/launcher.properties`. Override a key with a matching environment variable or `-P` Gradle property:
+
+```text
+environment variable → Gradle property → checked-in public default
+```
+
+Values become `BuildConfig` fields and are read through `data/LauncherEnvironment.kt`. Tokens, signing material, and private API keys do not belong in that file. See `docs/CONFIGURATION.md`.
+
+## State and errors
+
+- Room-backed accounts, instances, and tasks expose `StateFlow` through their stores.
+- Settings use typed MMKV storage and observable flows.
+- Focused screen holders own instance-version and loader-loading state; small dialog/filter state stays local.
+- Startup maintenance runs on application-scope IO work, never `runBlocking` before the first frame.
+- Cancellation propagates. Network, storage, and UI boundaries return typed failures where the caller needs to act on them.
+
+See `docs/ARCHITECTURE.md` for the ownership rules and naming conventions.
+
+## Build and test in GitHub Actions
+
+CI uses JDK 21, Android SDK 37.2, Build Tools 36.0.0, and the Gradle wrapper. The relevant commands are:
+
 ```bash
-# Make wrapper executable
-chmod +x gradlew
-
-# Debug build
+./gradlew testDebugUnitTest :pose-math:test
+./gradlew :app:checkMotionSpecs
 ./gradlew assembleDebug
-
-# Release build
-./gradlew assembleRelease
-
-# Run tests
-./gradlew test
-
-# Lint
-./gradlew lint
+./gradlew bundleRelease
 ```
 
-## CI/CD
+The `CI` workflow runs tests, motion checks, and the debug APK build. `main` also builds the release AAB. The `Pose Math` workflow runs the Android-free module when its paths change. Debug artifacts are published by GitHub Actions; no local build is required for the normal workflow.
 
-All builds run in GitHub Actions (`.github/workflows/`). No local building required.
+## Documentation
 
-## Features (Planned)
-- Game detection and management
-- Java/LWJGL game launching via JNI
-- GLFW/SDL3 integration for windowing
-- Adaptive UI for phone/tablet/desktop
-- Material 3 theming with dynamic color
+- `docs/ARCHITECTURE.md` — modules, state ownership, naming, and errors
+- `docs/CONFIGURATION.md` — environment overrides and secret boundaries
+- `docs/MOTION.md` — motion roles, accessibility, and verification
+- `docs/M3_ELEMENT_AUDIT.md` — current M3, native, and intentional custom UI
+- `docs/ICON_AUDIT.md` — icon and artwork provenance
+- `skinwalker/README.md` — renderer integration and verification
 
 ## License
-TBD# CI trigger
+
+TBD
