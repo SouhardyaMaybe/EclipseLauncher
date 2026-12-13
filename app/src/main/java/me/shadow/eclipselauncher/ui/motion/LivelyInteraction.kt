@@ -143,7 +143,8 @@ fun rememberLivelyIndication(): LivelyIndication {
 }
 
 @Immutable
-class LivelyIndication internal constructor(
+@ConsistentCopyVisibility
+data class LivelyIndication internal constructor(
     private val rippleColor: Color,
     private val highlightColor: Color,
     private val pressSpec: FiniteAnimationSpec<Float>,
