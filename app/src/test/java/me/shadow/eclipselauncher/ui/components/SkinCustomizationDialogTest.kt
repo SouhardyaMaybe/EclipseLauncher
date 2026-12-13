@@ -376,7 +376,7 @@ class SkinCustomizationDialogTest {
     }
 
     private fun showAccount(account: Account) {
-        composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.autoAdvance = true
         composeRule.setContent {
             EclipseTheme(themeMode = ThemeMode.URBAN) {
                 SkinCustomizationDialog(
@@ -388,8 +388,8 @@ class SkinCustomizationDialogTest {
                 )
             }
         }
-        composeRule.mainClock.scheduler.runCurrent()
-        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.mainClock.advanceTimeBy(1000)
+        composeRule.mainClock.autoAdvance = false
     }
 
     private class RecordingSystemBarsController : SystemBarsController {
