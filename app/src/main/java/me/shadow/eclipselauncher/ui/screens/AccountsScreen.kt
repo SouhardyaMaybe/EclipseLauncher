@@ -325,6 +325,7 @@ private fun AccountRow(
     refreshEnabled: Boolean,
     onRefresh: () -> Unit,
 ) {
+    val refreshDescription = stringResource(R.string.cd_refresh_account)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -387,7 +388,7 @@ private fun AccountRow(
                     modifier = Modifier
                         .size(22.dp)
                         .testTag("account_refreshing_${account.id}")
-                        .semantics { contentDescription = stringResource(R.string.cd_refresh_account) },
+                        .semantics { contentDescription = refreshDescription },
                     color = MaterialTheme.colorScheme.secondary,
                 )
             } else {
