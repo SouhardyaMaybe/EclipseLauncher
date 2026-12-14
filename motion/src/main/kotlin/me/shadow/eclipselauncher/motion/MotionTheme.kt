@@ -30,12 +30,24 @@ data class MotionDurations(
     val autoRotation: Int = MotionDuration.AUTO_ROTATION,
     val holdToHoverMs: Int = MotionDuration.HOLD_TO_HOVER,
     val successToastMs: Int = MotionDuration.SUCCESS_TOAST,
+    val tooltipShowMs: Int = MotionDuration.TOOLTIP_SHOW,
+    val tooltipHideMs: Int = MotionDuration.TOOLTIP_HIDE,
+    val sharedElementMs: Int = MotionDuration.SHARED_ELEMENT,
+    val skeletonMs: Int = MotionDuration.SKELETON,
+    val particleMs: Int = MotionDuration.PARTICLE,
+    val emptyStateMs: Int = MotionDuration.EMPTY_STATE,
 ) {
     fun get(role: DurationRole): Int = when (role) {
         DurationRole.ThemeSwitch -> themeSwitch
         DurationRole.StaggerItem -> staggerItem
         DurationRole.StaggerCap -> staggerCap
         DurationRole.AutoRotation -> autoRotation
+        DurationRole.TooltipShow -> tooltipShowMs
+        DurationRole.TooltipHide -> tooltipHideMs
+        DurationRole.SharedElement -> sharedElementMs
+        DurationRole.Skeleton -> skeletonMs
+        DurationRole.Particle -> particleMs
+        DurationRole.EmptyState -> emptyStateMs
     }
 }
 
@@ -45,12 +57,20 @@ data class MotionSprings(
     val expand: SpringSpec<Float> = MotionSpring.expand,
     val settle: SpringSpec<Float> = MotionSpring.settle,
     val emphasized: SpringSpec<Float> = MotionSpring.emphasized,
+    val rubberBand: SpringSpec<Float> = MotionSpring.rubberBand,
+    val bouncy: SpringSpec<Float> = MotionSpring.bouncy,
+    val stiff: SpringSpec<Float> = MotionSpring.stiff,
+    val snappy: SpringSpec<Float> = MotionSpring.snappy,
 ) {
     fun get(role: SpringRole): SpringSpec<Float> = when (role) {
         SpringRole.Press -> press
         SpringRole.Expand -> expand
         SpringRole.Settle -> settle
         SpringRole.Emphasized -> emphasized
+        SpringRole.RubberBand -> rubberBand
+        SpringRole.Bouncy -> bouncy
+        SpringRole.Stiff -> stiff
+        SpringRole.Snappy -> snappy
     }
 }
 

@@ -1,0 +1,96 @@
+/*
+ * Copyright 2026 Shadow
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Tooltip: fade + scale from anchor. 150ms show, 100ms hide.
+ * Positioned relative to anchor via Popup or BoxWithConstraints.
+ */
+package me.shadow.eclipselauncher.motion
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Stable
+class MotionTooltipState internal constructor(
+    internal val animatable: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+) {
+    val progress: Float get() = animatable.value
+    val isRunning: Boolean get() = animatable.isRunning
+}
+
+@Composable
+fun rememberMotionTooltipState(visible: Boolean): MotionTooltipState {
+    val animatable = remember { androidx.compose.animation.core.Animatable(if (visible) 1.0f else 0.0f) }
+    val showSpec = tween(durationMillis = 150, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    val hideSpec = tween(durationMillis = 100, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    LaunchedEffect(visible, showSpec, hideSpec) {
+        animatable.animateTo(if (visible) 1.0f else 0.0f, if (visible) showSpec else hideSpec)
+    }
+    return remember(animatable) { MotionTooltipState(animatable) }
+}
+
+/**
+ * Tooltip with fade + scale from anchor.
+ * Place inside a Popup or anchored Box.
+ */
+@Composable
+fun MotionTooltip(
+    text: String,
+    visible: Boolean,
+    state: MotionTooltipState = rememberMotionTooltipState(visible),
+    modifier: Modifier = Modifier,
+) {
+    val alpha = state.progress
+    val scale = 0.8f + 0.2f * state.progress
+
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                this.alpha = alpha
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+            }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .background(
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    shape = RoundedCornerShape(8.dp),
+                ),
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                ),
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+}

@@ -30,6 +30,11 @@ enum class MotionRole {
     PROGRESS,
     GESTURE_RELEASE,
     THEME,
+    TOOLTIP,
+    SHARED_ELEMENT,
+    SKELETON,
+    PARTICLE,
+    EMPTY_STATE,
 }
 
 /** Durations for behavior not owned directly by Material's MotionScheme. */
@@ -41,6 +46,12 @@ object MotionDuration {
     const val AUTO_ROTATION = 10_000
     const val HOLD_TO_HOVER = 350
     const val SUCCESS_TOAST = 2_400
+    const val TOOLTIP_SHOW = 150
+    const val TOOLTIP_HIDE = 100
+    const val SHARED_ELEMENT = 350
+    const val SKELETON = 200
+    const val PARTICLE = 600
+    const val EMPTY_STATE = 250
 }
 
 /** Easing tokens for the small number of custom, non-Material transitions. */
@@ -49,8 +60,40 @@ object MotionEasing {
     val standard: Easing = FastOutSlowInEasing
     val enterTranslate: Easing = EnterTranslateEasing
     val linear: Easing = LinearEasing
+    val anticipation: Easing = AnticipationEasing
+    val overshoot: Easing = OvershootEasing
+    val squashStretch: Easing = SquashStretchEasing
 
     fun easeOutFluent(power: Int = 3): Easing = EaseOutFluent(power)
+}
+
+internal object AnticipationEasing : Easing {
+    override fun transform(fraction: Float): Float = when {
+        fraction <= 0f -> 0f
+        fraction >= 1f -> 1f
+        fraction < 0.3f -> fraction * 0.5f / 0.3f
+        else -> 0.5f + (fraction - 0.3f) * 0.5f / 0.7f
+    }
+}
+
+internal object OvershootEasing : Easing {
+    override fun transform(fraction: Float): Float = when {
+        fraction <= 0f -> 0f
+        fraction >= 1f -> 1f
+        else -> {
+            val t = fraction - 1f
+            1f + t * t * (2.7f * t + 1.7f)
+        }
+    }
+}
+
+internal object SquashStretchEasing : Easing {
+    override fun transform(fraction: Float): Float = when {
+        fraction <= 0f -> 0f
+        fraction >= 1f -> 1f
+        fraction < 0.5f -> 2f * fraction * fraction
+        else -> 1f - 2f * (1f - fraction) * (1f - fraction)
+    }
 }
 
 /** Spring tokens use only constants exposed by the resolved Compose artifact. */
@@ -72,6 +115,22 @@ object MotionSpring {
         dampingRatio = Spring.DampingRatioLowBouncy,
         stiffness = Spring.StiffnessMedium,
     )
+    val rubberBand: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioLowBouncy,
+        stiffness = Spring.StiffnessMediumLow,
+    )
+    val bouncy: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioLowBouncy,
+        stiffness = Spring.StiffnessMedium,
+    )
+    val stiff: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessHigh,
+    )
+    val snappy: SpringSpec<Float> = spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessHigh,
+    )
 }
 
 @Immutable
@@ -83,6 +142,10 @@ object MotionDistance {
     const val CHEVRON_ROTATION_DEG = 180f
     const val DIALOG_INITIAL_SCALE = 0.96f
     const val RUBBER_BAND_MAX_OFFSET_DP = 72f
+    const val PARTICLE_RADIUS_DP = 16f
+    const val FOCUS_DIM_ALPHA = 0.32f
+    const val TOOLTIP_SCALE = 0.9f
+    const val SHARED_ELEMENT_SCALE = 1.0f
 }
 
 @Immutable
@@ -92,6 +155,10 @@ object MotionGesture {
     const val DRAG_VELOCITY_THRESHOLD = 500f
     const val LONG_PRESS_MS = 500
     const val RUBBER_BAND_RESISTANCE = 0.45f
+    const val FLING_VELOCITY_THRESHOLD = 800f
+    const val SNAP_THRESHOLD_DP = 24f
+    const val ELASTIC_MAX_OFFSET_DP = 120f
+    const val ELASTIC_RESISTANCE = 0.35f
 }
 
 enum class DurationRole {
@@ -99,6 +166,12 @@ enum class DurationRole {
     StaggerItem,
     StaggerCap,
     AutoRotation,
+    TooltipShow,
+    TooltipHide,
+    SharedElement,
+    Skeleton,
+    Particle,
+    EmptyState,
 }
 
 enum class SpringRole {
@@ -106,6 +179,10 @@ enum class SpringRole {
     Expand,
     Settle,
     Emphasized,
+    RubberBand,
+    Bouncy,
+    Stiff,
+    Snappy,
 }
 
 enum class EnterExitRole {
