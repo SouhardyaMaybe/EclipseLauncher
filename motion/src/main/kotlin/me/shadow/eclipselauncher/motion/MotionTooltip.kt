@@ -43,8 +43,8 @@ class MotionTooltipState internal constructor(
 @Composable
 fun rememberMotionTooltipState(visible: Boolean): MotionTooltipState {
     val animatable = remember { Animatable(if (visible) 1.0f else 0.0f) }
-    val showSpec = tween(durationMillis = 150, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-    val hideSpec = tween(durationMillis = 100, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    val showSpec = tween<Float>(durationMillis = 150, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    val hideSpec = tween<Float>(durationMillis = 100, easing = androidx.compose.animation.core.FastOutSlowInEasing)
     LaunchedEffect(visible, showSpec, hideSpec) {
         animatable.animateTo(if (visible) 1.0f else 0.0f, if (visible) showSpec else hideSpec)
     }
