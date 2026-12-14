@@ -22,7 +22,7 @@ fun rememberAnimatorDurationScale(): Float {
 }
 
 /** Pure policy kept separate from Android APIs for JVM verification. */
-internal fun shouldReduceMotion(
+fun shouldReduceMotion(
     strategy: ReducedMotionStrategy,
     animatorDurationScale: Float,
 ): Boolean = when (strategy) {

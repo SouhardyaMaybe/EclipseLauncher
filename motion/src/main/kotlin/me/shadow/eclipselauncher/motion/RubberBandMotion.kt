@@ -32,13 +32,13 @@ import kotlin.math.sign
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-internal data class RubberBandRelaxation(
+data class RubberBandRelaxation(
     val offset: Float,
     val consumed: Float,
 )
 
 /** Diminishing resistance approaches, but never crosses, the configured edge. */
-internal fun rubberBandDragOffset(
+fun rubberBandDragOffset(
     currentOffset: Float,
     availableDelta: Float,
     maxOffset: Float,
@@ -50,7 +50,7 @@ internal fun rubberBandDragOffset(
 }
 
 /** Returns the vertical delta consumed while relaxing an existing edge offset. */
-internal fun relaxRubberBand(
+fun relaxRubberBand(
     currentOffset: Float,
     availableDelta: Float,
 ): RubberBandRelaxation {
@@ -72,27 +72,27 @@ internal fun relaxRubberBand(
 }
 
 @Stable
-class RubberBandState internal constructor(
-    internal val animatable: Animatable<Float, AnimationVector1D>,
-    internal val maxOffsetPx: Float,
+class RubberBandState(
+    val animatable: Animatable<Float, AnimationVector1D>,
+    val maxOffsetPx: Float,
 ) {
     private val dragOffset = mutableFloatStateOf(0.0f)
 
     val offset: Float get() = animatable.value
     val isRunning: Boolean get() = animatable.isRunning
-    internal val hasOffset: Boolean get() = dragOffset.floatValue != 0.0f || offset != 0.0f
+    val hasOffset: Boolean get() = dragOffset.floatValue != 0.0f || offset != 0.0f
 
-    internal fun prepareForDrag(): Float {
+    fun prepareForDrag(): Float {
         if (isRunning) dragOffset.floatValue = offset
         return dragOffset.floatValue
     }
 
-    internal fun snapTo(scope: CoroutineScope, target: Float) {
+    fun snapTo(scope: CoroutineScope, target: Float) {
         dragOffset.floatValue = target
         scope.launch { animatable.snapTo(target) }
     }
 
-    internal fun release(
+    fun release(
         scope: CoroutineScope,
         spec: FiniteAnimationSpec<Float>,
         initialVelocity: Float,

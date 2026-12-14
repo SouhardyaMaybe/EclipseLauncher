@@ -40,20 +40,20 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-internal fun successPulseScale(progress: Float): Float =
+fun successPulseScale(progress: Float): Float =
     1.0f + sin(progress * PI).toFloat() * 0.08f
 
-internal fun successParticleAlpha(progress: Float): Float = (1.0f - progress).coerceIn(0.0f, 1.0f)
+fun successParticleAlpha(progress: Float): Float = (1.0f - progress).coerceIn(0.0f, 1.0f)
 
-internal fun successParticleOffset(progress: Float, index: Int, distancePx: Float): Offset {
+fun successParticleOffset(progress: Float, index: Int, distancePx: Float): Offset {
     val angle = index * (2.0 * PI / 6.0)
     val distance = progress * distancePx
     return Offset((cos(angle) * distance).toFloat(), (sin(angle) * distance).toFloat())
 }
 
 @Stable
-class MotionSuccessState internal constructor(
-    internal val animatable: Animatable<Float, AnimationVector1D>,
+class MotionSuccessState(
+    val animatable: Animatable<Float, AnimationVector1D>,
 ) {
     val progress: Float get() = animatable.value
     val isRunning: Boolean get() = animatable.isRunning

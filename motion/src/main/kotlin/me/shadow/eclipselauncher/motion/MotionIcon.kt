@@ -23,11 +23,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
-internal const val MOTION_ICON_OUTGOING_TAG = "motion-icon-outgoing"
-internal const val MOTION_ICON_TARGET_TAG = "motion-icon-target"
+const val MOTION_ICON_OUTGOING_TAG = "motion-icon-outgoing"
+const val MOTION_ICON_TARGET_TAG = "motion-icon-target"
 private val MotionIconBlurRadius = 3.dp
 
-internal fun motionIconBlurEnabled(sdkInt: Int, reducedMotion: Boolean): Boolean =
+fun motionIconBlurEnabled(sdkInt: Int, reducedMotion: Boolean): Boolean =
     sdkInt >= 31 && !reducedMotion
 
 /** Crossfades vector painters and sharpens into the target; no bitmap brand recoloring. */
