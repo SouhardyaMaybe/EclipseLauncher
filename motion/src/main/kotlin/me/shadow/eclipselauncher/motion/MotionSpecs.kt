@@ -5,7 +5,7 @@
  * Semantic role to real Material 3 spec resolution, including speed and
  * reduced-motion behavior. This is the only place specs are selected.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec

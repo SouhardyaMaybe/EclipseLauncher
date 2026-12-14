@@ -6,7 +6,7 @@
  * It uses finite motion only, is polite to screen readers, and cancels both
  * the check animation and auto-dismiss timer when removed from composition.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D

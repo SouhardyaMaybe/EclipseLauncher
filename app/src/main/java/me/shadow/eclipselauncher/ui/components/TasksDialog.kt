@@ -57,10 +57,10 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.LauncherTask
 import me.shadow.eclipselauncher.data.TaskStatus
 import androidx.compose.material3.BasicAlertDialog
-import me.shadow.eclipselauncher.ui.motion.EnterExitRole
-import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
-import me.shadow.eclipselauncher.ui.motion.MotionRole
-import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.motion.EnterExitRole
+import me.shadow.eclipselauncher.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.motion.MotionRole
+import me.shadow.eclipselauncher.motion.motionSpec
 
 /**
  * The ongoing-tasks dialog. [visible] mounts the standard Material 3 basic

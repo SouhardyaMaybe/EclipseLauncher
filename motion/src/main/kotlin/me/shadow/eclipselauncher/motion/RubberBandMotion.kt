@@ -6,7 +6,7 @@
  * list; reverse input relaxes that offset before scrolling resumes. Release
  * settles through GESTURE_RELEASE, which is immediate under reduced motion.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D

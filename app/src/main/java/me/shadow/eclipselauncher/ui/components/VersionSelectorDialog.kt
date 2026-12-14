@@ -43,8 +43,8 @@ import androidx.compose.ui.window.DialogProperties
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.VersionGroup
 import me.shadow.eclipselauncher.data.VersionOption
-import me.shadow.eclipselauncher.ui.motion.EnterExitRole
-import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.motion.EnterExitRole
+import me.shadow.eclipselauncher.motion.MotionAnimatedVisibility
 
 /**
  * Shows [groups] in a modal list of expandable headers; the first group

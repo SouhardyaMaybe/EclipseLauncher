@@ -17,10 +17,10 @@ import androidx.compose.ui.test.printToString
 import me.shadow.eclipselauncher.data.SettingsStorage
 import me.shadow.eclipselauncher.data.SettingsStore
 import me.shadow.eclipselauncher.data.ThemeMode
-import me.shadow.eclipselauncher.ui.motion.MotionDuration
-import me.shadow.eclipselauncher.ui.motion.MotionEasing
-import me.shadow.eclipselauncher.ui.motion.MotionTheme
-import me.shadow.eclipselauncher.ui.motion.ReducedMotionStrategy
+import me.shadow.eclipselauncher.motion.MotionDuration
+import me.shadow.eclipselauncher.motion.MotionEasing
+import me.shadow.eclipselauncher.motion.MotionTheme
+import me.shadow.eclipselauncher.motion.ReducedMotionStrategy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

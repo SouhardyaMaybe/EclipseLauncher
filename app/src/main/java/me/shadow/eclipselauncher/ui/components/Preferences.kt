@@ -48,8 +48,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import me.shadow.eclipselauncher.R
-import me.shadow.eclipselauncher.ui.motion.motionPress
-import me.shadow.eclipselauncher.ui.motion.rememberMotionPressState
+import me.shadow.eclipselauncher.motion.motionPress
+import me.shadow.eclipselauncher.motion.rememberMotionPressState
 
 /** The rounded panel every preference row/switch/slider sits on. */
 @Composable

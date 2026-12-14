@@ -135,9 +135,9 @@ import me.shadow.eclipselauncher.ui.components.FilterOption
 import me.shadow.eclipselauncher.ui.components.ContentFilter
 import me.shadow.eclipselauncher.ui.components.InstanceIcon
 import me.shadow.eclipselauncher.ui.components.loaderDisplayName
-import me.shadow.eclipselauncher.ui.motion.EnterExitRole
-import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
-import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
+import me.shadow.eclipselauncher.motion.EnterExitRole
+import me.shadow.eclipselauncher.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.motion.MotionCrossfade
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.CancellationException

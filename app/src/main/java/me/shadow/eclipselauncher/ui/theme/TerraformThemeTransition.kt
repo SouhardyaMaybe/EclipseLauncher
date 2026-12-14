@@ -40,8 +40,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
-import me.shadow.eclipselauncher.ui.motion.MotionRole
-import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.motion.MotionRole
+import me.shadow.eclipselauncher.motion.motionSpec
 
 @Stable
 internal class ThemeTransitionState(initialScheme: ColorScheme) {

@@ -86,9 +86,9 @@ import me.shadow.eclipselauncher.ui.character.SkinManager
 import me.shadow.eclipselauncher.ui.character.defaultSkinForVariant
 import me.shadow.eclipselauncher.ui.character.loadCape
 import androidx.compose.material3.BasicAlertDialog
-import me.shadow.eclipselauncher.ui.motion.MotionIcon
-import me.shadow.eclipselauncher.ui.motion.MotionRole
-import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.motion.MotionIcon
+import me.shadow.eclipselauncher.motion.MotionRole
+import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.ui.system.LocalSystemBarsOwner
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 

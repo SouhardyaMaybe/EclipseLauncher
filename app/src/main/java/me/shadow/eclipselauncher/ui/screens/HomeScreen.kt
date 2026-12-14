@@ -91,18 +91,18 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
-import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
-import me.shadow.eclipselauncher.ui.motion.disclosureRotation
+import me.shadow.eclipselauncher.motion.MotionCrossfade
+import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
 import me.shadow.eclipselauncher.ui.components.AccountSwitcherDialog
 import me.shadow.eclipselauncher.ui.components.AddAccountGate
 import me.shadow.eclipselauncher.ui.components.InstanceIcon
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
-import me.shadow.eclipselauncher.ui.motion.motionListItem
-import me.shadow.eclipselauncher.ui.motion.motionPress
-import me.shadow.eclipselauncher.ui.motion.rememberMotionPressState
-import me.shadow.eclipselauncher.ui.motion.rubberBandOverscroll
+import me.shadow.eclipselauncher.motion.motionListItem
+import me.shadow.eclipselauncher.motion.motionPress
+import me.shadow.eclipselauncher.motion.rememberMotionPressState
+import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
 
 @Composable

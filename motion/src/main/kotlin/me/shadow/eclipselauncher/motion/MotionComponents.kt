@@ -4,7 +4,7 @@
  *
  * Semantic enter/exit building blocks shared by screens and overlays.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope

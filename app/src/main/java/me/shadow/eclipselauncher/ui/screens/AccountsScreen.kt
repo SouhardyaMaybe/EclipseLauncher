@@ -72,7 +72,7 @@ import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
-import me.shadow.eclipselauncher.ui.motion.motionListItem
+import me.shadow.eclipselauncher.motion.motionListItem
 import me.shadow.eclipselauncher.ui.components.LocalAccountDialog
 import me.shadow.eclipselauncher.ui.components.SkinCustomizationDialog
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius

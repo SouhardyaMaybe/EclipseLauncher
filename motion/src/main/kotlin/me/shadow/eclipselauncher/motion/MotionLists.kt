@@ -5,7 +5,7 @@
  * Keyed-list motion. Use only on items with stable keys: appearance,
  * disappearance, and placement all resolve through semantic roles.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable

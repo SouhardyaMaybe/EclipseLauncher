@@ -275,3 +275,18 @@ continue sincerely
 
 ## 2026-12-13 — Continue after account test import fix
 continue sincerely
+
+## 2026-12-13 — Take over after another agent's work
+kindly continue your work. for tge time you were gone, another agent worked for sometime. check what happened, what to do etc.
+
+## 2026-12-13 — UX and animation principles pass
+design tips for better ui/ux:          1. pulse to confirm: dont just say saved, copied, done, etc. make them actually feel it.        2. expand the same element: dont swap a element instead grow them with smooth animation so users eye never loses it.         3. crossfade icons with a blur: a hard swap looks like a glitch but a blur looks like a morph.         4. rubber band past the edge: hard stop feels broken, resistance feels real.          5. stage the focus: if everything is loud, nothing is. dim the rest.      6. fitts law, hicks law, doherty thresold.                              principles of ux & animations:       1. squash & stretch         2. anticipation wind up       3. staging the focus      4. pose to pose     5. follow through        6. slow in & slow out       7. moving in archs       8. secondary action      9. snappy timing       10. exaggerated feedback       11. solid drawing in 3d      12. overall appeal     13. fitts's law        14. hick's law       15. Miller's law      16. Doherty thresold      17. Postel's law          18. Jacob's Law          19. frequency of use          20. progress indicators       21. skeleton transition: let placeholders fade into real content instead of dissappearing in a flash           22. elastic overscroll: at the end and the biggining of a list, give it a little resistance then let it spring back           23. particle feedback          24. empty states: when the last item dissappears let the empty state take its place naturally.
+
+## 2026-12-13 — Continue after context checkpoint
+continue
+
+## 2026-12-13 — Continue during UX runtime corrections
+continue
+
+## 2026-12-13 — Continue rubber-band implementation
+continue

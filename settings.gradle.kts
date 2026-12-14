@@ -14,5 +14,6 @@ dependencyResolutionManagement {
 }
 rootProject.name = "EclipseLauncher"
 include(":app")
+include(":motion")
 include(":pose-math")
 include(":skinwalker")

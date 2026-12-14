@@ -79,10 +79,10 @@ import me.shadow.eclipselauncher.data.VersionOption
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
-import me.shadow.eclipselauncher.ui.motion.EnterExitRole
-import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
-import me.shadow.eclipselauncher.ui.motion.MotionRole
-import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.motion.EnterExitRole
+import me.shadow.eclipselauncher.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.motion.MotionRole
+import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.ui.state.hasVersionList
 import me.shadow.eclipselauncher.ui.state.rememberLoaderPickerState
 

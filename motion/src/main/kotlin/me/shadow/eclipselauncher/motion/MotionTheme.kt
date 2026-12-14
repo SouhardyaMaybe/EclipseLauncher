@@ -5,7 +5,7 @@
  * App, subtree, and per-call motion configuration. The Material 3 scheme is
  * stored directly; no speculative duration/easing accessors are invented.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.material3.MotionScheme

@@ -6,7 +6,7 @@
  * composition; draw lambdas only read the latest value and never invoke
  * composable functions or allocate animation specs per frame.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D

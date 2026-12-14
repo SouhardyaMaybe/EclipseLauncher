@@ -6,7 +6,7 @@
  * navigation tests. Forward pushes cover from the right; pops restore from
  * the left. Reduced motion resolves to the same semantic state immediately.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform

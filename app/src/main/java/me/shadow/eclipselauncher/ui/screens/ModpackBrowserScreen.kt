@@ -106,10 +106,10 @@ import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.ui.components.FilterOption
 import me.shadow.eclipselauncher.ui.components.ModpackFilter
 import me.shadow.eclipselauncher.ui.components.loaderDisplayName
-import me.shadow.eclipselauncher.ui.motion.EnterExitRole
-import me.shadow.eclipselauncher.ui.motion.MotionAnimatedVisibility
-import me.shadow.eclipselauncher.ui.motion.MotionRole
-import me.shadow.eclipselauncher.ui.motion.motionSpec
+import me.shadow.eclipselauncher.motion.EnterExitRole
+import me.shadow.eclipselauncher.motion.MotionAnimatedVisibility
+import me.shadow.eclipselauncher.motion.MotionRole
+import me.shadow.eclipselauncher.motion.motionSpec
 
 /** Compact filter header; tapping opens a modal chooser. */
 @Composable

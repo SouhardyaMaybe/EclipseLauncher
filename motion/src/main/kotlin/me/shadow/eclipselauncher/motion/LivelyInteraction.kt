@@ -7,7 +7,7 @@
  * Timer/cancel semantics live in HoldHoverStateMachine; this file only wires
  * Compose interactions, the frame clock, animation, and drawing.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D

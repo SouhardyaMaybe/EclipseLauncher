@@ -28,9 +28,9 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.ThemeMode
-import me.shadow.eclipselauncher.ui.motion.rememberLivelyIndication
-import me.shadow.eclipselauncher.ui.motion.MotionTheme
-import me.shadow.eclipselauncher.ui.motion.rememberReducedMotion
+import me.shadow.eclipselauncher.motion.rememberLivelyIndication
+import me.shadow.eclipselauncher.motion.MotionTheme
+import me.shadow.eclipselauncher.motion.rememberReducedMotion
 
 /**
  * Geist — Vercel's minimal grotesque (OFL 1.1) — is the whole UI's face. It

@@ -6,7 +6,7 @@
  * positions: the selected segment (animated) and the direct drag delta. They
  * are never combined as `new selected index + stale drag offset`.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D

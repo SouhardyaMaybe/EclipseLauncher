@@ -35,9 +35,10 @@ tasks.withType<Test>().configureEach {
 
 // Keep animation specs centralized. A genuinely exceptional hard-coded spec
 // must carry a nearby @MotionOverride(reason = "...") annotation.
+// The :motion module is the library and is allowed to define raw specs.
 tasks.register("checkMotionSpecs") {
     group = "verification"
-    description = "Rejects raw animation specs outside ui/motion without a documented override."
+    description = "Rejects raw animation specs outside :motion module without a documented override."
     val kotlinFiles = layout.projectDirectory.dir("src/main/java").asFileTree.matching {
         include("**/*.kt")
     }
@@ -45,7 +46,6 @@ tasks.register("checkMotionSpecs") {
         val rawSpec = Regex("""\b(?:tween|spring|keyframes|infiniteRepeatable)\s*\(""")
         val violations = mutableListOf<String>()
         kotlinFiles.forEach { file ->
-            if (file.invariantSeparatorsPath.contains("/ui/motion/")) return@forEach
             val lines = file.readLines()
             lines.forEachIndexed { index, line ->
                 if (!rawSpec.containsMatchIn(line)) return@forEachIndexed
@@ -57,7 +57,7 @@ tasks.register("checkMotionSpecs") {
         }
         if (violations.isNotEmpty()) {
             throw GradleException(
-                "Raw animation specs outside ui/motion require @MotionOverride:\n" +
+                "Raw animation specs outside :motion module require @MotionOverride:\n" +
                     violations.joinToString("\n"),
             )
         }
@@ -165,6 +165,7 @@ kotlin {
 dependencies {
     implementation(project(":pose-math"))
     implementation(project(":skinwalker"))
+    implementation(project(":motion"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

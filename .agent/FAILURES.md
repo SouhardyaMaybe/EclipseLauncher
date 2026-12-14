@@ -1,5 +1,50 @@
 # FAILURES
 
+## 2026-12-13 — Home test helper positional compatibility (CI 49134561996, UX5 strike 1)
+- Error signature: four `showHomeScreen(tasks)` calls report `MutableState<List<LauncherTask>>` where `AccountState` was expected.
+- What tried: inserted the new optional `accountState` parameter before the existing first `tasks` parameter.
+- Why failed: named caret setup compiled, but existing positional helper calls changed meaning. Production and debug assembly passed; only test compilation failed.
+- Result: append `accountState` after all original helper parameters, preserving the original positional signature. No assertions or production code change.
+
+## 2026-12-13 — Rubber-band modifier default composition (CI 49129068664, UX4 strike 1)
+- Error signature: `RubberBandMotion.kt:117 Functions which invoke @Composable functions must be marked ...`; line 118 flags the default `rememberRubberBandState()` call.
+- What tried: gave the non-composable `Modifier.rubberBandOverscroll` function a composable state default.
+- Why failed: `composed` makes its lambda composable, not the enclosing function or its default-parameter expressions. Both production jobs stopped at that same declaration before test compilation.
+- Result: follow the existing `disclosureRotation` pattern: a no-arg `composed` convenience overload remembers state inside its composable lambda and delegates to a state-taking overload. Call sites, math, gesture handling, and tests remain unchanged.
+
+## 2026-12-13 — Fixed-time UX transition assertions (CI 49119628933, runtime strike 2)
+- Error signatures: icon outgoing count `expected 1 but was 0` at the fixed 50ms check; Home old-instance text still existed when the condition saw the empty state.
+- What tried: kept a fixed `advanceTimeBy(50)` for the intermediate icon state and used only `emptyTextCount == 1` as the Home completion condition after fixing the production snapshot/zero-alpha issues.
+- Why failed: effect startup does not owe the test an outgoing layer at an arbitrary 50ms boundary, and Crossfade intentionally has both destination and outgoing content during the transition. The production NPE, header bounds, and reduced-motion failures are resolved; these are incomplete test conditions.
+- Approaches considered: (1) adjust fixed delays again—rejected as the same failed guessing approach; (2) advance the existing controlled clock until all relevant Compose-state conditions hold, then retain the same assertions; (3) enable autoAdvance and wait for idle—rejected for the icon because it skips the required intermediate two-layer state.
+- Chosen: approach 2. Icon intermediate condition requires outgoing + target + destination semantics; Home completion requires empty destination + absent old instance. Official `MainTestClock.advanceTimeUntil` documentation confirms frame-by-frame advancement for Compose-state conditions. No production or timeout changes.
+
+## 2026-12-13 — UX runtime state and semantics (CI 49114607954, new runtime category, strike 1)
+- Error signatures: Home `selected!!` NPE at `HomeScreen.kt:267`; icon target layer count was zero at progress zero; reduced-motion still showed the old description after one manually advanced frame; header 48dp bounds assertion measured the icon child.
+- Evidence: downloaded HTML report `ouS2YU5JnYY/-6HShF7N6bU.html` (`expected 1 but was 0`), `_TsAXsSL4l4.html` (old target semantics), `knfKu3KLwBg/_lyQ22Rh04E.html` (Crossfade NPE stack), and the header assertion stack. Test compilation itself succeeded, so this is a new behavioral category rather than another source-compile attempt.
+- Root causes: Boolean crossfades read live nullable account/selection state from outgoing branches; the icon target was not composed at progress zero; one frame did not guarantee the effect had settled; unmerged semantics expose the 24dp Icon rather than its 48dp IconButton parent.
+- Result plan: crossfade immutable account/selection snapshots, always compose the target icon with alpha clamped by progress, wait on destination/outgoing state under the controlled clock, and query merged button bounds. No harness migration, timeout increase, assertion removal, or `!!` restoration.
+
+## 2026-12-13 — UX test-source compilation (CI 49112487046, strike 2)
+- Error signatures: unresolved `assertCountEquals`, unresolved `DpRect.width`, and `CreateInstanceContentTest.kt:38:91 Expecting ')'`.
+- What tried: the production import correction plus new icon-layer assertions and bounds/content tests used Compose convenience extensions from memory; one nested `result.complete` call was under-closed.
+- Why failed: Kotlin extension functions need their exact imports, `DpRect.width` is an extension rather than a member, and the success fixture needs four closing parentheses. Production/debug assembly passed; test compilation did not run.
+- Approaches considered: (1) add the verified `assertCountEquals` and `width` imports and fix the parenthesis—idiomatic but repeats the extension-import-dependent approach; (2) use the existing tag-count helper with JUnit `assertEquals` and compute bounds from verified `DpRect` edges, with a multiline fixture—same assertions, no new Compose convenience-extension dependency; (3) roll back the new tests and rebuild only pure tests—rejected because it discards useful wiring coverage and causes more churn.
+- Chosen: approach 2, a different kind of correction that removes the version-sensitive convenience calls instead of adding more imports. Evidence: official `DpRect` docs and resolved 1.12.1 `DpRect`/`AssertionsKt` bytecode confirm edges and extension status. No endpoint, clock, timeout, or production behavior changes.
+
+## 2026-12-13 — Success checkmark translation import (CI 49105276973, strike 1)
+- Error signature: `MotionFeedback.kt:20:47 Unresolved reference 'withTranslation'`.
+- What tried: used `androidx.compose.ui.graphics.drawscope.withTranslation` to center the larger success canvas.
+- Why failed: that API is unavailable in the resolved Compose version; no production code could compile.
+- Result: remove the API dependency and use explicit +6dp coordinates for the checkmark. Particle/pulse behavior is unchanged. No test or timing changes.
+
+## 2026-12-13 — Repeated Compose v2 harness regressions require a different approach
+- Error signature: latest CI 49093123079 still has the same two emote `AppNotIdleException` and three gesture `ComposeTimeoutException` failures after many clock/timeout edits.
+- What tried: v2 imports, `scheduler.runCurrent`, manual frames, longer timeouts, and `autoAdvance` changes. Some attempts also duplicated SkinCustomizationDialogTest functions.
+- Why this is not working: the v2 migration changed the harness execution model for tests containing a continuously animated player and gesture animations. Isolated timing edits do not reproduce the last green v1 environment and have caused source churn.
+- New approaches considered: (1) continue tuning v2 timing, rejected because it repeats the failing approach; (2) maintain mixed v1/v2 tests, rejected as unnecessary inconsistency; (3) restore all test sources to the last green `2346228` boundary while preserving production/docs and two unrelated assertion cleanups.
+- Chosen: approach 3. Evidence: CI 49080664241 is green at exactly that source state. This is a harness rollback, not production rollback, deleted assertions, or longer-timeout masking.
+
 ## 2026-12-13 — Compose v2 manual-clock and continuous-animation failures (CI 49081206296, strike 1)
 - Error signatures: two `AppNotIdleException` emote tests and three `ComposeTimeoutException` swipe/segmented tests after the v2 import migration.
 - What tried: direct v1-to-v2 import replacement without adding manual synchronization to the five timing-sensitive paths.

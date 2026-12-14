@@ -45,10 +45,10 @@ import me.shadow.eclipselauncher.data.offlineUuid
 import me.shadow.eclipselauncher.ui.components.AddAccountGate
 import me.shadow.eclipselauncher.ui.components.TasksDialog
 import me.shadow.eclipselauncher.ui.components.loaderNameString
-import me.shadow.eclipselauncher.ui.motion.MotionSuccessToast
-import me.shadow.eclipselauncher.ui.motion.forwardMotionTransform
-import me.shadow.eclipselauncher.ui.motion.popMotionTransform
-import me.shadow.eclipselauncher.ui.motion.rememberMotionNavigationSpecs
+import me.shadow.eclipselauncher.motion.MotionSuccessToast
+import me.shadow.eclipselauncher.motion.forwardMotionTransform
+import me.shadow.eclipselauncher.motion.popMotionTransform
+import me.shadow.eclipselauncher.motion.rememberMotionNavigationSpecs
 import me.shadow.eclipselauncher.ui.screens.AccountsScreen
 import me.shadow.eclipselauncher.ui.screens.CreateInstanceScreen
 import me.shadow.eclipselauncher.ui.screens.HomeScreen

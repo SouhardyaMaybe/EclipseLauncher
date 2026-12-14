@@ -2,7 +2,7 @@
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import android.os.Build
 import androidx.compose.animation.core.Animatable

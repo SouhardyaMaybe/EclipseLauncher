@@ -125,7 +125,7 @@ import me.shadow.eclipselauncher.ui.components.SectionHeader
 import me.shadow.eclipselauncher.ui.components.SingleChoiceDialog
 import me.shadow.eclipselauncher.ui.components.SliderPreference
 import me.shadow.eclipselauncher.ui.components.TextFieldDialog
-import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
+import me.shadow.eclipselauncher.motion.MotionCrossfade
 
 /**
  * The five preference pages behind the settings root. Public (not private)

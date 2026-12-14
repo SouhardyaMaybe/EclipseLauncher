@@ -5,7 +5,7 @@
  * Pure Kotlin hold-to-hover state machine. Time is supplied by the caller so
  * JVM tests and Compose's frame clock share exactly the same transitions.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 /** Semantic outcome of one input/state transition. */
 enum class HoldHoverEvent {

@@ -1,5 +1,63 @@
 # LOG
 
+## 2026-12-13 — Focused UX pass final green
+- Final CI 49136345149 is GREEN at `543e998`: Lint & Test (including `:app:checkMotionSpecs`) and Assemble Debug APK succeeded; release AAB is skipped on `wsp` as configured. Debug APK artifact: 16685990662.
+- Final diff from `e0dbbdd` contains only the intended motion/screen sources, focused tests, and `docs/MOTION.md`; `git diff --check` is clean. `origin/wsp` matches HEAD and `origin/main` remains `84c49194`. Local `.agent` modifications and untracked design notes were not committed.
+- Verified by CI: success endpoints/opt-out haptic/disposal, icon transition and reduced/blur policy, version loading/error content, Home empty-state snapshots and 48dp targets, rubber-band math/top/bottom/release/reduced/disposal. UNVERIFIED: physical haptic strength, exact visual appearance, animation smoothness, and touch feel on the user's phone.
+
+## 2026-12-13 — UX helper compatibility self-check
+- Is this attempt different from every entry in FAILURES.md? Yes: it restores source compatibility by parameter ordering rather than editing four call sites or changing test behavior. Evidence: the compiler identifies only the original positional `tasks` calls, and the new caret call names `accountState` explicitly.
+
+## 2026-12-13 — Final UX audit implementation
+- Added `hapticEnabled` opt-out with a controlled-clock test, extracted pure API/reduced-motion blur policy with boundary tests, and added merged 48dp width/height assertions for Home settings and the account caret (including opening the real switcher).
+- `docs/MOTION.md` now records the implemented feedback/icon/content/rubber-band patterns and the Fitts/Hicks/Miller/Doherty/Postel/Jacob/frequency/focus/progress/3D audit. No additional controls, dialogs, renderer changes, or animation systems were introduced.
+
+## 2026-12-13 — Rubber-band green and final audit boundary
+- CI 49130540145 is GREEN at `5e83da2`: tests, motion-spec check, and debug assembly passed. UX4 complete. Final batch is limited to haptic opt-out, API blur-policy coverage, 48dp semantics assertions, and documentation; no further motion/layout expansion.
+
+## 2026-12-13 — Rubber-band compile self-check
+- Is this attempt different from every entry in FAILURES.md? Yes: it moves composition into the existing convenience-overload pattern instead of adding another default expression or changing behavior. Evidence: `MotionModifiers.kt:84-89` already compiles the same `composed { ...remember... }` structure.
+
+## 2026-12-13 — Rubber-band implementation
+- Added `RubberBandMotion.kt`: pure diminishing-resistance and reverse-relaxation math, shared `RubberBandState`, nested-scroll handling only for `UserInput`, bounded translation, role-based release, and composition-scope cancellation. `MotionTokens.kt` owns the 72dp cap and resistance.
+- Applied the modifier only to the CreateInstance version list and Home instance dropdown, with local null overscroll factories. Added pure math plus top/bottom gestures, reduced-motion release, and disposal tests in `RubberBandMotionTest.kt`; no local build was run.
+
+## 2026-12-13 — First UX batch green and rubber-band boundary
+- CI 49121660582 is GREEN at `d2ba4f6`; unit tests, motion-spec check, and debug assembly passed. The Compose v1 harness remains unchanged. The Home NPE was fixed by state snapshots, not by removing the transition assertion.
+- UX4 starts from that green boundary. Design evidence: official nested-scroll phases, AndroidX relaxation/release sample, and resolved Foundation 1.12.1 `LocalOverscrollFactory`. Only the Home instance dropdown and CreateInstance version list receive the shared modifier; platform overscroll is disabled locally to avoid double effects.
+
+## 2026-12-13 — UX transition condition self-check
+- Is this attempt different from every entry in FAILURES.md? Yes: it removes arbitrary intermediate delays rather than tuning them and waits on complete visible semantics/state conditions. Evidence: official `advanceTimeUntil` guidance and the two failure lines show exactly which condition was incomplete.
+
+## 2026-12-13 — UX runtime state self-check
+- Is this attempt different from every entry in FAILURES.md? Yes: it fixes snapshot ownership and zero-progress composition rather than changing imports, clocks, or test expectations. Evidence: the downloaded NPE stack enters the outgoing Crossfade branch with null selection, and the icon report shows a missing target tag while progress is zero.
+
+## 2026-12-13 — UX test compile recovery self-check
+- Is this attempt different from every entry in FAILURES.md? Yes: rather than adding another extension import or changing an API call, it removes the new convenience-extension assertions and uses existing JUnit/tag-count state plus DpRect edge arithmetic. Evidence: resolved 1.12.1 bytecode and official docs verify those primitives; the fixture syntax is expanded to make every delimiter explicit.
+
+## 2026-12-13 — UX batch compile self-check
+- Is this attempt different from FAILURES.md? Yes: it removes the unavailable translation API rather than adding another wrapper or changing visuals. Evidence: the checkmark's original coordinates can be offset directly by the same 6dp.
+- Removed the obsolete drawing-scope brace, added the missing Home test `dp` import, and made the outgoing morph icon decorative while tests count visual layers by tags. The accessibility tree now exposes only the destination action; no production timing or assertion endpoint was weakened.
+- No local Gradle was run. Verification remains GitHub Actions only.
+
+## 2026-12-13 — Final green handoff
+- Final CI 49095076110 is GREEN at `e0dbbdd`: Lint & Test and Assemble Debug APK succeeded; release AAB is skipped on wsp. `origin/wsp` matches HEAD; `origin/main` remains `84c49194`.
+- Final debug APK artifact will be linked in the report. Worktree has only local `.agent` notes modifications/untracked notes, no production diffs. W0-W8 complete. Phone visual/performance verification remains explicitly UNVERIFIED.
+
+## 2026-12-13 — Green harness rollback and final scope cleanup
+- CI 49094341930 is GREEN at `c4d92c4`, proving the restored last-green test environment works without production rollback. Debug APK artifact 16667627952; test reports 16668221131.
+- Removed agent-only `.agent/WSP_DESIGN.md` from version control (kept locally) in `e0dbbdd`; final CI 49095076110 is running at that commit. Unrelated icon-work and fix_test.py were already removed in `c4d92c4`.
+- W6 and W7 are complete. W8 is limited to final run/artifact verification, branch check, and claims. No further source changes are planned.
+
+## 2026-12-13 — Recovery decision after latest red CI
+- Latest CI 49093123079 fails the same five v2-sensitive tests; debug APK assembles but is not a green handoff. No new source changes exist after `ce3eb0a`.
+- The diff also shows accidental inclusion of `.agent/icons-task/`, `.icon-work/`, and `fix_test.py` in `ce3eb0a`; these were unrelated/untracked at task start and will be removed from version control.
+- Next attempt is different in kind: restore `app/src/test` to the last green `2346228`, reapply only MediaStorageCapeTest storedName and MicrosoftAuthTest description cleanups, and update docs to stop claiming a completed v2 migration. No production source rollback.
+
+## 2026-12-13 — Take-over after repeated v2 harness failures
+- Re-read GOAL/PLAN/FAILURES and inspected local/remote history. `wsp` and `origin/wsp` are both at `ce3eb0a`; working tree has no source modifications. Latest CI 49093123079 is red. Last known green boundary before Compose v2 migration is `2346228` (CI 49080664241).
+- Current recovery rule: compare v2-era diffs against the last green boundary and preserve production/docs/other agent work. Do not keep tweaking clocks/timeouts or rewrite whole test files again.
+
 ## 2026-12-13 — Compose v2 synchronization self-check
 - Is this attempt different from FAILURES.md? Yes: it addresses scheduler execution and continuous animation rather than changing test expectations or production timing. Evidence: official migrate-v2 guide explicitly recommends scheduler.runCurrent for paused clocks and waitForIdle is unsuitable for a continuously animated player.
 

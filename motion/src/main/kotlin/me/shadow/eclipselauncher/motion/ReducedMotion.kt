@@ -5,7 +5,7 @@
  * System reduced-motion resolution. Direct manipulation remains direct;
  * finite spatial/state animations resolve to SnapSpec through MotionSpecs.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import android.provider.Settings
 import androidx.compose.runtime.Composable

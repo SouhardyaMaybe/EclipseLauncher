@@ -86,3 +86,19 @@ This section supersedes the earlier instruction to keep `main` unchanged. Delive
 - Blanket `catch`/`runCatching` error suppression, arbitrary renames, cosmetic churn without a naming/structure rule, speculative dependency upgrades, or deleting code without reference/generated-entry-point/DI/reflection evidence.
 - Migrating native Toasts, generic Dialog containers, hand-built clickable shells, or replacing mod-loader brand icons unless required for a specifically reported contrast/loading defect; prior behavior and feature guarantees remain unless this request changes them.
 - Artificial delays, fake progress, reduced-motion regressions, or weakening tests to obtain green CI.
+
+## 2026-12-13 UX/motion principles pass
+Apply the user's animation principles as one coherent shared-component pass on `wsp`, preserving the last green test harness and all existing product behavior.
+
+### IN SCOPE
+- Success feedback users can perceive: a brief pulse, optional haptic, and finite particles for existing success confirmations.
+- Continuity: expand existing elements rather than replacing them, natural skeleton-to-content and last-item-to-empty-state transitions.
+- Vector-icon morphs using a short crossfade/blur where the platform supports it, with reduced-motion and compatibility fallbacks; preserve brand bitmaps.
+- One reusable edge-resistance/rubber-band behavior for real list boundaries, including release settling and reduced-motion handling.
+- Focus staging through existing scrims/dimming, and an audit of touch targets, choice count, timing, familiar navigation, and progress semantics.
+- Controlled-clock and pure state tests through GitHub Actions only; document which principles are intentionally satisfied by existing layout/rendering rather than new animation.
+
+### OUT OF SCOPE
+- Animating every control, decorative infinite effects, fake loading progress, delaying actions, hiding state behind animation, or changing the existing 3D renderer/draw order.
+- Generic Dialog/native Toast migrations, brand icon recoloring, dependency upgrades, screenshots, emulator work, local Gradle, test-count reporting, or claims about the user's phone.
+- Reopening the Compose v2 harness migration or changing `main`; all new work stays on `wsp`.

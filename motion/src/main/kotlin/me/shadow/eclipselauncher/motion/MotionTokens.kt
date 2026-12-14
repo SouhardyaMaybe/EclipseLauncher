@@ -5,7 +5,7 @@
  * Central motion vocabulary. Material 3's real MotionScheme supplies the
  * component specs; these tokens cover semantic roles and values it does not.
  */
-package me.shadow.eclipselauncher.ui.motion
+package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing

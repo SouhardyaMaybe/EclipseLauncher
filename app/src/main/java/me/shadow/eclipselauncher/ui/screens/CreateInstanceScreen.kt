@@ -85,10 +85,10 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.McVersion
 import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
-import me.shadow.eclipselauncher.ui.motion.MotionCrossfade
-import me.shadow.eclipselauncher.ui.motion.MotionRole
-import me.shadow.eclipselauncher.ui.motion.motionSpec
-import me.shadow.eclipselauncher.ui.motion.rubberBandOverscroll
+import me.shadow.eclipselauncher.motion.MotionCrossfade
+import me.shadow.eclipselauncher.motion.MotionRole
+import me.shadow.eclipselauncher.motion.motionSpec
+import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.state.rememberVersionListState
 
 /** Filter chips: Releases / Snapshots / Old Betas / Old Alphas. */

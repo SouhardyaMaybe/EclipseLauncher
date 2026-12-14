@@ -11,6 +11,8 @@
 - `collectAsStateWithLifecycle` requires lifecycle-runtime-compose; app uses `collectAsState` instead.
 - `Text(text = nullable)` fails; use `.orEmpty()`.
 - Icons: `Icons.Default.*` need `import androidx.compose.material.icons.filled.*` (extended artifact).
+- `Modifier.composed` makes only its lambda composable. Remember state inside that lambda (or a separate convenience overload), never in the enclosing function's default-parameter expression.
+- Compose test convenience assertions such as `assertCountEquals` and `DpRect.width`/`height` are extension imports. Basic JUnit counts and `DpRect` edge arithmetic avoid that dependency when the extra import is not useful.
 
 ## CI
 - Only verification path: GitHub Actions (`gradle lint`, `gradle testDebugUnitTest`, `gradle assembleDebug`, `gradle bundleRelease`).
