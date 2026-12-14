@@ -165,7 +165,7 @@ kotlin {
 dependencies {
     implementation(project(":pose-math"))
     implementation(project(":skinwalker"))
-    implementation(project(":motion"))
+    api(project(":motion"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
