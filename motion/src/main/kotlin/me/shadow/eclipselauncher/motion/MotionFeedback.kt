@@ -120,7 +120,6 @@ fun MotionSuccessToast(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SuccessCheckmark(state: MotionSuccessState) {
     val color = MaterialTheme.colorScheme.primary

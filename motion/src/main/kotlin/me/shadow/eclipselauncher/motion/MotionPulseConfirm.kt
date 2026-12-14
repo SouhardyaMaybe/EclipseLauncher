@@ -124,7 +124,6 @@ fun MotionPulseConfirm(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PulseConfirmCheckmark(state: MotionPulseConfirmState) {
     val color = MaterialTheme.colorScheme.primary
