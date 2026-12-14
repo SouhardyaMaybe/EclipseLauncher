@@ -57,7 +57,6 @@ fun rememberMotionTooltipState(visible: Boolean): MotionTooltipState {
  * Tooltip with fade + scale from anchor.
  * Place inside a Popup or anchored Box.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionTooltip(
     text: String,

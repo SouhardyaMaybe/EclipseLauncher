@@ -50,7 +50,6 @@ fun rememberMotionSegmentedIndicatorState(initialIndex: Int = 0): MotionSegmente
     return remember(animatable) { MotionSegmentedIndicatorState(animatable) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionSegmentedControl(
     selectedIndex: Int,
