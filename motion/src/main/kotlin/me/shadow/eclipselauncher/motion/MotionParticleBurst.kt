@@ -121,7 +121,7 @@ fun MotionParticleBurst(
 @Composable
 fun ParticleBurst(
     trigger: Boolean,
-    onComplete: () -> androidx.compose.ui.Unit = {},
+    onComplete: () -> Unit = {},
     color: androidx.compose.ui.graphics.Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
 ) {
     val state = rememberMotionParticleBurstState(trigger)

@@ -11,7 +11,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.VectorConverters
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -31,7 +30,7 @@ import kotlin.math.max
 @Stable
 class MotionSharedElementState internal constructor(
     internal val progressAnimatable: Animatable<Float, AnimationVector1D>,
-    internal val boundsAnimatable: Animatable<Rect, VectorConverters.RectToVector>,
+    internal val boundsAnimatable: Animatable<Rect, androidx.compose.animation.core.VectorConverters.RectToVector>,
 ) {
     val progress: Float get() = progressAnimatable.value
     val bounds: Rect get() = boundsAnimatable.value
@@ -85,24 +84,24 @@ fun Modifier.motionSharedElement(
     .then(
         Modifier
             .size(bounds.width.toDp(), bounds.height.toDp())
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .clip(RectangleShape(12.dp))
     )
     .then(
-        androidx.compose.ui.Modifier
+        Modifier
             .graphicsLayer {
                 // Crossfade content
                 this.alpha = progress
             }
             .then(
-                androidx.compose.foundation.layout.Box(
-                    modifier = androidx.compose.ui.Modifier
+                Box(
+                    modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { this.alpha = 1f - progress }
                 ) { startContent() }
             )
             .then(
-                androidx.compose.foundation.layout.Box(
-                    modifier = androidx.compose.ui.Modifier
+                Box(
+                    modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { this.alpha = progress }
                 ) { endContent() }

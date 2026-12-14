@@ -13,12 +13,14 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.sqrt
 
@@ -73,7 +75,7 @@ fun Modifier.motionExpand(
  * Spring spec for expand with overshoot (anticipation + settle).
  * Squash-stretch feel: slight overshoot past 1.0 then settle.
  */
-internal val MotionExpandSpring = spring(
+internal val MotionExpandSpring: androidx.compose.animation.core.SpringSpec<Float> = spring(
     dampingRatio = 0.85f,  // Slightly underdamped for life
     stiffness = 1800f,     // Snappy but not stiff
 )

@@ -10,12 +10,18 @@ package me.shadow.eclipselauncher.motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +30,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.StrokeCap
+import androidx.compose.ui.graphics.drawscope.drawArc
+import androidx.compose.ui.graphics.drawscope.drawCircle
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.min
 
 @Stable
 class MotionProgressState internal constructor(
@@ -105,7 +119,7 @@ fun MotionProgress(
         modifier = modifier
             .fillMaxWidth()
             .height(trackHeightDp.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(trackHeightDp.dp / 2)),
+            .clip(RoundedCornerShape(trackHeightDp.dp / 2)),
     ) {
         // Track
         Box(
@@ -126,7 +140,7 @@ fun MotionProgress(
                         translationX = (-0.5f + progress * 2f) * this.size.width
                     }
                     .background(indicatorColor)
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(trackHeightDp.dp / 2)),
+                    .clip(RoundedCornerShape(trackHeightDp.dp / 2)),
             )
         } else {
             // Determinate progress bar
@@ -135,7 +149,7 @@ fun MotionProgress(
                     .width(state.progress * 100f.dp)
                     .fillMaxHeight()
                     .background(indicatorColor)
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(trackHeightDp.dp / 2)),
+                    .clip(RoundedCornerShape(trackHeightDp.dp / 2)),
             )
         }
     }
@@ -171,7 +185,7 @@ fun MotionCircularProgress(
         90f + state.progress * 360f
     }
 
-    androidx.compose.foundation.Canvas(
+    Canvas(
         modifier = modifier,
         onDraw = {
             val size = this.size
@@ -183,22 +197,23 @@ fun MotionCircularProgress(
                 color = trackColor,
                 center = center,
                 radius = radius,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidthDp.toPx()),
+                style = Stroke(strokeWidthDp.toPx()),
             )
 
             // Indicator
+            val indicatorSweep = if (isIndeterminate) {
+                if (sweepAngle > 300f) 300f else sweepAngle
+            } else {
+                sweepAngle - 90f
+            }
             drawArc(
                 color = indicatorColor,
                 startAngle = -90f,
-                sweepAngle = if (isIndeterminate) {
-                    if (sweepAngle > 300f) 300f else sweepAngle
-                } else {
-                    sweepAngle - 90f
-                },
+                sweepAngle = indicatorSweep,
                 useCenter = false,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                style = Stroke(
                     width = strokeWidthDp.toPx(),
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    cap = StrokeCap.Round,
                 ),
                 center = center,
                 radius = radius,

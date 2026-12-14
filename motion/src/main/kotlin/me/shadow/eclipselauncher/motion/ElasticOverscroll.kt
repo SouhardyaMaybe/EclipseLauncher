@@ -170,7 +170,7 @@ fun Modifier.elasticOverscroll(state: ElasticOverscrollState): Modifier = compos
 }
 
 /** Bouncy spring for elastic snap-back. */
-internal val ElasticSettleSpring = spring(
+internal val ElasticSettleSpring: androidx.compose.animation.core.SpringSpec<Float> = spring(
     dampingRatio = 0.65f,  // Underdamped for bounce
     stiffness = 1500f,
 )
