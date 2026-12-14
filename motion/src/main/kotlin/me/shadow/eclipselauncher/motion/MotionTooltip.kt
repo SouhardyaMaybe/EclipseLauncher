@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Stable
-class MotionTooltipState internal constructor(
-    internal val animatable: Animatable<Float, AnimationVector1D>,
+class MotionTooltipState(
+    val animatable: Animatable<Float, AnimationVector1D>,
 ) {
     val progress: Float get() = animatable.value
     val isRunning: Boolean get() = animatable.isRunning

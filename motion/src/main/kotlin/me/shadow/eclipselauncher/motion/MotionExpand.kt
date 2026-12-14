@@ -23,8 +23,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.sqrt
 
 @Stable
-class MotionExpandState internal constructor(
-    internal val animatable: Animatable<Float, AnimationVector1D>,
+class MotionExpandState(
+    val animatable: Animatable<Float, AnimationVector1D>,
 ) {
     val scale: Float get() = animatable.value
     val isRunning: Boolean get() = animatable.isRunning

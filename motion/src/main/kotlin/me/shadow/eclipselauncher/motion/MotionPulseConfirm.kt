@@ -42,7 +42,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Stable
-class MotionPulseConfirmState internal constructor(
+class MotionPulseConfirmState(
     val animatable: Animatable<Float, AnimationVector1D>,
 ) {
     val progress: Float get() = animatable.value
