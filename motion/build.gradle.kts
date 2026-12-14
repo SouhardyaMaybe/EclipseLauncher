@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The :motion module IS the motion library, so raw animation specs are allowed here.
 // The :app module's checkMotionSpecs enforces the rule for app code.
+// Force rebuild: 2024-12-14
 tasks.register("checkMotionSpecs") {
     group = "verification"
     description = "Motion library module - raw animation specs are allowed (this IS the library)."
