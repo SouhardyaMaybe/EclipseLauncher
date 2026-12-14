@@ -38,26 +38,6 @@ object MotionSpecResolver {
                 durationMillis = theme.durations.themeSwitch,
                 easing = MotionEasing.standard,
             )
-            MotionRole.TOOLTIP -> tween(
-                durationMillis = theme.durations.tooltipShowMs,
-                easing = MotionEasing.easeOutFluent(3),
-            )
-            MotionRole.SHARED_ELEMENT -> tween(
-                durationMillis = theme.durations.sharedElementMs,
-                easing = MotionEasing.standard,
-            )
-            MotionRole.SKELETON -> tween(
-                durationMillis = theme.durations.skeletonMs,
-                easing = MotionEasing.easeOutFluent(3),
-            )
-            MotionRole.PARTICLE -> tween(
-                durationMillis = theme.durations.particleMs,
-                easing = MotionEasing.easeOutFluent(3),
-            )
-            MotionRole.EMPTY_STATE -> tween(
-                durationMillis = theme.durations.emptyStateMs,
-                easing = MotionEasing.standard,
-            )
         }
         val systemScale = if (theme.reduction == ReducedMotionStrategy.System) {
             animatorDurationScale
