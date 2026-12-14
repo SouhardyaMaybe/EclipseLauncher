@@ -5,6 +5,7 @@
  * Pulse confirmation feedback: scale pulse + checkmark + 6 radial particles + haptic.
  * Reduced motion: instant checkmark, no particles, haptic optional.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable

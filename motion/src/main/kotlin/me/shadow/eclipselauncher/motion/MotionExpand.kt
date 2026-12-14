@@ -5,6 +5,7 @@
  * Expand-in-place: grows the same element instead of swapping.
  * Uses EXPAND role with spring for natural feel.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable

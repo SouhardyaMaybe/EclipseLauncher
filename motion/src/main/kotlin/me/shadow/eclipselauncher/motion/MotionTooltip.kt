@@ -5,6 +5,7 @@
  * Tooltip: fade + scale from anchor. 150ms show, 100ms hide.
  * Positioned relative to anchor via Popup or BoxWithConstraints.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package me.shadow.eclipselauncher.motion
 
 import androidx.compose.animation.core.Animatable
