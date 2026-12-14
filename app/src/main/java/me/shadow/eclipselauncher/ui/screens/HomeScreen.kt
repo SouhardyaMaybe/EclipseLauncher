@@ -92,6 +92,8 @@ import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.motion.MotionCrossfade
+import me.shadow.eclipselauncher.motion.MotionExpand
+import me.shadow.eclipselauncher.motion.MotionTooltip
 import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
 import me.shadow.eclipselauncher.ui.components.AccountSwitcherDialog
@@ -101,6 +103,7 @@ import me.shadow.eclipselauncher.ui.components.LoaderIcon
 import me.shadow.eclipselauncher.ui.components.loaderName
 import me.shadow.eclipselauncher.motion.motionListItem
 import me.shadow.eclipselauncher.motion.motionPress
+import me.shadow.eclipselauncher.motion.MotionPulseConfirm
 import me.shadow.eclipselauncher.motion.rememberMotionPressState
 import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.theme.EclipseRadius
@@ -134,6 +137,9 @@ fun HomeScreen(
     LaunchedEffect(pendingSelectionId) {
         if (pendingSelectionId != null) selectedId = pendingSelectionId
     }
+    // Pulse confirm for successful instance creation
+    var instanceCreated by remember { mutableStateOf(false) }
+    val pulseConfirmState = rememberMotionPulseConfirmState(instanceCreated)
     val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
     val account = accountState.selected
 
@@ -179,29 +185,34 @@ fun HomeScreen(
                         icon = Icons.AutoMirrored.Filled.ListAlt,
                         contentDescription = stringResource(R.string.cd_tasks),
                         onClick = onOpenTasks,
+                        tooltipText = stringResource(R.string.cd_tasks),
                     )
                 }
                 HeaderButton(
                     icon = Icons.Filled.Dashboard,
                     contentDescription = stringResource(R.string.utils_content_manager),
                     onClick = onOpenContentManager,
+                    tooltipText = stringResource(R.string.utils_content_manager),
                 )
                 // File Manager: placeholder — does nothing until permissions/storage step
                 HeaderButton(
                     icon = Icons.Filled.Folder,
                     contentDescription = stringResource(R.string.utils_file_manager),
                     onClick = { /* TODO: wire in permissions/storage step */ },
+                    tooltipText = stringResource(R.string.utils_file_manager),
                 )
                 // Logs: placeholder — does nothing
                 HeaderButton(
                     icon = Icons.AutoMirrored.Filled.Article,
                     contentDescription = stringResource(R.string.utils_manage_logs),
                     onClick = { /* TODO: wire in logs step */ },
+                    tooltipText = stringResource(R.string.utils_manage_logs),
                 )
                 HeaderButton(
                     icon = Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.cd_nav_settings),
                     onClick = onOpenSettings,
+                    tooltipText = stringResource(R.string.cd_nav_settings),
                 )
             }
 
@@ -261,7 +272,10 @@ fun HomeScreen(
             ) { panelSelected ->
                 if (panelSelected == null) {
                     NoInstancesButton(
-                        onClick = onCreateInstance,
+                        onClick = {
+                            instanceCreated = true
+                            onCreateInstance()
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
@@ -270,7 +284,10 @@ fun HomeScreen(
                         selected = panelSelected,
                         media = media,
                         onSelect = { picked -> selectedId = picked.id },
-                        onCreate = onCreateInstance,
+                        onCreate = {
+                            instanceCreated = true
+                            onCreateInstance()
+                        },
                         onEdit = { onEditInstance(panelSelected) },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -308,6 +325,17 @@ fun HomeScreen(
         },
         onDismiss = { gateOpen = false },
     )
+
+    // Pulse confirm for successful instance creation
+    MotionPulseConfirm(
+        message = "Instance created",
+        visible = instanceCreated,
+        onDismiss = { instanceCreated = false },
+        state = pulseConfirmState,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(24.dp),
+    )
 }
 
 /** A top-right header icon that pushes its top-right corner on press. */
@@ -316,17 +344,44 @@ private fun HeaderButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
+    tooltipText: String? = null,
 ) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier.size(48.dp),
+    val tooltipVisible = tooltipText != null && tooltipText.isNotBlank()
+    var tooltipVisible by remember { mutableStateOf(false) }
+    val tooltipState = rememberMotionTooltipState(tooltipVisible)
+    
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = { tooltipVisible = true },
+                    onRelease = { tooltipVisible = false },
+                    onCancel = { tooltipVisible = false },
+                )
+            },
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp),
-        )
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        if (tooltipText != null) {
+            MotionTooltip(
+                text = tooltipText,
+                visible = tooltipVisible,
+                state = tooltipState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 56.dp),
+            )
+        }
     }
 }
 
@@ -362,10 +417,19 @@ private fun NametagPlate(
             maxLines = 1,
         )
         // The caret button: reacts (rotates) to the switcher opening/closing.
+        var caretTooltipVisible by remember { mutableStateOf(false) }
+        val caretTooltipState = rememberMotionTooltipState(caretTooltipVisible)
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onPress = { caretTooltipVisible = true },
+                        onRelease = { caretTooltipVisible = false },
+                        onCancel = { caretTooltipVisible = false },
+                    )
+                }
                 .clickable(onClick = onOpenSwitcher),
             contentAlignment = Alignment.Center,
         ) {
@@ -376,6 +440,14 @@ private fun NametagPlate(
                 modifier = Modifier
                     .size(28.dp)
                     .disclosureRotation(switcherOpen),
+            )
+            MotionTooltip(
+                text = stringResource(R.string.cd_switch_account),
+                visible = caretTooltipVisible,
+                state = caretTooltipState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 56.dp),
             )
         }
     }
@@ -665,11 +737,17 @@ private fun InstanceSwitcherDropdown(
                 ) {
                     items(instances, key = { it.id }) { instance ->
                         val isPicked = instance.id == selected.id
+                        var expanded by remember { mutableStateOf(false) }
+                        val expandState = rememberMotionExpandState(expanded)
                         Row(
                             modifier = motionListItem()
                                 .fillMaxWidth()
-                                .clickable { onSelect(instance) }
-                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                                .clickable { 
+                                    expanded = true
+                                    onSelect(instance) 
+                                }
+                                .padding(horizontal = 14.dp, vertical = 9.dp)
+                                .motionExpand(expandState),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             InstanceIcon(instance = instance, media = media, size = 30.dp)

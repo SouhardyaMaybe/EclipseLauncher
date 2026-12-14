@@ -19,8 +19,6 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,6 +84,8 @@ import me.shadow.eclipselauncher.data.McVersion
 import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.motion.MotionCrossfade
+import me.shadow.eclipselauncher.motion.MotionExpand
+import me.shadow.eclipselauncher.motion.MotionTooltip
 import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.motion.rubberBandOverscroll
@@ -254,46 +254,68 @@ private fun VersionFilterRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             VersionTabs.forEachIndexed { index, tab ->
-                FilterChip(
-                    selected = activeTab == index,
-                    onClick = { onTabClick(index) },
-                    label = {
-                        Text(
-                            text = stringResource(tab.titleRes),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    },
-                    leadingIcon = {
-                        AnimatedVisibility(
-                            visible = activeTab == index,
-                            enter = expandIn(
-                                animationSpec = motionSpec<IntSize>(MotionRole.EXPAND),
-                                expandFrom = Alignment.CenterStart,
-                            ) + fadeIn(motionSpec<Float>(MotionRole.COLOR)),
-                            exit = shrinkOut(
-                                animationSpec = motionSpec<IntSize>(MotionRole.COLLAPSE),
-                                shrinkTowards = Alignment.CenterStart,
-                            ) + fadeOut(motionSpec<Float>(MotionRole.EXIT)),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
+                val chipTooltipVisible = remember { mutableStateOf(false) }
+                val chipTooltipState = rememberMotionTooltipState(chipTooltipVisible.value)
+                Box(
+                    modifier = Modifier
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onPress = { chipTooltipVisible.value = true },
+                                onRelease = { chipTooltipVisible.value = false },
+                                onCancel = { chipTooltipVisible.value = false },
                             )
                         }
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
+                        .fillMaxSize(),
+                ) {
+                    FilterChip(
                         selected = activeTab == index,
-                    ),
-                )
+                        onClick = { onTabClick(index) },
+                        label = {
+                            Text(
+                                text = stringResource(tab.titleRes),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        },
+                        leadingIcon = {
+                            AnimatedVisibility(
+                                visible = activeTab == index,
+                                enter = expandIn(
+                                    animationSpec = motionSpec<IntSize>(MotionRole.EXPAND),
+                                    expandFrom = Alignment.CenterStart,
+                                ) + fadeIn(motionSpec<Float>(MotionRole.COLOR)),
+                                exit = shrinkOut(
+                                    animationSpec = motionSpec<IntSize>(MotionRole.COLLAPSE),
+                                    shrinkTowards = Alignment.CenterStart,
+                                ) + fadeOut(motionSpec<Float>(MotionRole.EXIT)),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            }
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = activeTab == index,
+                        ),
+                    )
+                    MotionTooltip(
+                        text = stringResource(tab.titleRes),
+                        visible = chipTooltipVisible.value,
+                        state = rememberMotionTooltipState(chipTooltipVisible.value),
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 56.dp),
+                    )
+                }
             }
         }
         HorizontalDivider(
@@ -306,7 +328,7 @@ private fun VersionFilterRow(
 /**
  * One Minecraft version as a ZL2 card: the id over its release date,
  * a type badge colored by version type, and a trailing chevron.
- * Every card settles in from 95% scale.
+ * Every card settles in from 95% scale with expand-in-place animation.
  */
 @Composable
 private fun VersionRow(
@@ -314,10 +336,7 @@ private fun VersionRow(
     dateFormat: DateFormat,
     onClick: () -> Unit,
 ) {
-    val scale = remember { Animatable(0.95f) }
-    val enterSpec = motionSpec<Float>(MotionRole.ENTER)
-    LaunchedEffect(Unit) { scale.animateTo(1f, enterSpec) }
-
+    val expandState = rememberMotionExpandState(true)
     val dateLabel = remember(version.releaseTime) {
         if (version.releaseTime > 0L) {
             dateFormat.format(Date(version.releaseTime))
@@ -333,10 +352,7 @@ private fun VersionRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            }
+            .motionExpand(expandState)
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
