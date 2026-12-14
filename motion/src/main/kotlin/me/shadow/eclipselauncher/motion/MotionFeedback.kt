@@ -39,6 +39,9 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
 
 fun successPulseScale(progress: Float): Float =
     1.0f + sin(progress * PI).toFloat() * 0.08f
@@ -70,6 +73,7 @@ fun rememberMotionSuccessState(visible: Boolean): MotionSuccessState {
 }
 
 /** Polite success toast with text plus a drawn check; never text-free motion. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionSuccessToast(
     message: String,
@@ -118,6 +122,7 @@ fun MotionSuccessToast(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SuccessCheckmark(state: MotionSuccessState) {
     val color = MaterialTheme.colorScheme.primary

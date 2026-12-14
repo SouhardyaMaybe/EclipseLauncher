@@ -40,6 +40,9 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
 
 @Stable
 class MotionPulseConfirmState(
@@ -74,6 +77,7 @@ internal fun pulseConfirmParticleOffset(progress: Float, index: Int, distancePx:
  * Pulse confirmation: scale pulse + checkmark + 6 particles + optional haptic.
  * Auto-dismisses after [timeout]. Stops on disposal.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionPulseConfirm(
     message: String,
@@ -122,6 +126,7 @@ fun MotionPulseConfirm(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PulseConfirmCheckmark(state: MotionPulseConfirmState) {
     val color = MaterialTheme.colorScheme.primary

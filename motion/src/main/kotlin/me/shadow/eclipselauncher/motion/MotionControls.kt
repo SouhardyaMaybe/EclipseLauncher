@@ -33,6 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
 
 @Stable
 class MotionSegmentedIndicatorState internal constructor(
@@ -48,6 +51,7 @@ fun rememberMotionSegmentedIndicatorState(initialIndex: Int = 0): MotionSegmente
     return remember(animatable) { MotionSegmentedIndicatorState(animatable) }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionSegmentedControl(
     selectedIndex: Int,

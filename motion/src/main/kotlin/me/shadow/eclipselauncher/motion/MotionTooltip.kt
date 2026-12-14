@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.OptIn
 
 @Stable
 class MotionTooltipState(
@@ -55,6 +58,7 @@ fun rememberMotionTooltipState(visible: Boolean): MotionTooltipState {
  * Tooltip with fade + scale from anchor.
  * Place inside a Popup or anchored Box.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionTooltip(
     text: String,
