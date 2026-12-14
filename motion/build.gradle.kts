@@ -28,12 +28,7 @@ android {
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    // Explicitly export all public API
-    defaultConfig {
-        minSdk = 26
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Explicitly export all public API
         consumerProguardFiles("consumer-proguard-rules.pro")
     }
 
