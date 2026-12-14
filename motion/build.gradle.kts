@@ -72,8 +72,7 @@ kotlin {
             "androidx.compose.material3.ExperimentalMaterial3Api",
             "androidx.compose.foundation.ExperimentalFoundationApi",
             "androidx.compose.ui.ExperimentalComposeUiApi",
-            "androidx.compose.animation.ExperimentalAnimationApi",
-            "androidx.compose.material.ExperimentalMaterialApi"
+            "androidx.compose.animation.ExperimentalAnimationApi"
         )
     }
 }
