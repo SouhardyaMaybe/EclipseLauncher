@@ -22,6 +22,7 @@
  * requires an account, so pressing it without one opens the account gate.
  */
 package me.shadow.eclipselauncher.ui.screens
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollFactory
