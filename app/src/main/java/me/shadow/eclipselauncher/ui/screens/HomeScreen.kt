@@ -21,8 +21,11 @@
  * instance" pinned at its foot) over the full-width play button. Play
  * requires an account, so pressing it without one opens the account gate.
  */
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
  package me.shadow.eclipselauncher.ui.screens
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.foundation.ExperimentalFoundationApi
 import kotlin.OptIn
 
