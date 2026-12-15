@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,6 +81,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,10 +106,12 @@ import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionPulseConfirm
 import me.shadow.eclipselauncher.motion.MotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.MotionTooltip
+import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.motion.motionExpand
 import me.shadow.eclipselauncher.motion.motionListItem
 import me.shadow.eclipselauncher.motion.motionPress
+import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.motion.rememberMotionExpandState
 import me.shadow.eclipselauncher.motion.rememberMotionPressState
 import me.shadow.eclipselauncher.motion.rememberMotionPulseConfirmState
