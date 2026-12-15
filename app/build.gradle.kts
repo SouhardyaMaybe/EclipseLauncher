@@ -171,6 +171,7 @@ android {
             )
         }
     }
+}
 // Configure all Kotlin compile tasks with opt-in for K2 Compose compiler
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
