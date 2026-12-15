@@ -92,7 +92,6 @@ import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
 import me.shadow.eclipselauncher.motion.MotionCrossfade
-import me.shadow.eclipselauncher.motion.MotionExpand
 import me.shadow.eclipselauncher.motion.MotionTooltip
 import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
