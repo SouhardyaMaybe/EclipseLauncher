@@ -22,7 +22,9 @@
  * requires an account, so pressing it without one opens the account gate.
  */
 package me.shadow.eclipselauncher.ui.screens
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import kotlin.OptIn
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
@@ -354,7 +356,6 @@ private fun HeaderButton(
     onClick: () -> Unit,
     tooltipText: String? = null,
 ) {
-    val tooltipVisible = tooltipText != null && tooltipText.isNotBlank()
     var tooltipVisible by remember { mutableStateOf(false) }
     val tooltipState = rememberMotionTooltipState(tooltipVisible)
     
