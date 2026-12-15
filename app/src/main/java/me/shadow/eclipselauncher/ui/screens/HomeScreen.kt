@@ -163,9 +163,6 @@ fun HomeScreen(
     val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
     val account = accountState.selected
 
-    // Coroutine scope for event handlers
-    val coroutineScope = rememberCoroutineScope()
-
     fun attemptPlay() {
         val target = selected ?: return
         if (accountState.isEmpty) {
@@ -800,7 +797,7 @@ private fun InstanceSwitcherDropdown(
                                     interactionSource = interactionSource,
                                     onClick = {
                                         selectionConfirmed = true
-                                        coroutineScope.launch {
+                                        rememberCoroutineScope().launch {
                                             delay(500)
                                             selectionConfirmed = false
                                         }

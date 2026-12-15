@@ -146,9 +146,6 @@ fun CreateInstanceScreen(
     var versionSelected by remember { mutableStateOf(false) }
     val pulseConfirmState = rememberMotionPulseConfirmState(versionSelected)
 
-    // Coroutine scope for event handlers
-    val coroutineScope = rememberCoroutineScope()
-
     LaunchedEffect(versionState) { versionState.refresh() }
 
     val activeType = VersionTabs[activeTab].type
@@ -253,7 +250,7 @@ fun CreateInstanceScreen(
                                 dateFormat = dateFormat,
                                 onClick = {
                                     versionSelected = true
-                                    coroutineScope.launch {
+                                    rememberCoroutineScope().launch {
                                         delay(600)
                                         versionSelected = false
                                     }
