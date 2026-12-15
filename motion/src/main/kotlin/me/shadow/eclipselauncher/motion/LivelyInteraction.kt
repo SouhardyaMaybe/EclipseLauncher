@@ -122,6 +122,7 @@ fun rememberLivelyInteractionState(
 }
 
 /** Resolves theme values once and creates the shared indication-node factory. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberLivelyIndication(): LivelyIndication {
     val rippleColor = MaterialTheme.colorScheme.primary

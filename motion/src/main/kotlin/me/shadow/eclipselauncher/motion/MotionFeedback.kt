@@ -72,6 +72,7 @@ fun rememberMotionSuccessState(visible: Boolean): MotionSuccessState {
 }
 
 /** Polite success toast with text plus a drawn check; never text-free motion. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionSuccessToast(
     message: String,

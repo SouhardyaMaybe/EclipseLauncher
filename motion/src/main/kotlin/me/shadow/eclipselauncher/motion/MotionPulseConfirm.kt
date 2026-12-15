@@ -76,6 +76,7 @@ internal fun pulseConfirmParticleOffset(progress: Float, index: Int, distancePx:
  * Pulse confirmation: scale pulse + checkmark + 6 particles + optional haptic.
  * Auto-dismisses after [timeout]. Stops on disposal.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotionPulseConfirm(
     message: String,
