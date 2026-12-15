@@ -26,7 +26,7 @@ package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.pointerInput
+import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.OptIn
 
 import androidx.compose.animation.AnimatedVisibility
@@ -98,7 +98,6 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
-import androidx.compose.foundation.layout.align
 import me.shadow.eclipselauncher.motion.MotionCrossfade
 import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionPulseConfirm
@@ -317,6 +316,17 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        // Pulse confirm for successful instance creation
+        MotionPulseConfirm(
+            message = "Instance created",
+            visible = instanceCreated,
+            onDismiss = { instanceCreated = false },
+            state = pulseConfirmState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(24.dp),
+        )
     }
 
     AccountSwitcherDialog(
@@ -338,17 +348,6 @@ fun HomeScreen(
         },
         onDismiss = { gateOpen = false },
     )
-
-    // Pulse confirm for successful instance creation
-    MotionPulseConfirm(
-        message = "Instance created",
-        visible = instanceCreated,
-        onDismiss = { instanceCreated = false },
-        state = pulseConfirmState,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .padding(24.dp),
-    )
 }
 
 /** A top-right header icon that pushes its top-right corner on press. */
@@ -368,8 +367,14 @@ private fun HeaderButton(
             .size(48.dp)
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onPress = { tooltipVisible = true },
-                    onRelease = { tooltipVisible = false },
+                    onPress = {
+                        tooltipVisible = true
+                        try {
+                            tryAwaitRelease()
+                        } finally {
+                            tooltipVisible = false
+                        }
+                    },
                 )
             },
     ) {
@@ -438,8 +443,14 @@ private fun NametagPlate(
                 .clip(CircleShape)
                 .pointerInput(Unit) {
                     detectTapGestures(
-                        onPress = { caretTooltipVisible = true },
-                        onRelease = { caretTooltipVisible = false },
+                        onPress = {
+                            caretTooltipVisible = true
+                            try {
+                                tryAwaitRelease()
+                            } finally {
+                                caretTooltipVisible = false
+                            }
+                        },
                     )
                 }
                 .clickable(onClick = onOpenSwitcher),

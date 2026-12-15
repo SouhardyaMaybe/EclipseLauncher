@@ -22,7 +22,7 @@ package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.pointerInput
+import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.OptIn
 
 import androidx.compose.animation.expandIn
@@ -273,8 +273,14 @@ private fun VersionFilterRow(
                     modifier = Modifier
                         .pointerInput(Unit) {
                             detectTapGestures(
-                                onPress = { chipTooltipVisible.value = true },
-                                onRelease = { chipTooltipVisible.value = false },
+                                onPress = {
+                                    chipTooltipVisible.value = true
+                                    try {
+                                        tryAwaitRelease()
+                                    } finally {
+                                        chipTooltipVisible.value = false
+                                    }
+                                },
                             )
                         }
                         .fillMaxSize(),
