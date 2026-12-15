@@ -78,8 +78,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -145,9 +143,6 @@ fun CreateInstanceScreen(
     // Pulse confirm for successful version selection
     var versionSelected by remember { mutableStateOf(false) }
     val pulseConfirmState = rememberMotionPulseConfirmState(versionSelected)
-
-    // Coroutine scope for event handlers
-    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(versionState) { versionState.refresh() }
 
@@ -253,10 +248,6 @@ fun CreateInstanceScreen(
                                 dateFormat = dateFormat,
                                 onClick = {
                                     versionSelected = true
-                                    coroutineScope.launch {
-                                        delay(600)
-                                        versionSelected = false
-                                    }
                                     onPickVersion(version.id)
                                 },
                                 index = index,

@@ -80,8 +80,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -162,9 +160,6 @@ fun HomeScreen(
     val selectionPulseState = rememberMotionPulseConfirmState(selectionConfirmed)
     val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
     val account = accountState.selected
-
-    // Coroutine scope for event handlers (must be at top level of composable)
-    val coroutineScope = rememberCoroutineScope()
 
     fun attemptPlay() {
         val target = selected ?: return
@@ -800,10 +795,6 @@ private fun InstanceSwitcherDropdown(
                                     interactionSource = interactionSource,
                                     onClick = {
                                         selectionConfirmed = true
-                                        coroutineScope.launch {
-                                            delay(500)
-                                            selectionConfirmed = false
-                                        }
                                         onSelect(instance)
                                     }
                                 )
