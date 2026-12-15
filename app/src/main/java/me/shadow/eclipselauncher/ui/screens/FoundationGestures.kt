@@ -5,7 +5,7 @@
  * Helper for experimental foundation gesture APIs.
  * This file opts in to ExperimentalFoundationApi so other files can use these helpers.
  */
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalFoundationApi::class)
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi

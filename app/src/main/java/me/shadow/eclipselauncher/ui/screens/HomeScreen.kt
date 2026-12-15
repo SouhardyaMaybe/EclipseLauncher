@@ -17,6 +17,10 @@
  *
  * Bottom: the instance panel (icon, name, version, a responsive caret and a
  * pencil in one seamless row; the caret opens a fixed-height dropdown
+ * anchored under the panel u2014 list scrollable over the instances, "Create"
+ * instance" pinned at its foot) over the full-width play button. Play
+ * requires an account, so pressing it without one opens the account gate.
+ */
  package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility

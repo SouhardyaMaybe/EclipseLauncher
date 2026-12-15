@@ -246,7 +246,6 @@ fun CreateInstanceScreen(
  * expands from the start when a tab is picked, spaced 12dp in a horizontal
  * scroll row over a hairline divider.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun VersionFilterRow(
     activeTab: Int,
@@ -284,7 +283,7 @@ private fun VersionFilterRow(
                             )
                         },
                         leadingIcon = {
-                            AnimatedVisibility(
+                            androidx.compose.animation.AnimatedVisibility(
                                 visible = activeTab == index,
                                 enter = expandIn(
                                     animationSpec = motionSpec<IntSize>(MotionRole.EXPAND),
