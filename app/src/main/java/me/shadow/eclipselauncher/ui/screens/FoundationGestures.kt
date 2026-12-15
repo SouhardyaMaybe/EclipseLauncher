@@ -5,7 +5,7 @@
  * Helper for experimental foundation gesture APIs.
  * This file opts in to ExperimentalFoundationApi so other files can use these helpers.
  */
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalFoundationApi::class)
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -32,10 +32,10 @@ inline fun Modifier.foundationPointerInput(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 inline fun androidx.compose.foundation.gestures.PointerInputScope.foundationDetectTapGestures(
-    onPress: (() -> Unit)? = null,
-    onTap: ((Offset) -> Unit)? = null,
-    onDoubleTap: ((Offset) -> Unit)? = null,
-    onLongPress: ((Offset) -> Unit)? = null,
+    noinline onPress: (() -> Unit)? = null,
+    noinline onTap: ((Offset) -> Unit)? = null,
+    noinline onDoubleTap: ((Offset) -> Unit)? = null,
+    noinline onLongPress: ((Offset) -> Unit)? = null,
 ): Unit = detectTapGestures(
     onPress = onPress,
     onTap = onTap,

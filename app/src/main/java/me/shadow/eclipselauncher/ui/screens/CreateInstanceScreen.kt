@@ -22,8 +22,6 @@ package me.shadow.eclipselauncher.ui.screens
 import androidx.compose.foundation.ExperimentalFoundationApi
 import kotlin.OptIn
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut

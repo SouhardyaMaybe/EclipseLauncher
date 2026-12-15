@@ -26,8 +26,6 @@
 import androidx.compose.foundation.ExperimentalFoundationApi
 import kotlin.OptIn
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollFactory
