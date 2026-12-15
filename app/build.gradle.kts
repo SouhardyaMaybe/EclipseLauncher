@@ -135,19 +135,7 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion.set("2.0.0")
-        kotlinCompilerVersion.set("2.4.21")
-    }
-
-    kotlinOptions {
-        freeCompilerArgs += listOf(
-            "-opt-in=kotlin.RequiresOptIn",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
-            "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
-            "-opt-in=androidx.compose.animation.ExperimentalAnimationApi"
-        )
+        kotlinCompilerExtensionVersion = "2.0.0"
     }
 
     packaging {
