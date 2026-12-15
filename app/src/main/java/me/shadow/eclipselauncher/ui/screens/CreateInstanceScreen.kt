@@ -18,7 +18,9 @@
  * they never scroll away and never nest a second scrolling list.
  */
 package me.shadow.eclipselauncher.ui.screens
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import kotlin.OptIn
 
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
@@ -249,6 +251,7 @@ fun CreateInstanceScreen(
  * expands from the start when a tab is picked, spaced 12dp in a horizontal
  * scroll row over a hairline divider.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun VersionFilterRow(
     activeTab: Int,
