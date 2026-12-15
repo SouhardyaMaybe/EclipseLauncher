@@ -79,6 +79,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,10 +104,12 @@ import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionPulseConfirm
 import me.shadow.eclipselauncher.motion.MotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.MotionTooltip
+import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.motion.motionExpand
 import me.shadow.eclipselauncher.motion.motionListItem
 import me.shadow.eclipselauncher.motion.motionPress
+import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.motion.rememberMotionExpandState
 import me.shadow.eclipselauncher.motion.rememberMotionPressState
 import me.shadow.eclipselauncher.motion.rememberMotionPulseConfirmState
@@ -152,6 +155,9 @@ fun HomeScreen(
     // Pulse confirm for successful instance creation
     var instanceCreated by remember { mutableStateOf(false) }
     val pulseConfirmState = rememberMotionPulseConfirmState(instanceCreated)
+    // Pulse confirm for account/instance selection
+    var selectionConfirmed by remember { mutableStateOf(false) }
+    val selectionPulseState = rememberMotionPulseConfirmState(selectionConfirmed)
     val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
     val account = accountState.selected
 
@@ -323,6 +329,17 @@ fun HomeScreen(
             visible = instanceCreated,
             onDismiss = { instanceCreated = false },
             state = pulseConfirmState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(24.dp),
+        )
+
+        // Pulse confirm for account/instance selection
+        MotionPulseConfirm(
+            message = "Instance selected",
+            visible = selectionConfirmed,
+            onDismiss = { selectionConfirmed = false },
+            state = selectionPulseState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(24.dp),
@@ -760,15 +777,30 @@ private fun InstanceSwitcherDropdown(
                 ) {
                     items(instances, key = { it.id }) { instance ->
                         val isPicked = instance.id == selected.id
-                        var expanded by remember { mutableStateOf(false) }
-                        val expandState = rememberMotionExpandState(expanded)
+                        val index = instances.indexOf(instance)
+                        val expandState = rememberMotionExpandState(false)
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val pressState = rememberMotionPressState(interactionSource)
+                        // Staggered entrance animation
+                        LaunchedEffect(Unit) {
+                            delay((index * 40).toLong().coerceAtMost(600))
+                            expandState.animatable.animateTo(1.0f, motionSpec<Float>(MotionRole.EXPAND))
+                        }
                         Row(
                             modifier = motionListItem()
                                 .fillMaxWidth()
-                                .clickable { 
-                                    expanded = true
-                                    onSelect(instance) 
-                                }
+                                .motionPress(pressState)
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    onClick = {
+                                        selectionConfirmed = true
+                                        LaunchedEffect(selectionConfirmed) {
+                                            delay(500)
+                                            selectionConfirmed = false
+                                        }
+                                        onSelect(instance)
+                                    }
+                                )
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                                 .motionExpand(expandState),
                             verticalAlignment = Alignment.CenterVertically,
@@ -808,11 +840,17 @@ private fun InstanceSwitcherDropdown(
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 
             // Pinned footer: create an instance from anywhere in the list.
+            val createInteractionSource = remember { MutableInteractionSource() }
+            val createPressState = rememberMotionPressState(createInteractionSource)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(EclipseRadius.tile))
-                    .clickable { onCreate() }
+                    .motionPress(createPressState)
+                    .clickable(
+                        interactionSource = createInteractionSource,
+                        onClick = onCreate
+                    )
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -34,6 +34,7 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,6 +77,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -94,11 +96,16 @@ import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.motion.MotionCrossfade
 import me.shadow.eclipselauncher.motion.MotionTooltip
+import me.shadow.eclipselauncher.motion.MotionPulseConfirm
+import me.shadow.eclipselauncher.motion.MotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.motion.motionExpand
+import me.shadow.eclipselauncher.motion.motionPress
 import me.shadow.eclipselauncher.motion.rememberMotionExpandState
+import me.shadow.eclipselauncher.motion.rememberMotionPressState
+import me.shadow.eclipselauncher.motion.rememberMotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.rememberMotionTooltipState
 import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.state.rememberVersionListState
@@ -132,6 +139,10 @@ fun CreateInstanceScreen(
     val loading = versionState.loading
     val error = versionState.error
     var activeTab by remember { mutableIntStateOf(0) }
+
+    // Pulse confirm for successful version selection
+    var versionSelected by remember { mutableStateOf(false) }
+    val pulseConfirmState = rememberMotionPulseConfirmState(versionSelected)
 
     LaunchedEffect(versionState) { versionState.refresh() }
 
@@ -231,10 +242,19 @@ fun CreateInstanceScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     ) {
                         items(displayVersions, key = { it.id }) { version ->
+                            val index = displayVersions.indexOf(version)
                             VersionRow(
                                 version = version,
                                 dateFormat = dateFormat,
-                                onClick = { onPickVersion(version.id) },
+                                onClick = {
+                                    versionSelected = true
+                                    LaunchedEffect(versionSelected) {
+                                        delay(600)
+                                        versionSelected = false
+                                    }
+                                    onPickVersion(version.id)
+                                },
+                                index = index,
                             )
                         }
                         if (loading) {
@@ -245,6 +265,17 @@ fun CreateInstanceScreen(
             }
         }
     }
+
+    // Pulse confirm for successful version selection
+    MotionPulseConfirm(
+        message = "Version selected",
+        visible = versionSelected,
+        onDismiss = { versionSelected = false },
+        state = pulseConfirmState,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(24.dp),
+    )
 }
 
 /**
@@ -353,14 +384,23 @@ private fun VersionRow(
     version: McVersion,
     dateFormat: DateFormat,
     onClick: () -> Unit,
+    index: Int = 0,
 ) {
-    val expandState = rememberMotionExpandState(true)
+    val expandState = rememberMotionExpandState(false)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
     val dateLabel = remember(version.releaseTime) {
         if (version.releaseTime > 0L) {
             dateFormat.format(Date(version.releaseTime))
         } else {
             ""
         }
+    }
+
+    // Staggered entrance animation
+    LaunchedEffect(Unit) {
+        delay((index * 30).toLong().coerceAtMost(500))
+        expandState.animatable.animateTo(1.0f, motionSpec<Float>(MotionRole.EXPAND))
     }
 
     // Get badge color for this version type
@@ -371,7 +411,11 @@ private fun VersionRow(
         modifier = Modifier
             .fillMaxWidth()
             .motionExpand(expandState)
-            .clickable(onClick = onClick)
+            .motionPress(pressState)
+            .clickable(
+                interactionSource = interactionSource,
+                onClick = onClick
+            )
             .padding(vertical = 6.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = MaterialTheme.shapes.large,
