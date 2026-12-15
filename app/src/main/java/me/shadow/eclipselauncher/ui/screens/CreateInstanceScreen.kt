@@ -269,7 +269,6 @@ fun CreateInstanceScreen(
                 }
             }
         }
-        }
     }
 
     // Pulse confirm for successful version selection
