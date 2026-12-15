@@ -22,9 +22,7 @@
  * requires an account, so pressing it without one opens the account gate.
  */
 package me.shadow.eclipselauncher.ui.screens
-
-import androidx.compose.foundation.ExperimentalFoundationApi
-import kotlin.OptIn
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication

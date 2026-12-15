@@ -18,9 +18,7 @@
  * they never scroll away and never nest a second scrolling list.
  */
 package me.shadow.eclipselauncher.ui.screens
-
-import androidx.compose.foundation.ExperimentalFoundationApi
-import kotlin.OptIn
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
