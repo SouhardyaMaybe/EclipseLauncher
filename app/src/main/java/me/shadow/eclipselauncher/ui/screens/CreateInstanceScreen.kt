@@ -78,6 +78,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -248,7 +249,7 @@ fun CreateInstanceScreen(
                                 dateFormat = dateFormat,
                                 onClick = {
                                     versionSelected = true
-                                    LaunchedEffect(versionSelected) {
+                                    rememberCoroutineScope().launch {
                                         delay(600)
                                         versionSelected = false
                                     }
@@ -264,18 +265,22 @@ fun CreateInstanceScreen(
                 }
             }
         }
+        }
     }
 
     // Pulse confirm for successful version selection
-    MotionPulseConfirm(
-        message = "Version selected",
-        visible = versionSelected,
-        onDismiss = { versionSelected = false },
-        state = pulseConfirmState,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .padding(24.dp),
-    )
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        MotionPulseConfirm(
+            message = "Version selected",
+            visible = versionSelected,
+            onDismiss = { versionSelected = false },
+            state = pulseConfirmState,
+            modifier = Modifier.padding(24.dp),
+        )
+    }
 }
 
 /**

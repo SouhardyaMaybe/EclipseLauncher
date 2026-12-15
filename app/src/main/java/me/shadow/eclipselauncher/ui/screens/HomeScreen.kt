@@ -80,6 +80,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -323,27 +324,26 @@ fun HomeScreen(
             )
         }
 
-        // Pulse confirm for successful instance creation
-        MotionPulseConfirm(
-            message = "Instance created",
-            visible = instanceCreated,
-            onDismiss = { instanceCreated = false },
-            state = pulseConfirmState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(24.dp),
-        )
-
-        // Pulse confirm for account/instance selection
-        MotionPulseConfirm(
-            message = "Instance selected",
-            visible = selectionConfirmed,
-            onDismiss = { selectionConfirmed = false },
-            state = selectionPulseState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(24.dp),
-        )
+        // Pulse confirms - need Box for align()
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            MotionPulseConfirm(
+                message = "Instance created",
+                visible = instanceCreated,
+                onDismiss = { instanceCreated = false },
+                state = pulseConfirmState,
+                modifier = Modifier.padding(24.dp),
+            )
+            MotionPulseConfirm(
+                message = "Instance selected",
+                visible = selectionConfirmed,
+                onDismiss = { selectionConfirmed = false },
+                state = selectionPulseState,
+                modifier = Modifier.padding(24.dp),
+            )
+        }
     }
 
     AccountSwitcherDialog(
@@ -794,7 +794,7 @@ private fun InstanceSwitcherDropdown(
                                     interactionSource = interactionSource,
                                     onClick = {
                                         selectionConfirmed = true
-                                        LaunchedEffect(selectionConfirmed) {
+                                        rememberCoroutineScope().launch {
                                             delay(500)
                                             selectionConfirmed = false
                                         }
