@@ -34,6 +34,8 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -389,7 +391,8 @@ private fun VersionRow(
     index: Int = 0,
 ) {
     val expandState = rememberMotionExpandState(false)
-    val pressState = rememberMotionPressState()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
     val dateLabel = remember(version.releaseTime) {
         if (version.releaseTime > 0L) {
             dateFormat.format(Date(version.releaseTime))
@@ -413,7 +416,10 @@ private fun VersionRow(
             .fillMaxWidth()
             .motionExpand(expandState)
             .motionPress(pressState)
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                onClick = onClick
+            )
             .padding(vertical = 6.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = MaterialTheme.shapes.large,

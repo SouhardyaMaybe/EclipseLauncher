@@ -35,6 +35,7 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -374,7 +375,8 @@ private fun HeaderButton(
     tooltipText: String? = null,
 ) {
     if (tooltipText == null) {
-        val pressState = rememberMotionPressState()
+        val interactionSource = remember { MutableInteractionSource() }
+        val pressState = rememberMotionPressState(interactionSource)
         IconButton(
             onClick = onClick,
             modifier = Modifier
@@ -396,7 +398,8 @@ private fun HeaderButton(
 
     TooltipAnchor(
         content = {
-            val pressState = rememberMotionPressState()
+            val interactionSource = remember { MutableInteractionSource() }
+            val pressState = rememberMotionPressState(interactionSource)
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -802,7 +805,8 @@ private fun InstanceSwitcherDropdown(
                     itemsIndexed(instances, key = { it.id }) { index, instance ->
                         val isPicked = instance.id == selected.id
                         val expandState = rememberMotionExpandState(false)
-                        val pressState = rememberMotionPressState()
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val pressState = rememberMotionPressState(interactionSource)
                         // Staggered entrance animation
                         LaunchedEffect(Unit) {
                             delay((index * 40).toLong().coerceAtMost(600))
@@ -812,14 +816,17 @@ private fun InstanceSwitcherDropdown(
                             modifier = motionListItem()
                                 .fillMaxWidth()
                                 .motionPress(pressState)
-                                .clickable {
-                                    selectionConfirmed = true
-                                    LaunchedEffect(selectionConfirmed) {
-                                        delay(500)
-                                        selectionConfirmed = false
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    onClick = {
+                                        selectionConfirmed = true
+                                        LaunchedEffect(selectionConfirmed) {
+                                            delay(500)
+                                            selectionConfirmed = false
+                                        }
+                                        onSelect(instance)
                                     }
-                                    onSelect(instance)
-                                }
+                                )
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                                 .motionExpand(expandState),
                             verticalAlignment = Alignment.CenterVertically,
@@ -859,13 +866,17 @@ private fun InstanceSwitcherDropdown(
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 
             // Pinned footer: create an instance from anywhere in the list.
-            val createPressState = rememberMotionPressState()
+            val createInteractionSource = remember { MutableInteractionSource() }
+            val createPressState = rememberMotionPressState(createInteractionSource)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(EclipseRadius.tile))
                     .motionPress(createPressState)
-                    .clickable { onCreate() }
+                    .clickable(
+                        interactionSource = createInteractionSource,
+                        onClick = onCreate
+                    )
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

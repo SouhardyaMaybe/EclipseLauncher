@@ -29,13 +29,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.offset
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toPx
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.window.popupPositionProvider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import kotlin.OptIn
 
@@ -118,17 +124,24 @@ fun MotionTooltipPopup(
     if (!visible) return
 
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val anchorCenterX = (anchorBounds.left + anchorBounds.right) / 2
-    val anchorTop = anchorBounds.top
-    val anchorBottom = anchorBounds.bottom
+    val anchorCenterX = ((anchorBounds.left + anchorBounds.right) / 2).toFloat()
+    val anchorTop = anchorBounds.top.toFloat()
+    val anchorBottom = anchorBounds.bottom.toFloat()
     val tooltipOffsetY = if (preferAbove) {
-        -anchorTop - 8.dp.toPx()
+        -anchorTop - 8.dp.toPx(density)
     } else {
-        anchorBottom + 8.dp.toPx()
+        anchorBottom + 8.dp.toPx(density)
     }
+    val popupWidth = 200.dp.toPx(density)
 
     Popup(
         onDismissRequest = {},
+        popupPositionProvider = PopupPositionProvider { windowSize ->
+            Offset(
+                x = (anchorCenterX - popupWidth / 2).toInt(),
+                y = tooltipOffsetY.toInt(),
+            )
+        },
         popupProperties = PopupProperties(
             focusable = false,
             clippingEnabled = false,
@@ -144,7 +157,7 @@ fun MotionTooltipPopup(
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                 }
                 .padding(horizontal = 12.dp, vertical = 8.dp)
-                .offset(x = (anchorCenterX - 100.dp.toPx()).toInt(), y = tooltipOffsetY.toInt()),
+                .size(popupWidth, androidx.compose.ui.unit.Dp.Unspecified),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -177,16 +190,16 @@ fun TooltipAnchor(
     tooltip: @Composable (Rect) -> Unit,
 ) {
     var anchorBounds by remember { mutableStateOf(Rect.Zero) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
 
     Box(
         modifier = Modifier
             .onGloballyPositioned { coords ->
+                val bounds = coords.boundsInRoot()
                 anchorBounds = Rect(
-                    left = coords.positionInRoot().x,
-                    top = coords.positionInRoot().y,
-                    right = coords.positionInRoot().x + coords.size.width,
-                    bottom = coords.positionInRoot().y + coords.size.height,
+                    left = bounds.left.toInt(),
+                    top = bounds.top.toInt(),
+                    right = bounds.right.toInt(),
+                    bottom = bounds.bottom.toInt(),
                 )
             },
     ) {
