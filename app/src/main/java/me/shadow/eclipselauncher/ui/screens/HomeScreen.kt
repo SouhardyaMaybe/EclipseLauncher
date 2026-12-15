@@ -809,6 +809,8 @@ private fun InstanceSwitcherDropdown(
                                 )
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                                 .motionExpand(expandState),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             InstanceIcon(instance = instance, media = media, size = 30.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                             LoaderIcon(loader = instance.loader, size = 22.dp)
