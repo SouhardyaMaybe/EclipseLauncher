@@ -17,18 +17,11 @@
  *
  * Bottom: the instance panel (icon, name, version, a responsive caret and a
  * pencil in one seamless row; the caret opens a fixed-height dropdown
- * anchored under the panel u2014 list scrollable over the instances, "Create"
- * instance" pinned at its foot) over the full-width play button. Play
- * requires an account, so pressing it without one opens the account gate.
- */
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-package me.shadow.eclipselauncher.ui.screens
+ package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import kotlin.OptIn
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollFactory
@@ -366,8 +359,8 @@ private fun HeaderButton(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(
+            .androidx.compose.foundation.gestures.pointerInput(Unit) {
+                androidx.compose.foundation.gestures.detectTapGestures(
                     onPress = { tooltipVisible = true },
                     onRelease = { tooltipVisible = false },
                 )
@@ -436,8 +429,8 @@ private fun NametagPlate(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .pointerInput(Unit) {
-                    detectTapGestures(
+                .androidx.compose.foundation.gestures.pointerInput(Unit) {
+                    androidx.compose.foundation.gestures.detectTapGestures(
                         onPress = { caretTooltipVisible = true },
                         onRelease = { caretTooltipVisible = false },
                     )

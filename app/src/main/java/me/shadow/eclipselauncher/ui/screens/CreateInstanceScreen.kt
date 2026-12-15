@@ -17,14 +17,11 @@
  * Layout rule: ONE LazyColumn. The chips are a pinned header outside it, so
  * they never scroll away and never nest a second scrolling list.
  */
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import kotlin.OptIn
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -271,8 +268,8 @@ private fun VersionFilterRow(
                 val chipTooltipState = rememberMotionTooltipState(chipTooltipVisible.value)
                 Box(
                     modifier = Modifier
-                        .pointerInput(Unit) {
-                            detectTapGestures(
+                        .androidx.compose.foundation.gestures.pointerInput(Unit) {
+                            androidx.compose.foundation.gestures.detectTapGestures(
                                 onPress = { chipTooltipVisible.value = true },
                                 onRelease = { chipTooltipVisible.value = false },
                             )
