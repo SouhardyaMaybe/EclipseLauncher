@@ -22,7 +22,6 @@
  * requires an account, so pressing it without one opens the account gate.
  */
 package me.shadow.eclipselauncher.ui.screens
-
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 import androidx.compose.animation.AnimatedVisibility
