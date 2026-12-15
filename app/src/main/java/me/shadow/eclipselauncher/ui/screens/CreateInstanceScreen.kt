@@ -29,7 +29,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-// Use wrapper functions from FoundationGestures.kt to avoid @OptIn issues
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -268,8 +269,8 @@ private fun VersionFilterRow(
                 val chipTooltipState = rememberMotionTooltipState(chipTooltipVisible.value)
                 Box(
                     modifier = Modifier
-                        .pointerInputWrapper(Unit) {
-                            detectTapGesturesWrapper(
+                        .pointerInput(Unit) {
+                            detectTapGestures(
                                 onPress = { chipTooltipVisible.value = true },
                                 onRelease = { chipTooltipVisible.value = false },
                                 onCancel = { chipTooltipVisible.value = false },
@@ -287,7 +288,7 @@ private fun VersionFilterRow(
                             )
                         },
                         leadingIcon = {
-                            AnimatedVisibility(
+                            androidx.compose.animation.AnimatedVisibility(
                                 visible = activeTab == index,
                                 enter = expandIn(
                                     animationSpec = motionSpec<IntSize>(MotionRole.EXPAND),

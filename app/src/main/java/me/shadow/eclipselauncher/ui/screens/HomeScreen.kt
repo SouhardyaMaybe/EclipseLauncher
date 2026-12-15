@@ -31,7 +31,8 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-// Use wrapper functions from FoundationGestures.kt to avoid @OptIn issues
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -363,8 +364,8 @@ private fun HeaderButton(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .pointerInputWrapper(Unit) {
-                detectTapGesturesWrapper(
+            .pointerInput(Unit) {
+                detectTapGestures(
                     onPress = { tooltipVisible = true },
                     onRelease = { tooltipVisible = false },
                     onCancel = { tooltipVisible = false },
@@ -434,8 +435,8 @@ private fun NametagPlate(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .pointerInputWrapper(Unit) {
-                    detectTapGesturesWrapper(
+                .pointerInput(Unit) {
+                    detectTapGestures(
                         onPress = { caretTooltipVisible = true },
                         onRelease = { caretTooltipVisible = false },
                         onCancel = { caretTooltipVisible = false },
