@@ -136,15 +136,6 @@ android {
 
     composeOptions {
         kotlinCompilerExtensionVersion = "2.0.0"
-        // Pass opt-in flags to K2 Compose compiler
-        freeCompilerArgs.addAll(
-            "-opt-in=kotlin.RequiresOptIn",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
-            "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
-            "-opt-in=androidx.compose.animation.ExperimentalAnimationApi"
-        )
     }
 
     packaging {
@@ -160,31 +151,28 @@ android {
             all { it.maxHeapSize = "2g" }
         }
     }
-}
 
+    kotlin {
+        compilerOptions {
+            optIn.addAll(
+                "kotlin.RequiresOptIn",
+                "kotlinx.coroutines.ExperimentalCoroutinesApi",
+                "androidx.compose.material3.ExperimentalMaterial3Api",
+                "androidx.compose.foundation.ExperimentalFoundationApi",
+                "androidx.compose.ui.ExperimentalComposeUiApi"
+            )
+            freeCompilerArgs.addAll(
+                "-opt-in=kotlin.RequiresOptIn",
+                "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+                "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
+                "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
+                "-opt-in=androidx.compose.animation.ExperimentalAnimationApi"
+            )
+        }
+    }
 // Configure all Kotlin compile tasks with opt-in for K2 Compose compiler
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions {
-        optIn.addAll(
-            "kotlin.RequiresOptIn",
-            "kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "androidx.compose.material3.ExperimentalMaterial3Api",
-            "androidx.compose.foundation.ExperimentalFoundationApi",
-            "androidx.compose.ui.ExperimentalComposeUiApi"
-        )
-        freeCompilerArgs.addAll(
-            "-opt-in=kotlin.RequiresOptIn",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
-            "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
-            "-opt-in=androidx.compose.animation.ExperimentalAnimationApi"
-        )
-    }
-}
-
-// Top-level kotlin configuration for Compose compiler (K2) opt-in
-kotlin {
     compilerOptions {
         optIn.addAll(
             "kotlin.RequiresOptIn",
