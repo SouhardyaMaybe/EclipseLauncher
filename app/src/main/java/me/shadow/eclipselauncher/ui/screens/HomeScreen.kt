@@ -97,9 +97,11 @@ import me.shadow.eclipselauncher.R
 import me.shadow.eclipselauncher.data.AccountState
 import me.shadow.eclipselauncher.data.Instance
 import me.shadow.eclipselauncher.data.MediaStorage
+import androidx.compose.foundation.layout.align
 import me.shadow.eclipselauncher.motion.MotionCrossfade
 import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionPulseConfirm
+import me.shadow.eclipselauncher.motion.MotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.MotionTooltip
 import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.motion.motionExpand
@@ -107,6 +109,7 @@ import me.shadow.eclipselauncher.motion.motionListItem
 import me.shadow.eclipselauncher.motion.motionPress
 import me.shadow.eclipselauncher.motion.rememberMotionExpandState
 import me.shadow.eclipselauncher.motion.rememberMotionPressState
+import me.shadow.eclipselauncher.motion.rememberMotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.rememberMotionTooltipState
 import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.character.SkinHeadFace
