@@ -243,7 +243,8 @@ fun CreateInstanceScreen(
                         modifier = Modifier.fillMaxSize().rubberBandOverscroll(),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     ) {
-                        itemsIndexed(displayVersions, key = { it.id }) { index, version ->
+                        items(displayVersions, key = { it.id }) { version ->
+                            val index = displayVersions.indexOf(version)
                             VersionRow(
                                 version = version,
                                 dateFormat = dateFormat,

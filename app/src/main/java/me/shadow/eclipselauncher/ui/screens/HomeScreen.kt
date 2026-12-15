@@ -794,7 +794,8 @@ private fun InstanceSwitcherDropdown(
                     modifier = Modifier.weight(1f).rubberBandOverscroll(),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    itemsIndexed(instances, key = { it.id }) { index, instance ->
+                    items(instances, key = { it.id }) { instance ->
+                        val index = instances.indexOf(instance)
                         val isPicked = instance.id == selected.id
                         val expandState = rememberMotionExpandState(false)
                         val interactionSource = remember { MutableInteractionSource() }
