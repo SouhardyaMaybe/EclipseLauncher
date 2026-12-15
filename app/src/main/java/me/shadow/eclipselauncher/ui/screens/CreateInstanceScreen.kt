@@ -94,11 +94,10 @@ import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.motion.MotionCrossfade
 import me.shadow.eclipselauncher.motion.MotionTooltip
-import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.motionSpec
-import me.shadow.eclipselauncher.motion.motionExpand
-import me.shadow.eclipselauncher.motion.rememberMotionExpandState
+import me.shadow.eclipselauncher.motion.motionStaggeredItem
+import me.shadow.eclipselauncher.motion.rememberMotionStaggeredItemState
 import me.shadow.eclipselauncher.motion.rememberMotionTooltipState
 import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.state.rememberVersionListState
@@ -235,6 +234,7 @@ fun CreateInstanceScreen(
                                 version = version,
                                 dateFormat = dateFormat,
                                 onClick = { onPickVersion(version.id) },
+                                index = displayVersions.indexOf(version),
                             )
                         }
                         if (loading) {
@@ -346,15 +346,16 @@ private fun VersionFilterRow(
 /**
  * One Minecraft version as a ZL2 card: the id over its release date,
  * a type badge colored by version type, and a trailing chevron.
- * Every card settles in from 95% scale with expand-in-place animation.
+ * Every card fades in while sliding upward, staggered by its list index.
  */
 @Composable
 private fun VersionRow(
     version: McVersion,
     dateFormat: DateFormat,
     onClick: () -> Unit,
+    index: Int,
 ) {
-    val expandState = rememberMotionExpandState(true)
+    val staggeredState = rememberMotionStaggeredItemState(index)
     val dateLabel = remember(version.releaseTime) {
         if (version.releaseTime > 0L) {
             dateFormat.format(Date(version.releaseTime))
@@ -370,7 +371,7 @@ private fun VersionRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .motionExpand(expandState)
+            .motionStaggeredItem(staggeredState)
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
