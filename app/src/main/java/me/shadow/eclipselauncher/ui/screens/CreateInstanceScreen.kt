@@ -19,7 +19,6 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut

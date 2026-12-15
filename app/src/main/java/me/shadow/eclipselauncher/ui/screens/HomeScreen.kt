@@ -23,7 +23,6 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollFactory
