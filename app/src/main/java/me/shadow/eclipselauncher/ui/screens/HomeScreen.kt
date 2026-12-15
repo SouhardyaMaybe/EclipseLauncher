@@ -21,6 +21,14 @@
  * instance" pinned at its foot) over the full-width play button. Play
  * requires an account, so pressing it without one opens the account gate.
  */
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+package me.shadow.eclipselauncher.ui.screens
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import kotlin.OptIn
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollFactory
@@ -358,10 +366,10 @@ private fun HeaderButton(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .foundationPointerInput(Unit) {
-                foundationDetectTapGestures(
+            .pointerInput(Unit) {
+                detectTapGestures(
                     onPress = { tooltipVisible = true },
-                    onTap = { tooltipVisible = false },
+                    onRelease = { tooltipVisible = false },
                 )
             },
     ) {
@@ -428,10 +436,10 @@ private fun NametagPlate(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .foundationPointerInput(Unit) {
-                    foundationDetectTapGestures(
+                .pointerInput(Unit) {
+                    detectTapGestures(
                         onPress = { caretTooltipVisible = true },
-                        onTap = { caretTooltipVisible = false },
+                        onRelease = { caretTooltipVisible = false },
                     )
                 }
                 .clickable(onClick = onOpenSwitcher),
