@@ -20,6 +20,8 @@
  package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import kotlin.OptIn
 
 import androidx.compose.animation.AnimatedVisibility
@@ -359,8 +361,8 @@ private fun HeaderButton(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .androidx.compose.foundation.gestures.pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectTapGestures(
+            .pointerInput(Unit) {
+                detectTapGestures(
                     onPress = { tooltipVisible = true },
                     onRelease = { tooltipVisible = false },
                 )
@@ -429,8 +431,8 @@ private fun NametagPlate(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .androidx.compose.foundation.gestures.pointerInput(Unit) {
-                    androidx.compose.foundation.gestures.detectTapGestures(
+                .pointerInput(Unit) {
+                    detectTapGestures(
                         onPress = { caretTooltipVisible = true },
                         onRelease = { caretTooltipVisible = false },
                     )
@@ -865,3 +867,4 @@ private fun PlayButton(
         )
     }
 }
+

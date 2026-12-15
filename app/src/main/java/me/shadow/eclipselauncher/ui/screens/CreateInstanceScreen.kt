@@ -20,6 +20,8 @@
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import kotlin.OptIn
 
 import androidx.compose.animation.expandIn
@@ -266,10 +268,11 @@ private fun VersionFilterRow(
             VersionTabs.forEachIndexed { index, tab ->
                 val chipTooltipVisible = remember { mutableStateOf(false) }
                 val chipTooltipState = rememberMotionTooltipState(chipTooltipVisible.value)
+                @OptIn(ExperimentalFoundationApi::class)
                 Box(
                     modifier = Modifier
-                        .androidx.compose.foundation.gestures.pointerInput(Unit) {
-                            androidx.compose.foundation.gestures.detectTapGestures(
+                        .pointerInput(Unit) {
+                            detectTapGestures(
                                 onPress = { chipTooltipVisible.value = true },
                                 onRelease = { chipTooltipVisible.value = false },
                             )
