@@ -17,7 +17,7 @@
  * Layout rule: ONE LazyColumn. The chips are a pinned header outside it, so
  * they never scroll away and never nest a second scrolling list.
  */
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalFoundationApi::class)
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
