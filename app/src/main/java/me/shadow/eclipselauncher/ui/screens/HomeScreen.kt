@@ -152,6 +152,9 @@ fun HomeScreen(
     // Pulse confirm for successful instance creation
     var instanceCreated by remember { mutableStateOf(false) }
     val pulseConfirmState = rememberMotionPulseConfirmState(instanceCreated)
+    // Pulse confirm for account/instance selection
+    var selectionConfirmed by remember { mutableStateOf(false) }
+    val selectionPulseState = rememberMotionPulseConfirmState(selectionConfirmed)
     val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
     val account = accountState.selected
 
@@ -327,6 +330,17 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .padding(24.dp),
         )
+
+        // Pulse confirm for account/instance selection
+        MotionPulseConfirm(
+            message = "Instance selected",
+            visible = selectionConfirmed,
+            onDismiss = { selectionConfirmed = false },
+            state = selectionPulseState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(24.dp),
+        )
     }
 
     AccountSwitcherDialog(
@@ -359,28 +373,13 @@ private fun HeaderButton(
     onClick: () -> Unit,
     tooltipText: String? = null,
 ) {
-    var tooltipVisible by remember { mutableStateOf(false) }
-    val tooltipState = rememberMotionTooltipState(tooltipVisible)
-    
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onPress = {
-                        tooltipVisible = true
-                        try {
-                            tryAwaitRelease()
-                        } finally {
-                            tooltipVisible = false
-                        }
-                    },
-                )
-            },
-    ) {
+    if (tooltipText == null) {
+        val pressState = rememberMotionPressState()
         IconButton(
             onClick = onClick,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier
+                .size(48.dp)
+                .motionPress(pressState),
         ) {
             Icon(
                 imageVector = icon,
@@ -389,17 +388,54 @@ private fun HeaderButton(
                 modifier = Modifier.size(24.dp),
             )
         }
-        if (tooltipText != null) {
-            MotionTooltip(
+        return
+    }
+
+    var tooltipVisible by remember { mutableStateOf(false) }
+    val tooltipState = rememberMotionTooltipState(tooltipVisible)
+
+    TooltipAnchor(
+        content = {
+            val pressState = rememberMotionPressState()
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .motionPress(pressState)
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onPress = {
+                                tooltipVisible = true
+                                try {
+                                    tryAwaitRelease()
+                                } finally {
+                                    tooltipVisible = false
+                                }
+                            },
+                        )
+                    ) {
+                IconButton(
+                    onClick = onClick,
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = contentDescription,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+        },
+        tooltip = { anchorBounds ->
+            MotionTooltipPopup(
                 text = tooltipText,
                 visible = tooltipVisible,
                 state = tooltipState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 56.dp),
+                anchorBounds = it,
+                preferAbove = true,
             )
-        }
-    }
+        },
+    )
 }
 
 /**
@@ -437,42 +473,47 @@ private fun NametagPlate(
         // The caret button: reacts (rotates) to the switcher opening/closing.
         var caretTooltipVisible by remember { mutableStateOf(false) }
         val caretTooltipState = rememberMotionTooltipState(caretTooltipVisible)
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onPress = {
-                            caretTooltipVisible = true
-                            try {
-                                tryAwaitRelease()
-                            } finally {
-                                caretTooltipVisible = false
-                            }
-                        },
-                    )
-                }
-                .clickable(onClick = onOpenSwitcher),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = stringResource(R.string.cd_switch_account),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(28.dp)
-                    .disclosureRotation(switcherOpen),
-            )
-            MotionTooltip(
+        TooltipAnchor(
+            content = {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onPress = {
+                                    caretTooltipVisible = true
+                                    try {
+                                        tryAwaitRelease()
+                                    } finally {
+                                        caretTooltipVisible = false
+                                    }
+                                },
+                            )
+                        }
+                        .clickable(onClick = onOpenSwitcher),
+                    contentAlignment = Alignment.Center,
+                ) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowDropDown,
+                    contentDescription = stringResource(R.string.cd_switch_account),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .disclosureRotation(switcherOpen),
+                )
+            }
+        },
+        tooltip = { anchorBounds ->
+            MotionTooltipPopup(
                 text = stringResource(R.string.cd_switch_account),
                 visible = caretTooltipVisible,
                 state = caretTooltipState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 56.dp),
+                anchorBounds = it,
+                preferAbove = true,
             )
-        }
+        },
+    )
     }
 }
 
@@ -758,16 +799,26 @@ private fun InstanceSwitcherDropdown(
                     modifier = Modifier.weight(1f).rubberBandOverscroll(),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    items(instances, key = { it.id }) { instance ->
+                    itemsIndexed(instances, key = { it.id }) { index, instance ->
                         val isPicked = instance.id == selected.id
-                        var expanded by remember { mutableStateOf(false) }
-                        val expandState = rememberMotionExpandState(expanded)
+                        val expandState = rememberMotionExpandState(false)
+                        val pressState = rememberMotionPressState()
+                        // Staggered entrance animation
+                        LaunchedEffect(Unit) {
+                            delay((index * 40).toLong().coerceAtMost(600))
+                            expandState.animatable.animateTo(1.0f, motionSpec<Float>(MotionRole.EXPAND))
+                        }
                         Row(
                             modifier = motionListItem()
                                 .fillMaxWidth()
-                                .clickable { 
-                                    expanded = true
-                                    onSelect(instance) 
+                                .motionPress(pressState)
+                                .clickable {
+                                    selectionConfirmed = true
+                                    LaunchedEffect(selectionConfirmed) {
+                                        delay(500)
+                                        selectionConfirmed = false
+                                    }
+                                    onSelect(instance)
                                 }
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                                 .motionExpand(expandState),
@@ -808,10 +859,12 @@ private fun InstanceSwitcherDropdown(
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 
             // Pinned footer: create an instance from anywhere in the list.
+            val createPressState = rememberMotionPressState()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(EclipseRadius.tile))
+                    .motionPress(createPressState)
                     .clickable { onCreate() }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
