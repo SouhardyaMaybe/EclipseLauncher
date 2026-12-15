@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalFoundationApi::class)
-
 /*
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
@@ -254,6 +252,7 @@ fun CreateInstanceScreen(
  * expands from the start when a tab is picked, spaced 12dp in a horizontal
  * scroll row over a hairline divider.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun VersionFilterRow(
     activeTab: Int,

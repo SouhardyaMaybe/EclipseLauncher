@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalFoundationApi::class)
-
 /*
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
@@ -354,6 +352,7 @@ fun HomeScreen(
 }
 
 /** A top-right header icon that pushes its top-right corner on press. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HeaderButton(
     icon: ImageVector,
@@ -403,6 +402,7 @@ private fun HeaderButton(
  * and a caret button that opens the account switcher. The caret flips with
  * the switcher's open/closed state.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NametagPlate(
     username: String,
