@@ -395,50 +395,47 @@ private fun HeaderButton(
 
     var tooltipVisible by remember { mutableStateOf(false) }
     val tooltipState = rememberMotionTooltipState(tooltipVisible)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = rememberMotionPressState(interactionSource)
 
-    TooltipAnchor(
-        content = {
-            val interactionSource = remember { MutableInteractionSource() }
-            val pressState = rememberMotionPressState(interactionSource)
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .motionPress(pressState)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                tooltipVisible = true
-                                try {
-                                    tryAwaitRelease()
-                                } finally {
-                                    tooltipVisible = false
-                                }
-                            },
-                        )
-                    ) {
-                IconButton(
-                    onClick = onClick,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = contentDescription,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-        },
-        tooltip = { anchorBounds ->
-            MotionTooltipPopup(
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .motionPress(pressState)
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        tooltipVisible = true
+                        try {
+                            tryAwaitRelease()
+                        } finally {
+                            tooltipVisible = false
+                        }
+                    },
+                )
+            ) {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        if (tooltipText != null) {
+            MotionTooltip(
                 text = tooltipText,
                 visible = tooltipVisible,
                 state = tooltipState,
-                anchorBounds = it,
-                preferAbove = true,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 56.dp),
             )
-        },
-    )
+        }
+    }
 }
 
 /**
@@ -506,17 +503,8 @@ private fun NametagPlate(
                         .disclosureRotation(switcherOpen),
                 )
             }
-        },
-        tooltip = { anchorBounds ->
-            MotionTooltipPopup(
-                text = stringResource(R.string.cd_switch_account),
-                visible = caretTooltipVisible,
-                state = caretTooltipState,
-                anchorBounds = it,
-                preferAbove = true,
-            )
-        },
-    )
+            }
+        }
     }
 }
 

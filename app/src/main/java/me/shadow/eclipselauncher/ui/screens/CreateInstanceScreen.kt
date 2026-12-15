@@ -343,12 +343,13 @@ private fun VersionFilterRow(
                         )
                     },
                     tooltip = { anchorBounds ->
-                        MotionTooltipPopup(
+                        MotionTooltip(
                             text = stringResource(tab.titleRes),
                             visible = chipTooltipVisible.value,
                             state = chipTooltipState,
-                            anchorBounds = it,
-                            preferAbove = true,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 56.dp),
                         )
                     },
                 ) {
