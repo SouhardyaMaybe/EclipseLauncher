@@ -405,10 +405,13 @@ private fun VersionRow(
         }
     }
 
+    // Get animation spec outside LaunchedEffect (motionSpec is @Composable)
+    val expandSpec = motionSpec<Float>(MotionRole.EXPAND)
+
     // Staggered entrance animation
     LaunchedEffect(Unit) {
         delay((index * 30).toLong().coerceAtMost(500))
-        expandState.animatable.animateTo(1.0f, motionSpec<Float>(MotionRole.EXPAND))
+        expandState.animatable.animateTo(1.0f, expandSpec)
     }
 
     // Get badge color for this version type
