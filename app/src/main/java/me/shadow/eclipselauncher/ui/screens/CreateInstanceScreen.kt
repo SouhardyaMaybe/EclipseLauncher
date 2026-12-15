@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
 /*
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
