@@ -31,7 +31,8 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-// pointerInput and detectTapGestures are used with fully qualified names to avoid @OptIn import issues
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -363,8 +364,8 @@ private fun HeaderButton(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .androidx.compose.foundation.gestures.pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectTapGestures(
+            .pointerInput(Unit) {
+                detectTapGestures(
                     onPress = { tooltipVisible = true },
                     onRelease = { tooltipVisible = false },
                     onCancel = { tooltipVisible = false },
@@ -434,8 +435,8 @@ private fun NametagPlate(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .androidx.compose.foundation.gestures.pointerInput(Unit) {
-                    androidx.compose.foundation.gestures.detectTapGestures(
+                .pointerInput(Unit) {
+                    detectTapGestures(
                         onPress = { caretTooltipVisible = true },
                         onRelease = { caretTooltipVisible = false },
                         onCancel = { caretTooltipVisible = false },
