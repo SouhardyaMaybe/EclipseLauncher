@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 /*
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
@@ -17,7 +19,10 @@
  *
  * Bottom: the instance panel (icon, name, version, a responsive caret and a
  * pencil in one seamless row; the caret opens a fixed-height dropdown
- @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+ * anchored under the panel — list scrollable over the instances, "Create"
+ * instance" pinned at its foot) over the full-width play button. Play
+ * requires an account, so pressing it without one opens the account gate.
+ */
 
 package me.shadow.eclipselauncher.ui.screens
 

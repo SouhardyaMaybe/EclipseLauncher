@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 /*
  * Copyright 2026 Shadow
  * SPDX-License-Identifier: Apache-2.0
@@ -17,7 +19,6 @@
  * Layout rule: ONE LazyColumn. The chips are a pinned header outside it, so
  * they never scroll away and never nest a second scrolling list.
  */
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package me.shadow.eclipselauncher.ui.screens
 
