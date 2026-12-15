@@ -17,6 +17,8 @@
  * Layout rule: ONE LazyColumn. The chips are a pinned header outside it, so
  * they never scroll away and never nest a second scrolling list.
  */
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -251,7 +253,6 @@ fun CreateInstanceScreen(
  * expands from the start when a tab is picked, spaced 12dp in a horizontal
  * scroll row over a hairline divider.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun VersionFilterRow(
     activeTab: Int,
@@ -268,7 +269,6 @@ private fun VersionFilterRow(
             VersionTabs.forEachIndexed { index, tab ->
                 val chipTooltipVisible = remember { mutableStateOf(false) }
                 val chipTooltipState = rememberMotionTooltipState(chipTooltipVisible.value)
-                @OptIn(ExperimentalFoundationApi::class)
                 Box(
                     modifier = Modifier
                         .pointerInput(Unit) {

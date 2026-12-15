@@ -17,7 +17,9 @@
  *
  * Bottom: the instance panel (icon, name, version, a responsive caret and a
  * pencil in one seamless row; the caret opens a fixed-height dropdown
- package me.shadow.eclipselauncher.ui.screens
+ @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+package me.shadow.eclipselauncher.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -347,7 +349,6 @@ fun HomeScreen(
 }
 
 /** A top-right header icon that pushes its top-right corner on press. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HeaderButton(
     icon: ImageVector,
@@ -397,7 +398,6 @@ private fun HeaderButton(
  * and a caret button that opens the account switcher. The caret flips with
  * the switcher's open/closed state.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NametagPlate(
     username: String,
@@ -867,4 +867,5 @@ private fun PlayButton(
         )
     }
 }
+
 
