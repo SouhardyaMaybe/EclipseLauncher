@@ -301,7 +301,10 @@ fun HomeScreen(
                         instances = instances.ifEmpty { listOf(panelSelected) },
                         selected = panelSelected,
                         media = media,
-                        onSelect = { picked -> selectedId = picked.id },
+                        onSelect = { picked ->
+                            selectionConfirmed = true
+                            selectedId = picked.id
+                        },
                         onCreate = {
                             instanceCreated = true
                             onCreateInstance()
@@ -793,10 +796,7 @@ private fun InstanceSwitcherDropdown(
                                 .motionPress(pressState)
                                 .clickable(
                                     interactionSource = interactionSource,
-                                    onClick = {
-                                        selectionConfirmed = true
-                                        onSelect(instance)
-                                    }
+                                    onClick = { onSelect(instance) }
                                 )
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                                 .motionExpand(expandState),
