@@ -4,6 +4,9 @@
 -keep public enum me.shadow.eclipselauncher.motion.** { *; }
 -keep public @interface me.shadow.eclipselauncher.motion.** { *; }
 
+# Keep generated Kotlin classes for top-level functions (e.g., MotionTooltipKt, MotionExpandKt, etc.)
+-keep public class me.shadow.eclipselauncher.motion.*Kt { *; }
+
 # Keep annotations
 -keep @interface * { *; }
 

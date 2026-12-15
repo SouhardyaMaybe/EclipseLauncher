@@ -90,8 +90,11 @@ import me.shadow.eclipselauncher.data.VersionCatalog
 import me.shadow.eclipselauncher.ui.components.EclipseLoadingIndicator
 import me.shadow.eclipselauncher.motion.MotionCrossfade
 import me.shadow.eclipselauncher.motion.MotionTooltip
+import me.shadow.eclipselauncher.motion.MotionExpand
 import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.motionSpec
+import me.shadow.eclipselauncher.motion.rememberMotionExpandState
+import me.shadow.eclipselauncher.motion.rememberMotionTooltipState
 import me.shadow.eclipselauncher.motion.rubberBandOverscroll
 import me.shadow.eclipselauncher.ui.state.rememberVersionListState
 
