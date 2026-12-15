@@ -19,10 +19,7 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import kotlin.OptIn
-
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
