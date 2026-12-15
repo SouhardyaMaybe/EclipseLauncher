@@ -23,6 +23,11 @@
  */
  package me.shadow.eclipselauncher.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import kotlin.OptIn
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.LocalOverscrollFactory
@@ -363,8 +368,7 @@ private fun HeaderButton(
             .foundationPointerInput(Unit) {
                 foundationDetectTapGestures(
                     onPress = { tooltipVisible = true },
-                    onRelease = { tooltipVisible = false },
-                    onCancel = { tooltipVisible = false },
+                    onTap = { tooltipVisible = false },
                 )
             },
     ) {
@@ -434,8 +438,7 @@ private fun NametagPlate(
                 .foundationPointerInput(Unit) {
                     foundationDetectTapGestures(
                         onPress = { caretTooltipVisible = true },
-                        onRelease = { caretTooltipVisible = false },
-                        onCancel = { caretTooltipVisible = false },
+                        onTap = { caretTooltipVisible = false },
                     )
                 }
                 .clickable(onClick = onOpenSwitcher),

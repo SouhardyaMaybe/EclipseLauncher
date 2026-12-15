@@ -19,6 +19,11 @@
  */
 package me.shadow.eclipselauncher.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import kotlin.OptIn
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.pointerInput
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -246,6 +251,7 @@ fun CreateInstanceScreen(
  * expands from the start when a tab is picked, spaced 12dp in a horizontal
  * scroll row over a hairline divider.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun VersionFilterRow(
     activeTab: Int,
@@ -267,8 +273,7 @@ private fun VersionFilterRow(
                         .foundationPointerInput(Unit) {
                             foundationDetectTapGestures(
                                 onPress = { chipTooltipVisible.value = true },
-                                onRelease = { chipTooltipVisible.value = false },
-                                onCancel = { chipTooltipVisible.value = false },
+                                onTap = { chipTooltipVisible.value = false },
                             )
                         }
                         .fillMaxSize(),
