@@ -35,7 +35,6 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,7 +51,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,7 +79,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -106,12 +103,10 @@ import me.shadow.eclipselauncher.motion.MotionExpandState
 import me.shadow.eclipselauncher.motion.MotionPulseConfirm
 import me.shadow.eclipselauncher.motion.MotionPulseConfirmState
 import me.shadow.eclipselauncher.motion.MotionTooltip
-import me.shadow.eclipselauncher.motion.MotionRole
 import me.shadow.eclipselauncher.motion.disclosureRotation
 import me.shadow.eclipselauncher.motion.motionExpand
 import me.shadow.eclipselauncher.motion.motionListItem
 import me.shadow.eclipselauncher.motion.motionPress
-import me.shadow.eclipselauncher.motion.motionSpec
 import me.shadow.eclipselauncher.motion.rememberMotionExpandState
 import me.shadow.eclipselauncher.motion.rememberMotionPressState
 import me.shadow.eclipselauncher.motion.rememberMotionPulseConfirmState
@@ -157,9 +152,6 @@ fun HomeScreen(
     // Pulse confirm for successful instance creation
     var instanceCreated by remember { mutableStateOf(false) }
     val pulseConfirmState = rememberMotionPulseConfirmState(instanceCreated)
-    // Pulse confirm for account/instance selection
-    var selectionConfirmed by remember { mutableStateOf(false) }
-    val selectionPulseState = rememberMotionPulseConfirmState(selectionConfirmed)
     val selected = instances.firstOrNull { it.id == selectedId } ?: instances.firstOrNull()
     val account = accountState.selected
 
@@ -335,17 +327,6 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .padding(24.dp),
         )
-
-        // Pulse confirm for account/instance selection
-        MotionPulseConfirm(
-            message = "Instance selected",
-            visible = selectionConfirmed,
-            onDismiss = { selectionConfirmed = false },
-            state = selectionPulseState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(24.dp),
-        )
     }
 
     AccountSwitcherDialog(
@@ -378,34 +359,12 @@ private fun HeaderButton(
     onClick: () -> Unit,
     tooltipText: String? = null,
 ) {
-    if (tooltipText == null) {
-        val interactionSource = remember { MutableInteractionSource() }
-        val pressState = rememberMotionPressState(interactionSource)
-        IconButton(
-            onClick = onClick,
-            modifier = Modifier
-                .size(48.dp)
-                .motionPress(pressState),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        return
-    }
-
     var tooltipVisible by remember { mutableStateOf(false) }
     val tooltipState = rememberMotionTooltipState(tooltipVisible)
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressState = rememberMotionPressState(interactionSource)
-
+    
     Box(
         modifier = Modifier
             .size(48.dp)
-            .motionPress(pressState)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -417,7 +376,8 @@ private fun HeaderButton(
                         }
                     },
                 )
-            ) {
+            },
+    ) {
         IconButton(
             onClick = onClick,
             modifier = Modifier.size(48.dp),
@@ -477,37 +437,41 @@ private fun NametagPlate(
         // The caret button: reacts (rotates) to the switcher opening/closing.
         var caretTooltipVisible by remember { mutableStateOf(false) }
         val caretTooltipState = rememberMotionTooltipState(caretTooltipVisible)
-        TooltipAnchor(
-            content = {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = {
-                                    caretTooltipVisible = true
-                                    try {
-                                        tryAwaitRelease()
-                                    } finally {
-                                        caretTooltipVisible = false
-                                    }
-                                },
-                            )
-                        }
-                        .clickable(onClick = onOpenSwitcher),
-                    contentAlignment = Alignment.Center,
-                ) {
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
-                    contentDescription = stringResource(R.string.cd_switch_account),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .disclosureRotation(switcherOpen),
-                )
-            }
-            }
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onPress = {
+                            caretTooltipVisible = true
+                            try {
+                                tryAwaitRelease()
+                            } finally {
+                                caretTooltipVisible = false
+                            }
+                        },
+                    )
+                }
+                .clickable(onClick = onOpenSwitcher),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = stringResource(R.string.cd_switch_account),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .size(28.dp)
+                    .disclosureRotation(switcherOpen),
+            )
+            MotionTooltip(
+                text = stringResource(R.string.cd_switch_account),
+                visible = caretTooltipVisible,
+                state = caretTooltipState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 56.dp),
+            )
         }
     }
 }
@@ -795,31 +759,16 @@ private fun InstanceSwitcherDropdown(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     items(instances, key = { it.id }) { instance ->
-                        val index = instances.indexOf(instance)
                         val isPicked = instance.id == selected.id
-                        val expandState = rememberMotionExpandState(false)
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val pressState = rememberMotionPressState(interactionSource)
-                        // Staggered entrance animation
-                        LaunchedEffect(Unit) {
-                            delay((index * 40).toLong().coerceAtMost(600))
-                            expandState.animatable.animateTo(1.0f, motionSpec<Float>(MotionRole.EXPAND))
-                        }
+                        var expanded by remember { mutableStateOf(false) }
+                        val expandState = rememberMotionExpandState(expanded)
                         Row(
                             modifier = motionListItem()
                                 .fillMaxWidth()
-                                .motionPress(pressState)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    onClick = {
-                                        selectionConfirmed = true
-                                        LaunchedEffect(selectionConfirmed) {
-                                            delay(500)
-                                            selectionConfirmed = false
-                                        }
-                                        onSelect(instance)
-                                    }
-                                )
+                                .clickable { 
+                                    expanded = true
+                                    onSelect(instance) 
+                                }
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                                 .motionExpand(expandState),
                             verticalAlignment = Alignment.CenterVertically,
@@ -859,17 +808,11 @@ private fun InstanceSwitcherDropdown(
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 
             // Pinned footer: create an instance from anywhere in the list.
-            val createInteractionSource = remember { MutableInteractionSource() }
-            val createPressState = rememberMotionPressState(createInteractionSource)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(EclipseRadius.tile))
-                    .motionPress(createPressState)
-                    .clickable(
-                        interactionSource = createInteractionSource,
-                        onClick = onCreate
-                    )
+                    .clickable { onCreate() }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
